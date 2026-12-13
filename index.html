@@ -100,6 +100,7 @@ svg[fill="var(--b)"]{fill:currentColor}
 <div id="ping" role="alert"></div>
 <div id="toast" role="status"></div>
 </div>
+<script src="config.js"></script>
 <script>
 {
 // order: ar, en, tr, ku, fa, ru, fr, hi
@@ -915,7 +916,7 @@ const TABS=[['feed','home','nav_home'],['explore','globe','explore'],['games','g
 const DARK=['reels','room','story','scan'];
 const NOTABS=['setup','story','play','scan','myqr','room','post'];
 let lastName='';
-function render(){closeSheet();applyLang();applyTheme();let h=(location.hash||'').slice(1);if(!S.onboarded&&h!=='setup')h='setup';if(!h)h='feed';
+function render(){closeSheet();applyLang();applyTheme();let h=(location.hash||'').slice(1);if(!S.onboarded&&h!=='setup')h='setup';if(!h)h='feed';if(window.Tayfa&&Tayfa.gate){const g=Tayfa.gate(h);if(g)h=g}
  const [name,arg]=h.split('-');const fn=R[name]||R.feed;const keep=name===lastName;const st=view.scrollTop;
  view.innerHTML=fn(arg);view.scrollTop=keep?st:0;lastName=name;
  const dark=DARK.includes(name);view.classList.toggle('dark',dark);
@@ -981,7 +982,7 @@ view.addEventListener('click',e=>{
 view.addEventListener('change',e=>{if(e.target.dataset.file!=null){const file=e.target.files&&e.target.files[0];if(!file)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const W=900,sc=Math.min(1,W/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);draft.img=c.toDataURL('image/jpeg',.82);render()};im.src=rd.result};rd.readAsDataURL(file);return}
  const f=e.target.dataset.f;if(!f)return;S[f]=f==='major'?e.target.value:+e.target.value;save(f)});
 view.addEventListener('dblclick',e=>{const x=e.target.closest('[data-dbl]');if(x&&!S.liked[x.dataset.dbl]){S.liked[x.dataset.dbl]=true;save('liked');render()}});
-view.addEventListener('submit',e=>{e.preventDefault();const f=e.target,inp=f.querySelector('input'),v=(inp.value||'').trim();if(!v){if(f.dataset.form==='pw')toast(t('pw_cur'));return}
+view.addEventListener('submit',e=>{e.preventDefault();if(e.target.dataset.rform)return;const f=e.target,inp=f.querySelector('input'),v=(inp.value||'').trim();if(!v){if(f.dataset.form==='pw')toast(t('pw_cur'));return}
  if(f.dataset.form==='pw'){const nv=f.querySelector('[data-pw]').value;if(nv.length<12||!/\d/.test(nv)||!/[^A-Za-z0-9]/.test(nv)){toast(t('pw_rule'));return}f.reset();S.devices=S.devices.filter(x=>x[2]);save('devices');toast(t('pw_saved'));render();return}
  if(f.dataset.form==='chat'){msgs().push(['s',v]);save('msgs');render();const k=['m','a','r'][Math.floor(Math.random()*3)],rk=['r1','r2','r3'][Math.floor(Math.random()*3)];setTimeout(()=>{if(location.hash==='#chat'){S.msgs.push([k,'@'+rk]);save('msgs');render();const m=$('#msgs');if(m)m.lastElementChild.scrollIntoView({block:'end',behavior:'smooth'})}},1300);const m=$('#msgs');if(m)m.lastElementChild.scrollIntoView({block:'end'});const c=$('#chatIn');if(c)c.focus()}
  else{toast(t('sent'));inp.value=''}});
@@ -989,7 +990,9 @@ view.addEventListener('input',e=>{if(e.target.id==='q'){renderSearch(e.target.va
  const d=e.target.dataset;if(d.split){split[d.split]=Math.max(d.split==='n'?2:0,Math.min(d.split==='n'?6:1e9,+e.target.value||0));if(d.split==='total')split.paid.m=Math.max(0,split.total-(split.paid.s||0))}else if(d.paid){split.paid[d.paid]=+e.target.value||0;split.total=(split.paid.m||0)+(split.paid.s||0)}else return;
  clearTimeout(view._st);view._st=setTimeout(()=>{const id=d.split||d.paid;render();const el=view.querySelector(`[data-split="${id}"],[data-paid="${id}"]`);if(el)el.focus()},600)});
 
-render();
+// real.js (Supabase) extends the app through this handle; without a config the demo renders as before
+window.Tayfa={T,S,R,NOTABS,t,esc,num,I,head,toast,openSheet,closeSheet,render,store,appIcon,uniName,view,sheetIn};
+if(window.TAYFA_CONFIG&&TAYFA_CONFIG.url&&TAYFA_CONFIG.anonKey){view.innerHTML='<div class="pad" style="padding-top:80px;align-items:center">'+appIcon(72)+'</div>';import('./real.js')}else render();
 
 }
 </script>
