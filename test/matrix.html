@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Tayfa screen matrix</title>
+<pre id="out">running…</pre>
+<iframe id="f" style="width:400px;height:800px"></iframe>
+<script>
+// Loads the app for every language × country × theme and visits every route.
+// Flags script errors, empty screens, and leaked placeholders like "undefined", "NaN", "{n}" or raw translation keys.
+const routes=['setup','feed','more','settings','story-m','reels','chat','profile','uni','games','play','rooms','room','mood','food-food','food-drink','picks','events','map','split','fun','streaks','league','venue','myqr','scan','explore','notifs','post','security','titles'];
+const langs=['ar','en','tr','ku','fa','ru','fr','hi'];
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const f=document.getElementById('f'),out=document.getElementById('out');
+(async()=>{
+  const problems=[];let checked=0;
+  for(const theme of ['dark','light'])for(const loc of ['tr','sy'])for(const lang of langs){
+    localStorage.clear();
+    for(const [k,v] of Object.entries({onboarded:true,lang,loc,theme}))localStorage.setItem('tayfa_'+k,JSON.stringify(v));
+    const run=Math.random().toString(36).slice(2);
+    f.src='../index.html?'+run+'#feed';
+    let w;for(;;){await wait(50);w=f.contentWindow;try{if(w.location.search.includes(run)&&w.document.querySelector('#tabs a'))break}catch(e){}}
+    const errs=[];w.addEventListener('error',e=>errs.push(e.message));
+    const keys=Object.keys(w.eval('typeof T!=="undefined"?T:{}'));
+    for(const r of routes){
+      w.location.hash=r;await wait(40);
+      const v=w.document.getElementById('view'),html=v.innerHTML,txt=v.innerText;checked++;
+      const tag=`${theme}/${loc}/${lang}/#${r}`;
+      if(txt.trim().length<5)problems.push(tag+' empty');
+      const leak=html.match(/undefined|NaN|\{[a-z]\}/);if(leak)problems.push(tag+' leak: '+leak[0]);
+      const raw=txt.match(/\b[a-z]{1,8}_[a-z_0-9]{2,}\b/g);if(raw)problems.push(tag+' raw key: '+raw.join(','));
+    }
+    errs.forEach(e=>problems.push(`${theme}/${loc}/${lang} error: ${e}`));
+  }
+  localStorage.clear();
+  out.textContent=JSON.stringify({checked,problems},null,1);
+  document.title='DONE';
+})();
+</script>
