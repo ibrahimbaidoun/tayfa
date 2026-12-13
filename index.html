@@ -244,6 +244,7 @@ order:["اطلب","Order","Sipariş","Sîparîş","سفارش","Заказать
 student_on:["طالب ✓","Student ✓","Öğrenci ✓","Xwendekar ✓","دانشجو ✓","Студент ✓","Étudiant ✓","छात्र ✓"],
 student_q:["أنا طالب؟","Student?","Öğrenci misin?","Xwendekar î?","دانشجویی؟","Студент?","Étudiant ?","छात्र हैं?"],
 order_x:["كمّل طلب {x}","Order {x}","{x} sipariş et","{x} sîparîş bike","سفارش {x}","Заказать: {x}","Commander : {x}","{x} ऑर्डर करें"],
+apps_note:["شوف السعر بكل تطبيق قبل ما تطلب","Check the price in each app before you order","Sipariş vermeden önce her uygulamadaki fiyatı kontrol et","Berî ku sîparîş bikî, bihayê di her sepanê de kontrol bike","قبل از سفارش قیمت را در هر اپ ببین","Проверь цену в каждом приложении перед заказом","Vérifie le prix dans chaque appli avant de commander","ऑर्डर से पहले हर ऐप में कीमत देखें"],
 compare_note:["قارنّا سعر نفس الطبق بين التطبيقات، الأرخص فوق","Same dish compared across apps — cheapest on top","Aynı yemek uygulamalar arasında karşılaştırıldı, en ucuzu üstte","Heman xwarin di sepanan de hat berhevkirin, ya herî erzan li jor","قیمت همین غذا بین اپ‌ها مقایسه شد، ارزان‌ترین بالاست","Сравнили цену в разных приложениях — дешевле сверху","Même plat comparé entre applis, le moins cher en haut","एक ही डिश की कीमत ऐप्स में मिलाई, सबसे सस्ता ऊपर"],
 cash_note:["اختار التطبيق، والدفع غالباً كاش عند الاستلام","Pick an app — payment is usually cash on delivery","Bir uygulama seç, ödeme genelde kapıda nakit","Sepanekê hilbijêre, pere bi gelemperî nexd e","یک اپ انتخاب کن، پرداخت معمولاً نقدی موقع تحویل","Выбери приложение — обычно оплата наличными","Choisis une appli, paiement souvent en espèces","ऐप चुनें, पेमेंट ज़्यादातर कैश ऑन डिलीवरी"],
 cheapest:["الأرخص","Cheapest","En ucuz","Herî erzan","ارزان‌ترین","Дешевле всех","Le moins cher","सबसे सस्ता"],
@@ -540,7 +541,7 @@ const S={
  onboarded:store.get('onboarded',false),
  student:store.get('student',true),
  uni:store.get('uni',0),major:store.get('major','econ'),year:store.get('year',3),
- nearby:store.get('nearby',true),
+ nearby:store.get('nearby',false),
  liked:store.get('liked',{}),mood:store.get('mood','bored'),
  msgs:store.get('msgs2',null),vote:store.get('vote',null),
  points:store.get('points',1240),missions:store.get('missions',[true,false,false]),
@@ -591,16 +592,16 @@ const uniName=(i=S.uni)=>{const u=UNIS[S.loc][i]||UNIS[S.loc][0];return u[arScri
 const MAJORS=['econ','eng','med','cs','law','lang'];
 const C={
 tr:{city:'istanbul',country:'turkey',cur:'₺',temp:'12°',
- food:[{n:'d_doner',w:'w_often',m:96,d:'deal_student',sc:'bowl',p:[['Getir',185,'https://getir.com'],['Yemeksepeti',199,'https://www.yemeksepeti.com'],['Trendyol Go',205,'https://www.trendyol.com']]},
-  {n:'d_burger',w:'w_spicy',m:89,sc:'city',p:[['Yemeksepeti',310,'https://www.yemeksepeti.com'],['Trendyol Go',325,'https://www.trendyol.com'],['Getir',340,'https://getir.com']]},
-  {n:'d_lahmacun',w:'w_popular',m:84,d:'deal_meal',sc:'cafe',p:[['Trendyol Go',150,'https://www.trendyol.com'],['Getir',160,'https://getir.com'],['Yemeksepeti',165,'https://www.yemeksepeti.com']]}],
- drink:[{n:'d_latte',w:'w_usual',m:94,d:'deal_student',sc:'cafe',p:[['Getir',140,'https://getir.com'],['Yemeksepeti',150,'https://www.yemeksepeti.com']]},
-  {n:'d_tea',w:'w_trend',m:88,sc:'cafe',p:[['Yemeksepeti',35,'https://www.yemeksepeti.com'],['Getir',40,'https://getir.com']]}],
- events:[{t:'e_concert',d:'20/12 · 21:00',sc:'night',p:[['biletimGO',450,'https://www.biletimgo.com'],['Bubilet',480,'https://www.bubilet.com.tr'],['Biletix',520,'https://www.biletix.com'],['Passo',540,'https://www.passo.com.tr']]},
-  {t:'e_standup',d:'27/12 · 20:30',sc:'city',p:[['Biletinial',300,'https://biletinial.com'],['Bubilet',320,'https://www.bubilet.com.tr']]},
-  {t:'e_match',d:'21/12 · 19:00',sc:'hill',p:[['Passo',900,'https://www.passo.com.tr']]}],
+ food:[{n:'d_doner',w:'w_often',m:96,d:'deal_student',sc:'bowl',p:[['Getir',0,'https://getir.com'],['Yemeksepeti',0,'https://www.yemeksepeti.com'],['Trendyol Go',0,'https://www.trendyol.com']]},
+  {n:'d_burger',w:'w_spicy',m:89,sc:'city',p:[['Yemeksepeti',0,'https://www.yemeksepeti.com'],['Trendyol Go',0,'https://www.trendyol.com'],['Getir',0,'https://getir.com']]},
+  {n:'d_lahmacun',w:'w_popular',m:84,d:'deal_meal',sc:'cafe',p:[['Trendyol Go',0,'https://www.trendyol.com'],['Getir',0,'https://getir.com'],['Yemeksepeti',0,'https://www.yemeksepeti.com']]}],
+ drink:[{n:'d_latte',w:'w_usual',m:94,d:'deal_student',sc:'cafe',p:[['Getir',0,'https://getir.com'],['Yemeksepeti',0,'https://www.yemeksepeti.com']]},
+  {n:'d_tea',w:'w_trend',m:88,sc:'cafe',p:[['Yemeksepeti',0,'https://www.yemeksepeti.com'],['Getir',0,'https://getir.com']]}],
+ events:[{t:'e_concert',d:'20/12 · 21:00',sc:'night',p:[['biletimGO',0,'https://www.biletimgo.com'],['Bubilet',0,'https://www.bubilet.com.tr'],['Biletix',0,'https://www.biletix.com'],['Passo',0,'https://www.passo.com.tr']]},
+  {t:'e_standup',d:'27/12 · 20:30',sc:'city',p:[['Biletinial',0,'https://biletinial.com'],['Bubilet',0,'https://www.bubilet.com.tr']]},
+  {t:'e_match',d:'21/12 · 19:00',sc:'hill',p:[['Passo',0,'https://www.passo.com.tr']]}],
  picks:[{k:'walk',t:'pt_walk_tr',m:'pm_walk_tr',c:'c_walk',pts:60,sc:'sea'},{k:'cup',t:'pt_cafe_tr',m:'pm_cafe',c:'c_cafe',pts:40,sc:'cafe'},{k:'sun',t:'pt_sun_tr',m:'pm_sun',c:'c_sunset',pts:50,sc:'sea'},{k:'star',t:'pt_new_tr',m:'pm_new',c:'c_new',pts:80,sc:'city'}],
- note:'compare_note'},
+ note:'apps_note'},
 sy:{city:'damascus',country:'syria',cur:'ل.س',temp:'16°',
  food:[{n:'d_shawarma',w:'w_often',m:96,d:'deal_student',sc:'bowl',p:[['YallaGo',0],['BeeOrder',0],['My Syria',0]]},
   {n:'d_falafel',w:'w_cheap',m:90,d:'deal_meal',sc:'cafe',p:[['BeeOrder',0],['YallaGo',0]]},
@@ -743,9 +744,10 @@ R.play=()=>`<div style="background:var(--hero);color:#fff;min-height:100%;displa
 <div class="g2" style="margin:16px 16px 0">${Object.keys(G.score).map(k=>`<button class="tap" data-pick="${k}" style="height:108px;border-radius:24px;background:${G.pick===k?'var(--t2)':'#fff'};border:3px solid ${G.pick===k?'var(--y)':'transparent'};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--ink)">${av(k,48)}<span class="b">${nm(k)}</span></button>`).join('')}</div>
 <div style="margin:auto 16px calc(18px + env(safe-area-inset-bottom));padding-top:18px">${G.pick?`<button class="btn yel" style="width:100%;min-height:54px" data-act="nextQ">${G.q<4?t('next_q'):t('finish')}</button>`:`<p style="text-align:center;margin:0">${t('pick_one')}</p>`}</div></div>`;
 
+let roomF=0;
 R.rooms=()=>`<div class="hd"><h1>${t('rooms_title')}</h1></div><div class="pad">
-<div class="scr">${['c_all','c_voice','c_text'].map((x,i)=>`<span class="chip ${i?'':'on'}">${t(x)}</span>`).join('')}</div>
-${[['rt1',t('listening',{n:num(48)}),1,['m','a','r']],['rt3',t('members',{n:num(230)}),1,['n','k']],['rt2',t('listening',{n:num(120)}),0,['h','l']],['rt4',t('starts9'),0,[]]].map((r,i)=>`<a class="tap" href="#room" style="border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:8px;background:${i?'var(--gr)':'var(--t1)'}"><div class="row">${r[2]?`<span class="pill" style="background:var(--bg)"><i class="live"></i>${t('live')}</span>`:''}<span class="mu" style="font-size:12px">${r[1]}</span></div><span class="b" style="font-size:18px">${t(r[0])}</span>${r[3].length?`<span class="row" style="gap:0">${r[3].map(k=>av(k,30)).join('')}</span>`:''}</a>`).join('')}
+<div class="scr">${['c_all','c_voice','c_text'].map((x,i)=>`<button class="chip ${i===roomF?'on':''}" data-rf="${i}" aria-pressed="${i===roomF}">${t(x)}</button>`).join('')}</div>
+${[['rt1',t('listening',{n:num(48)}),1,['m','a','r'],1],['rt3',t('members',{n:num(230)}),1,['n','k'],2],['rt2',t('listening',{n:num(120)}),0,['h','l'],1],['rt4',t('starts9'),0,[],1]].filter(r=>!roomF||r[4]===roomF).map((r,i)=>`<a class="tap" href="#room" style="border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:8px;background:${i?'var(--gr)':'var(--t1)'}"><div class="row">${r[2]?`<span class="pill" style="background:var(--bg)"><i class="live"></i>${t('live')}</span>`:''}<span class="mu" style="font-size:12px">${r[1]}</span></div><span class="b" style="font-size:18px">${t(r[0])}</span>${r[3].length?`<span class="row" style="gap:0">${r[3].map(k=>av(k,30)).join('')}</span>`:''}</a>`).join('')}
 <button class="btn pri" data-act="newRoom">${I('plus','#fff',20)} ${t('open_room')}</button></div>`;
 
 let micOn=true;
@@ -778,7 +780,7 @@ ${c.picks.map((p,i)=>i===0?`<div style="border-radius:26px;overflow:hidden;backg
 R.events=()=>{const c=L();return `${head(t('events_title'),'feed',`<span class="pill" style="background:var(--t1);color:var(--b)">${t(c.city)}</span>`)}<div class="pad">
 ${c.events.map((e,i)=>{const pr=e.p.filter(p=>p[1]).map(p=>p[1]),min=pr.length?Math.min(...pr):0;return `<div style="border-radius:26px;overflow:hidden;background:var(--gr)"><div style="position:relative">${scene(e.sc,140,0)}<span class="pill" dir="ltr" style="position:absolute;top:12px;inset-inline-start:12px;background:var(--bg);color:var(--ink);font-size:13px">${e.d}</span></div>
 <div style="padding:14px;display:flex;flex-direction:column;gap:8px"><div class="b" style="font-size:18px">${t(e.t)}</div><div class="mu">${e.free?t('free_crews'):t('because')}</div>
-<button class="btn ${i?'wht':'pri'}" style="${i?'color:var(--ink)':''}" data-ev="${i}">${min?t('from_price',{p:money(min),n:num(e.p.length)}):t('where_book')}</button></div></div>`}).join('')}${sample()}</div>`};
+<button class="btn ${i?'wht':'pri'}" style="${i?'color:var(--ink)':''}" data-ev="${i}">${e.free?t('going'):min?t('from_price',{p:money(min),n:num(e.p.length)}):t('where_book')}</button></div></div>`}).join('')}${sample()}</div>`};
 
 R.map=()=>`${head(t('map_title'),'feed',`<button class="chip" style="${S.ghost?'background:var(--blk);color:var(--blkT)':''}" data-act="ghost">${S.ghost?t('ghost_on'):t('ghost')}</button>`)}
 <div style="position:relative;height:330px;background:#EEF3FA;margin:0 16px;border-radius:26px;overflow:hidden">
@@ -853,7 +855,7 @@ ${scanned?`<div style="background:var(--bg);color:var(--ink);border-radius:30px 
 S.theme=store.get('theme','dark');
 S.sec=store.get('sec',{twofa:false,alerts:true,lock:false,priv:false,dm:'friends',hideUni:true,filter:true});
 S.devices=store.get('devices',[['iPhone 15','Istanbul',1],['Chrome · Windows','Istanbul',0],['Android','Ankara',0]]);
-S.saved=store.get('saved',{});S.muted=store.get('muted',{});S.blockedN=store.get('blockedN',2);
+S.saved=store.get('saved',{});S.earned=store.get('earned',{});S.muted=store.get('muted',{});S.blockedN=store.get('blockedN',2);
 S.myPosts=store.get('myPosts',[]);S.cmts=store.get('cmts',{});S.title=store.get('title',0);S.secAlert=store.get('secAlert',true);
 function applyTheme(){document.documentElement.dataset.theme=S.theme==='dark'?'dark':'light';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=S.theme==='dark'?'#131519':'#FAFAF8'}
 const TITLES={tr:[['Mahalle Abisi','td_abi',100,'home'],['Reis','td_reis',100,'trophy'],['Kanka No.1','td_kanka',70,'fire'],['Gezgin','td_explorer',45,'map'],['Aura Kralı','td_aura',80,'star'],['Okey Ustası','td_gamer',30,'game']],
@@ -934,6 +936,7 @@ view.addEventListener('click',e=>{
  if(d.save){S.saved[d.save]=!S.saved[d.save];save('saved');if(S.saved[d.save])toast(t('saved'));render();return}
  if(d.game!=null){gameLobby(+d.game);return}
  if(d.aud){draft.aud=d.aud;render();return}
+ if(d.rf!=null){roomF=+d.rf;render();return}
  if(d.dm){S.sec.dm=d.dm;save('sec');render();return}
  if(d.dev!=null){S.devices.splice(+d.dev,1);save('devices');toast(t('logged_out'));render();return}
  if(d.title!=null){S.title=+d.title;save('title');render();return}
@@ -944,14 +947,14 @@ view.addEventListener('click',e=>{
 
  if(d.lang){S.lang=d.lang;save('lang');render();return}
  if(d.like){S.liked[d.like]=!S.liked[d.like];save('liked');render();return}
- if(d.vote){const was=S.vote;S.vote=d.vote;save('vote');if(d.vote==='y'&&was!=='y')addPoints(10);render();return}
+ if(d.vote){const was=S.vote;S.vote=d.vote;save('vote');if(d.vote==='y')if(!S.earned['vote']){S.earned['vote']=1;save('earned');addPoints(10)}render();return}
  if(d.pick){G.pick=d.pick;render();return}
  if(d.mood){S.mood=d.mood;save('mood');render();return}
  if(d.friend){S.friends[d.friend]=1;save('friends');toast(t('added'));render();return}
  if(d.order!=null){const f=L()[foodTab][+d.order];priceSheet(t('order_x',{x:t(f.n)}),f.p,L().note);return}
- if(d.ev!=null){const ev=L().events[+d.ev];priceSheet(t(ev.t)+' · '+ev.d,ev.p,'ev_note');return}
- if(d.go!=null){addPoints(L().picks[+d.go].pts);return}
- if(d.mission!=null){const i=+d.mission;S.missions[i]=!S.missions[i];save('missions');if(S.missions[i])addPoints([30,50,80][i]);render();return}
+ if(d.ev!=null){const ev=L().events[+d.ev];if(ev.free){toast(t('free_crews'));return}priceSheet(t(ev.t)+' · '+ev.d,ev.p,'apps_note');return}
+ if(d.go!=null){if(!S.earned['go'+S.loc+d.go]){S.earned['go'+S.loc+d.go]=1;save('earned');addPoints(L().picks[+d.go].pts)}return}
+ if(d.mission!=null){const i=+d.mission;S.missions[i]=!S.missions[i];save('missions');if(S.missions[i])if(!S.earned['mi'+i]){S.earned['mi'+i]=1;save('earned');addPoints([30,50,80][i])}render();return}
  if(d.offer){offerK=d.offer;render();return}
  if(d.n){offerN=Math.max(1,Math.min(100,offerN+ +d.n));render();return}
  if(d.toast){toast(t(d.toast));return}
@@ -978,12 +981,12 @@ view.addEventListener('click',e=>{
 view.addEventListener('change',e=>{if(e.target.dataset.file!=null){const file=e.target.files&&e.target.files[0];if(!file)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const W=900,sc=Math.min(1,W/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);draft.img=c.toDataURL('image/jpeg',.82);render()};im.src=rd.result};rd.readAsDataURL(file);return}
  const f=e.target.dataset.f;if(!f)return;S[f]=f==='major'?e.target.value:+e.target.value;save(f)});
 view.addEventListener('dblclick',e=>{const x=e.target.closest('[data-dbl]');if(x&&!S.liked[x.dataset.dbl]){S.liked[x.dataset.dbl]=true;save('liked');render()}});
-view.addEventListener('submit',e=>{e.preventDefault();const f=e.target,inp=f.querySelector('input'),v=(inp.value||'').trim();if(!v)return;
+view.addEventListener('submit',e=>{e.preventDefault();const f=e.target,inp=f.querySelector('input'),v=(inp.value||'').trim();if(!v){if(f.dataset.form==='pw')toast(t('pw_cur'));return}
  if(f.dataset.form==='pw'){const nv=f.querySelector('[data-pw]').value;if(nv.length<12||!/\d/.test(nv)||!/[^A-Za-z0-9]/.test(nv)){toast(t('pw_rule'));return}f.reset();S.devices=S.devices.filter(x=>x[2]);save('devices');toast(t('pw_saved'));render();return}
  if(f.dataset.form==='chat'){msgs().push(['s',v]);save('msgs');render();const k=['m','a','r'][Math.floor(Math.random()*3)],rk=['r1','r2','r3'][Math.floor(Math.random()*3)];setTimeout(()=>{if(location.hash==='#chat'){S.msgs.push([k,'@'+rk]);save('msgs');render();const m=$('#msgs');if(m)m.lastElementChild.scrollIntoView({block:'end',behavior:'smooth'})}},1300);const m=$('#msgs');if(m)m.lastElementChild.scrollIntoView({block:'end'});const c=$('#chatIn');if(c)c.focus()}
  else{toast(t('sent'));inp.value=''}});
 view.addEventListener('input',e=>{if(e.target.id==='q'){renderSearch(e.target.value);return}if(e.target.dataset.cap!=null){draft.cap=e.target.value;return}if(e.target.dataset.pw!=null){const v=e.target.value;let sc=0;if(v.length>=8)sc++;if(v.length>=12)sc++;if(/\d/.test(v))sc++;if(/[^A-Za-z0-9]/.test(v))sc++;const lv=sc<=1?['pw_weak','#E5484D',25]:sc<=3?['pw_ok','var(--y)',60]:['pw_strong','#16A34A',100];const b=$('#pwbar'),l=$('#pwlab');if(b){b.style.width=(v?lv[2]:0)+'%';b.style.background=lv[1]}if(l)l.textContent=v?t(lv[0])+' · '+t('pw_rule'):t('pw_rule');return}
- const d=e.target.dataset;if(d.split){split[d.split]=Math.max(d.split==='n'?2:0,Math.min(d.split==='n'?6:1e9,+e.target.value||0))}else if(d.paid){split.paid[d.paid]=+e.target.value||0}else return;
+ const d=e.target.dataset;if(d.split){split[d.split]=Math.max(d.split==='n'?2:0,Math.min(d.split==='n'?6:1e9,+e.target.value||0));if(d.split==='total')split.paid.m=Math.max(0,split.total-(split.paid.s||0))}else if(d.paid){split.paid[d.paid]=+e.target.value||0;split.total=(split.paid.m||0)+(split.paid.s||0)}else return;
  clearTimeout(view._st);view._st=setTimeout(()=>{const id=d.split||d.paid;render();const el=view.querySelector(`[data-split="${id}"],[data-paid="${id}"]`);if(el)el.focus()},600)});
 
 render();
