@@ -24,7 +24,7 @@ function query(table) {
     order() { return b; }, limit() { return b; },
     maybeSingle() { f.single = true; return b; }, single() { f.single = true; return b; },
     insert(r) { f.op = 'insert'; f.row = r; return b; }, upsert(r) { f.op = 'upsert'; f.row = r; return b; },
-    delete() { f.op = 'delete'; return b; },
+    delete() { f.op = 'delete'; return b; }, update(r) { f.op = 'update'; f.row = r; return b; },
     then(ok, bad) { return Promise.resolve().then(() => run(table, f)).then(ok, bad); },
   };
   return b;
@@ -34,7 +34,8 @@ const match = (f) => (r) => f.eqs.every(([k, v]) => r[k] === v) && (!f.ins || f.
 function run(table, f) {
   const out = (data) => ({ data: f.single ? (Array.isArray(data) ? data[0] ?? null : data) : data, error: null });
   if (table === 'profiles') {
-    if (f.op === 'upsert') { Object.assign(me, f.row); return out(me); }
+    if (f.op === 'upsert') return { data: null, error: { code: '42501', message: 'permission denied for table profiles' } };
+    if (f.op === 'insert' || f.op === 'update') { Object.assign(me, f.row); return out(null); }
     let rows = db.profiles.filter(match(f));
     if (f.like) rows = rows.filter(p => p.name.toLowerCase().includes(f.like));
     return out(rows);

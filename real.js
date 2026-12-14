@@ -255,7 +255,9 @@ A.view.addEventListener('submit', async (e) => {
       await afterSignIn();
     } else if (kind === 'profile') {
       const S = A.S, row = { id: uid(), name: val('name'), uni: S.student ? A.uniName() : null, major: S.student ? S.major : null, year: S.student ? +S.year : null };
-      const { error } = await st.sb.from('profiles').upsert(row);
+      // insert, not upsert: people may not write the id column on update (schema.sql column grants)
+      let { error } = await st.sb.from('profiles').insert(row);
+      if (error?.code === '23505') ({ error } = await st.sb.from('profiles').update({ name: row.name, uni: row.uni, major: row.major, year: row.year }).eq('id', row.id));
       if (error) throw error;
       st.profile = row; await afterSignIn();
     } else if (kind === 'crew') {
