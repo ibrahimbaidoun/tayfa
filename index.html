@@ -3,1068 +3,248 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#131519">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="طايفة">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2096%2096%22%3E%3Crect%20width%3D%2296%22%20height%3D%2296%22%20rx%3D%2224%22%20fill%3D%22%233E66B3%22/%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2234%22%20r%3D%2211%22%20fill%3D%22%23E5B652%22/%3E%3Ccircle%20cx%3D%2227%22%20cy%3D%2244%22%20r%3D%228%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2269%22%20cy%3D%2244%22%20r%3D%228%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M28%2074c2-12%2010-19%2020-19s18%207%2020%2019%22%20fill%3D%22%23E5B652%22/%3E%3Cpath%20d%3D%22M12%2076c1-9%207-14%2015-14%204%200%207%201%2010%203M84%2076c-1-9-7-14-15-14-4%200-7%201-10%203%22%20stroke%3D%22%23fff%22%20stroke-width%3D%226%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
+<meta name="description" content="Tayfa: a private social app for friend groups. Crews, chat, photos, live party games and voice rooms.">
 <title>Tayfa</title>
-<meta name="claude:search" content="A working mobile web prototype of Tayfa, a multilingual social app for friend groups in Syria and Türkiye. People browse a feed with stories and reels, chat with their crew, play party games, join voice rooms, get mood-based food and event picks with price comparison across apps, meet students from their university nearby, split bills and redeem venue QR offers. Blue and yellow, full-screen phone app in eight languages.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&family=Vazirmatn:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap">
 <style>
-:root{color-scheme:light;--b:#0F766E;--bd:#0B5D57;--y:#E8A33D;--like:#E0483E;--ink:#1B1E22;--mu:#67707A;--t1:#E3F1EF;--t2:#FBEFD9;--t3:#F6E4E1;--p1:#E3F1EF;--q1:#0F766E;--p2:#FBEFD9;--q2:#8A5A0B;--p3:#F6E4E1;--q3:#A33A2C;--gr:#F2F1EC;--ln:#E5E3DC;--nv:#0F1E1D;--am:#8A5A0B;--te:#0F766E;--r:18px;--bg:#FBFAF7;--hdbg:rgba(251,250,247,.9);--blk:#1B1E22;--blkT:#FBFAF7;--hero:#0F2E2B}
-html[data-theme=dark]{color-scheme:dark;--b:#178077;--bd:#126A62;--y:#E3A443;--like:#F0625A;--ink:#E6EBEA;--mu:#93A09E;--t1:#14302D;--t2:#2D2516;--t3:#2E1C1A;--p1:#14302D;--q1:#7DD3C9;--p2:#2D2516;--q2:#EBC27E;--p3:#2E1C1A;--q3:#F09A8E;--gr:#162120;--ln:#22302E;--nv:#0B1211;--am:#EBC27E;--te:#7DD3C9;--bg:#0D1413;--hdbg:rgba(13,20,19,.88);--blk:#E6EBEA;--blkT:#0D1413;--hero:#132826}
-html[data-theme=dark] .ph svg{filter:brightness(.82) saturate(.8)}
-[style*="background:var(--y)"]{color:#111B33!important}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
-html,body{margin:0;height:100%;background:var(--bg)}
-body{color:var(--ink);font:15px/1.65 Rubik,Vazirmatn,"Noto Sans Devanagari",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none;padding:0}
+/* Tayfa design: content first, quiet chrome. Neutral surfaces, one brand blue from the icon, red only for likes. */
+:root{color-scheme:light;--bg:#fff;--bg2:#fafafa;--ink:#0c0d0f;--mu:#737373;--ln:#dbdbdb;--gr:#efefef;--b:#3E66B3;--bd:#34579A;--y:#E5B652;--like:#ff3040;
+ --p1:#e8eefa;--q1:#3E66B3;--p2:#faf1dc;--q2:#8a6514;--p3:#fbe7ea;--q3:#b4374a;--t1:#e8eefa;--t2:#faf1dc;--t3:#fbe7ea;--am:#8a6514;--te:#3E66B3;
+ --hero:#101318;--hdbg:rgba(255,255,255,.92);--blk:#0c0d0f;--blkT:#fff;--r:12px;--nv:#fff}
+html[data-theme=dark]{color-scheme:dark;--bg:#000;--bg2:#0d0d0d;--ink:#f5f5f5;--mu:#a8a8a8;--ln:#262626;--gr:#1f1f1f;--b:#5b86d6;--bd:#4a73c0;--y:#E5B652;--like:#ff3040;
+ --p1:#16213a;--q1:#9db8ee;--p2:#2b2312;--q2:#e9c676;--p3:#331820;--q3:#f39aa8;--t1:#16213a;--t2:#2b2312;--t3:#331820;--am:#e9c676;--te:#9db8ee;
+ --hero:#121418;--hdbg:rgba(0,0,0,.9);--blk:#f5f5f5;--blkT:#000;--nv:#000}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink)}
+body{font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Arabic","Noto Sans","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
 a{color:inherit;text-decoration:none}
-:focus-visible{outline:3px solid var(--y);outline-offset:2px}
-[dir=ltr] .fl{transform:scaleX(-1)}[dir=rtl] .fr{transform:scaleX(-1)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.stk{display:inline-block;background:var(--y);color:#1F2328;font-size:12px;font-weight:600;line-height:20px;padding:0 8px;border-radius:6px;transform:rotate(-3deg);white-space:nowrap}
-[dir=rtl] .stk{transform:rotate(3deg)}
-.tilt{transform:rotate(-1.5deg)}[dir=rtl] .tilt{transform:rotate(1.5deg)}
-.live{display:inline-block;width:6px;height:6px;border-radius:3px;background:#E5484D}
-.logo{color:var(--b)}
-/* shortcut: blue, amber and teal set inline on icons and text fall back to the text color here, and inline 700/800 weights drop to 600; move these into the templates if Tayfa becomes real code */
-svg[stroke="var(--b)"],svg[stroke="var(--am)"],svg[stroke="var(--te)"]{stroke:currentColor}
-svg[fill="var(--b)"]{fill:currentColor}
-[style*="color:var(--b)"],[style*="color:var(--am)"]{color:inherit!important}
-[style*="font-weight:700"],[style*="font-weight:800"]{font-weight:600!important}
-</style>
-</head>
-<body>
-<style>
-#app{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);overflow:hidden;transition:background .25s}
-#view{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding-top:env(safe-area-inset-top)}
-#view.dark{background:var(--nv);color:#fff}
-.hd{min-height:60px;padding-inline:8px 16px;display:flex;align-items:center;gap:4px;position:sticky;top:0;background:var(--hdbg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:5}
-#view.dark .hd{background:rgba(15,16,17,.85)}
-.hd h1{margin:0;font-size:20px;font-weight:600;flex:1;line-height:1.35}
-.ib{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;flex:none}
-.pad{padding:4px 16px 24px;display:flex;flex-direction:column;gap:16px}
-.card{border-radius:var(--r);padding:12px;display:flex;align-items:center;gap:12px;background:var(--gr)}
-.btn{min-height:48px;border-radius:12px;padding:0 20px;font-weight:500;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,background-color .15s}
-.btn:active,.tap:active{transform:scale(.97)}
-.pri{background:var(--y);color:#1F2328}.pri svg,.yel svg{stroke:#1F2328}.blk{background:var(--blk);color:var(--blkT)}.sec{background:var(--gr)}.yel{background:var(--y);color:#1F2328}.wht{background:var(--bg);color:var(--ink)}
-.chip{padding:8px 16px;border-radius:999px;background:var(--gr);font-size:14px;white-space:nowrap;font-weight:500}
-.chip.on{background:var(--y);color:#1F2328}
-.pill{border-radius:999px;padding:4px 8px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
-.av{border-radius:50%;display:grid;place-items:center;font-weight:600;flex:none;line-height:1}
-.mu{color:var(--mu);font-size:13px}
-#view.dark .mu{color:rgba(255,255,255,.66)}
-.h2{margin:8px 0 0;font-size:16px;font-weight:600}
-.row{display:flex;gap:8px;align-items:center}
-.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.scr{display:flex;gap:8px;overflow-x:auto;margin-inline:-16px;padding-inline:16px}
-.f1{flex:1}.b{font-weight:600}
-.tag{font-size:11px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ln);white-space:nowrap}
-.bar{height:8px;border-radius:4px;background:var(--t1);overflow:hidden}.bar i{display:block;height:100%;background:var(--y);border-radius:4px;transition:width .4s}
-.ph{border-radius:var(--r);overflow:hidden;position:relative;flex:none}
-.ph svg{display:block;width:100%;height:100%}
-.ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
-#tabs{flex:none;display:flex;justify-content:space-around;padding:4px 8px calc(4px + env(safe-area-inset-bottom));border-top:1px solid var(--ln);background:var(--bg)}
-#tabs.dark{background:var(--nv);border-color:rgba(255,255,255,.08);color:#fff}
-#tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:4px 0;border-radius:12px;color:var(--mu)}
-#tabs.dark a{color:rgba(255,255,255,.6)}
-#tabs a.on{color:var(--ink)}#tabs.dark a.on{color:#fff}
-#tabs a.on .dot,#tabs.dark a.on .dot{background:var(--y);color:#1F2328}
-#tabs .dot{width:56px;height:32px;border-radius:16px;display:grid;place-items:center;transition:background-color .2s}
-#sheet{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+img{max-width:100%}
+bdi{unicode-bidi:isolate}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+
+/* shell */
+#app{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+#view{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
+#view>*{width:100%}
+#tabs{flex:none;display:flex;justify-content:space-around;align-items:center;height:calc(50px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--ln);background:var(--bg)}
+#tabs a{flex:1;height:50px;display:grid;place-items:center;color:var(--ink);opacity:.55;position:relative}
+#tabs a.on{opacity:1}
+#tabs a span{display:none}
+#tabs a.on::after{content:"";position:absolute;bottom:6px;width:4px;height:4px;border-radius:2px;background:var(--ink)}
+
+/* header */
+.hd{position:sticky;top:0;z-index:5;min-height:52px;padding:calc(env(safe-area-inset-top)) 8px 0;display:flex;align-items:center;gap:2px;background:var(--hdbg);backdrop-filter:saturate(180%) blur(16px);-webkit-backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--ln)}
+.hd h1{flex:1;min-width:0;margin:0;padding-inline:8px;font-size:20px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd .chip{margin-inline-end:4px}
+.ib{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;flex:none;position:relative}
+.ib:active{background:var(--gr)}
+[dir=ltr] .fl{transform:scaleX(-1)}
+.fr{transform:scaleX(-1)}
+
+/* layout helpers used by every screen */
+.pad{padding:12px 16px 24px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:center;gap:10px}
+.f1{flex:1;min-width:0}
+.b{font-weight:600}
+.mu{color:var(--mu)}
+.h2{font-size:16px;font-weight:700;margin:12px 0 0}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.scr{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}
+.scr::-webkit-scrollbar{display:none}
+.tap{transition:opacity .12s}
+.tap:active{opacity:.6}
+.fade{animation:fd .2s ease}
+@keyframes fd{from{opacity:0}to{opacity:1}}
+p{margin:0}
+
+/* controls */
+.btn{min-height:40px;border-radius:10px;padding:0 16px;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--gr);transition:opacity .12s,background-color .15s}
+.btn:active{opacity:.7}
+.btn.pri,.pri{background:var(--b);color:#fff}
+.btn.pri svg{stroke:#fff}
+.btn.sec,.sec{background:var(--gr);color:var(--ink)}
+.btn.blk{background:var(--blk);color:var(--blkT)}
+.btn:disabled{opacity:.45;cursor:default}
+.chip{height:32px;padding:0 12px;border-radius:8px;background:var(--gr);font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.chip.on{background:var(--ink);color:var(--bg)}
+.sel,.in{width:100%;min-height:44px;border:1px solid var(--ln);border-radius:10px;background:var(--bg2);padding:0 12px;font-size:16px;outline:none}
+.sel:focus,.in:focus,textarea:focus{border-color:var(--mu)}
+select.sel{appearance:none}
+.lbl{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--mu)}
+.lbl .sel{color:var(--ink);font-weight:400}
+
+/* surfaces */
+.card{border:1px solid var(--ln);border-radius:var(--r);padding:12px;display:flex;align-items:center;gap:12px;background:var(--bg)}
+.ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--gr)!important}
+.av{border-radius:50%;display:inline-grid;place-items:center;font-weight:700;flex:none;line-height:1}
+.tag,.pill{height:22px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px;background:var(--gr)}
+.live{width:7px;height:7px;border-radius:4px;background:var(--like);display:inline-block}
+
+/* sheet and toast */
+#sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .2s}
 #sheet.open{opacity:1;pointer-events:auto}
-#sheet>div{background:var(--bg);color:var(--ink);width:100%;border-radius:24px 24px 0 0;padding:8px 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;max-height:88%;overflow:auto;transform:translateY(30px);transition:transform .25s}
-#sheet.open>div{transform:none}
-.grab{align-self:center;width:40px;height:5px;border-radius:3px;background:var(--ln)}
-#toast{position:absolute;left:16px;right:16px;bottom:96px;background:var(--blk);color:var(--blkT);border:0;border-radius:12px;padding:12px 16px;font-size:14px;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s;pointer-events:none;z-index:30;text-align:center}
+#sheetIn{width:100%;max-height:88dvh;overflow:auto;background:var(--bg);border-radius:16px 16px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;transform:translateY(24px);transition:transform .2s}
+#sheet.open #sheetIn{transform:none}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--ln);margin:4px auto}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:30;margin:auto;width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;font-weight:500;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none;text-align:center}
 #toast.show{opacity:1;transform:none}
-#ping{position:absolute;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:20px;padding:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);z-index:25;display:flex;flex-direction:column;gap:12px;transform:translateY(-140%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s}
-#ping.show{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
-.in{height:48px;border-radius:24px;background:var(--gr);border:0;padding:0 18px;font-size:16px;flex:1;outline:none}
-.sel{height:48px;border-radius:12px;border:1.5px solid var(--ln);padding:0 12px;font-size:16px;background:var(--bg);color:var(--ink);width:100%}
-.lbl{font-size:13px;font-weight:500;color:var(--mu);display:flex;flex-direction:column;gap:6px}
-.sw{width:54px;height:32px;border-radius:16px;background:color-mix(in srgb,var(--mu) 45%,transparent);position:relative;flex:none;transition:background .2s}
-.sw i{position:absolute;top:4px;inset-inline-start:4px;width:24px;height:24px;border-radius:12px;background:#fff;transition:inset-inline-start .2s}
-.sw[aria-checked=true]{background:var(--y)}.sw[aria-checked=true] i{inset-inline-start:26px}
-.fade{animation:fd .25s ease}@keyframes fd{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-/* v1: live features */
-.nbadge{position:absolute;top:6px;inset-inline-end:4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--like);color:#fff;font-size:11px;font-weight:600;display:grid;place-items:center;line-height:1}
-.nbadge[hidden]{display:none}
-.nrow{width:100%;min-height:64px;padding:8px;border-radius:14px;gap:12px}
-.nrow.unread{background:var(--p1)}
+
+/* accounts */
+.auth{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:32px 24px}
+.auth-box{width:100%;max-width:350px;display:flex;flex-direction:column;gap:10px}
+.auth-form{display:flex;flex-direction:column;gap:8px}
+.auth-form .btn{margin-top:6px}
+.logo{font-weight:700;letter-spacing:-.02em}
+.pw-eye{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);padding:8px;font-size:13px;font-weight:600;border-radius:8px}
+
+#msgs{flex:1 0 auto;padding-bottom:16px}
+/* profile and grids */
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-inline:-16px}
+.pgrid>div{aspect-ratio:1;background:var(--gr)}
+.pgrid img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* live features */
+.nbadge{position:absolute;top:4px;inset-inline-end:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--like);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;line-height:1;border:2px solid var(--bg)}
+.nrow{width:100%;min-height:60px;padding:8px 0;gap:12px}
+.nrow.unread .f1{font-weight:500}
 .ndot{width:8px;height:8px;border-radius:4px;background:var(--b);flex:none}
-.gcard{border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:8px}
-.rcard{border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:8px}
-.qcard{background:var(--hero);color:#fff;border-radius:24px;padding:28px 20px;text-align:center;font-size:21px;font-weight:600;line-height:1.4}
-.vbtn{min-height:112px;border-radius:20px;background:var(--gr);border:2px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:border-color .15s,background-color .15s}
+.abanner{display:flex;align-items:center;gap:8px;background:var(--gr);border-radius:12px;padding:8px;padding-inline-start:12px;font-size:14px}
+.gcard,.rcard{border:1px solid var(--ln);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px;background:var(--bg)!important}
+.gcard .ico{margin-bottom:4px}
+.qcard{background:var(--hero);color:#fff;border-radius:16px;padding:28px 20px;text-align:center;font-size:20px;font-weight:700;line-height:1.4}
+.vbtn{min-height:104px;border-radius:14px;border:1.5px solid var(--ln);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:border-color .15s}
 .vbtn.on{border-color:var(--b);background:var(--p1)}
-.vbtn:disabled:not(.on){opacity:.7}
-.win-card{background:var(--t2);border-radius:24px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
-.wheel-stage{display:grid;place-items:center;min-height:200px;border-radius:24px;background:var(--hero)}
-.wheel-name{color:#fff;font-size:34px;font-weight:600;text-align:center;padding:0 16px}
+.win-card{border:1px solid var(--ln);border-radius:16px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.wheel-stage{display:grid;place-items:center;min-height:180px;border-radius:16px;background:var(--hero)}
+.wheel-name{color:#fff;font-size:32px;font-weight:700;text-align:center;padding:0 16px}
 .vav{position:relative;border-radius:50%;display:inline-grid;box-shadow:0 0 0 3px transparent;transition:box-shadow .12s}
 .vav.talking{box-shadow:0 0 0 3px var(--b)}
 .vmute{position:absolute;bottom:0;inset-inline-end:0;width:24px;height:24px;border-radius:12px;background:var(--like);display:grid;place-items:center;border:2px solid var(--bg)}
 .room-bar{display:flex;gap:12px;align-items:center;margin-top:8px}
-.vmic{width:56px;height:56px;border-radius:28px;background:var(--gr)}
+.vmic{width:52px;height:52px;border-radius:26px;background:var(--gr)}
 .vmic.on{background:var(--b)}
-#livebar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--p1);color:var(--ink);font-size:14px;font-weight:500;border-top:1px solid var(--ln)}
-.search{display:flex;align-items:center;gap:8px;background:var(--gr);border-radius:14px;padding:0 14px;height:48px}
-.search input{border:0;background:none;height:46px;font:inherit;font-size:16px;outline:none;color:var(--ink)}
+#livebar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--gr);font-size:14px;font-weight:600}
+.search{display:flex;align-items:center;gap:8px;background:var(--gr);border-radius:10px;padding:0 12px;height:40px}
+.search input{border:0;background:none;height:38px;font-size:16px;outline:none;color:var(--ink);flex:1;min-width:0}
 .tog{width:44px;height:26px;border-radius:13px;background:var(--ln);position:relative;flex:none;transition:background-color .15s}
 .tog i{position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:10px;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
 .tog.on{background:var(--b)}.tog.on i{transform:translateX(18px)}[dir=rtl] .tog.on i{transform:translateX(-18px)}
-#tabs a.on .dot,#tabs.dark a.on .dot{background:var(--p1);color:var(--b)}
-#tabs a.on{color:var(--b)}
-.btn.pri{background:var(--b);color:#fff}.btn.pri svg{stroke:#fff}
-.chip.on{background:var(--b);color:#fff}
-@media(min-width:1000px){#livebar{order:-1;position:fixed;bottom:16px;inset-inline-start:16px;width:212px;border-radius:14px;border:1px solid var(--ln);flex-wrap:wrap}}
-/* accounts and profile */
-.auth{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:32px 16px}
-.auth-box{width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}
-.auth-form{display:flex;flex-direction:column;gap:8px}
-.auth-form .btn{margin-top:4px}
-.pw-eye{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);background:none;border:0;padding:8px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;border-radius:8px}
-.pw-eye:focus-visible{outline:2px solid var(--b)}
-.auth-box button.logo{font-size:inherit}
-.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border-radius:12px;overflow:hidden}
-.pgrid>div{aspect-ratio:1;background:var(--gr)}
-.pgrid img{width:100%;height:100%;object-fit:cover;display:block}
-/* tablet and up: the app fills the window; content keeps a readable column */
-@media(min-width:620px){
-  #view>*{max-width:640px;margin-inline:auto;width:100%}
-  #tabs{justify-content:center}#tabs a{max-width:128px}
-  .auth-box{border:1px solid var(--ln);border-radius:16px;padding:32px}
-  #sheet{align-items:center;justify-content:center}
-  #sheet>div{width:min(480px,92vw);border-radius:24px;max-height:80vh}
-  #toast,#ping{left:calc(50% - 210px);right:calc(50% - 210px)}
+.langs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.langs button{min-height:48px;border-radius:10px;border:1px solid var(--ln);font-size:16px;font-weight:600}
+.langs button.on{border-color:var(--ink);background:var(--gr)}
+
+/* wider screens: the column stays phone-width and centered; navigation moves to the side */
+@media(min-width:700px){
+ #app{flex-direction:row}
+ #tabs{order:-1;flex-direction:column;justify-content:flex-start;width:72px;height:auto;padding:12px 0;border-top:0;border-inline-end:1px solid var(--ln);gap:4px}
+ #tabs::before{content:"";width:32px;height:32px;margin:8px auto 20px;border-radius:9px;background:url(icons/icon.svg) center/cover}
+ #tabs a{flex:none;width:56px;height:48px;margin:0 auto;border-radius:10px}
+ #tabs a:hover{background:var(--gr)}
+ #tabs a.on::after{display:none}
+ #view>*{max-width:600px;margin-inline:auto}
+ .hd{border-bottom:0}
+ #sheet{align-items:center;justify-content:center}
+ #sheetIn{max-width:440px;border-radius:16px;padding-bottom:16px}
+ .grab{display:none}
+ #toast{bottom:24px}
+ .pgrid{margin-inline:0;gap:4px}
+ .auth-box{border:1px solid var(--ln);border-radius:12px;padding:32px 36px}
+ #livebar{position:fixed;bottom:16px;inset-inline-end:16px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);box-shadow:0 4px 16px rgba(0,0,0,.08);z-index:6}
 }
-/* desktop: navigation moves to a sidebar on the start side */
-@media(min-width:1000px){
-  #app{flex-direction:row}
-  #tabs{order:-1;flex-direction:column;justify-content:flex-start;gap:4px;width:244px;padding:24px 12px;border-top:0;border-inline-end:1px solid var(--ln)}
-  #tabs::before{content:"";width:40px;height:40px;margin:0 12px 24px;border-radius:12px;background:url(icons/icon.svg) center/cover}
-  #tabs a{flex:none;max-width:none;flex-direction:row;gap:12px;font-size:15px;padding:4px;color:var(--ink);transition:background-color .15s}
-  #tabs a:hover{background:var(--gr)}
-  #tabs .dot{width:48px;height:40px;border-radius:12px}
-  #view{padding-top:12px}
+@media(min-width:1100px){
+ #tabs{width:240px;padding:16px 12px}
+ #tabs::before{margin:8px 12px 24px}
+ #tabs a{width:auto;display:flex;align-items:center;gap:14px;padding:0 12px;margin:0;justify-content:flex-start;font-size:15px}
+ #tabs a span{display:inline}
+ #tabs a.on span{font-weight:700}
 }
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<div id="app">
-<main id="view"><div class="pad" style="padding-top:60px;align-items:center"><div class="logo" style="font-size:40px;font-weight:600">طايفة · Tayfa</div></div></main>
-<nav id="tabs" aria-label="Tabs"></nav>
-<div id="sheet" role="dialog" aria-modal="true"><div id="sheetIn"></div></div>
-<div id="ping" role="alert"></div>
+</head>
+<body>
+<div id="app"><main id="view" aria-live="polite"></main><nav id="tabs" aria-label="Tayfa"></nav></div>
+<div id="sheet"><div id="sheetIn" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
-</div>
 <script src="config.js"></script>
+<script src="i18n.js"></script>
 <script>
-{
-// order: ar, en, tr, ku, fa, ru, fr, hi
+// Tayfa app shell: languages, theme, icons, router and shared pieces.
+// real.js (accounts, crews, chat, posts) and live.js (notifications, games, rooms) add the screens.
 const LANGS=[["ar","العربية",1],["en","English",0],["tr","Türkçe",0],["ku","Kurdî",0],["fa","فارسی",1],["ru","Русский",0],["fr","Français",0],["hi","हिन्दी",0]];
-const T={
-brand:["طايفة","Tayfa","Tayfa","Tayfa","طایفه","Tayfa","Tayfa","Tayfa"],
-nav_home:["الرئيسية","Home","Ana sayfa","Destpêk","خانه","Главная","Accueil","होम"],
-nav_reels:["ريلز","Reels","Reels","Reels","ریلز","Reels","Reels","रील्स"],
-nav_games:["ألعاب","Games","Oyunlar","Lîstik","بازی","Игры","Jeux","गेम्स"],
-nav_rooms:["أوض","Rooms","Odalar","Ode","اتاق‌ها","Комнаты","Salons","रूम्स"],
-nav_me:["أنا","Me","Ben","Ez","من","Я","Moi","मैं"],
-lang_title:["اختار لغتك","Choose your language","Dilini seç","Zimanê xwe hilbijêre","زبانت را انتخاب کن","Выбери язык","Choisis ta langue","अपनी भाषा चुनें"],
-lang_sub:["فيك تغيّرها بأي وقت من الإعدادات","You can change it anytime in settings","Ayarlardan istediğin zaman değiştirebilirsin","Tu dikarî her dem ji mîhengan biguherînî","هر وقت خواستی از تنظیمات عوضش کن","Можно поменять в настройках","Modifiable à tout moment dans les réglages","सेटिंग्स में कभी भी बदल सकते हैं"],
-next:["التالي","Next","Devam","Pêşve","بعدی","Далее","Suivant","आगे"],
-loc_title:["طايفة بتشتغل حسب مكانك","Tayfa adapts to where you are","Tayfa bulunduğun yere göre çalışır","Tayfa li gorî cihê te dixebite","طایفه بر اساس جایی که هستی کار می‌کند","Tayfa подстраивается под твоё место","Tayfa s'adapte à l'endroit où tu es","Tayfa आपकी जगह के हिसाब से चलता है"],
-loc_sub:["الأماكن والعروض والفعاليات بتتغيّر لحالها حسب البلد","Places, deals and events change automatically by country","Mekanlar, fırsatlar ve etkinlikler ülkeye göre otomatik değişir","Cih, firsend û çalakî li gorî welêt bixweber diguherin","مکان‌ها، تخفیف‌ها و رویدادها خودکار بر اساس کشور عوض می‌شوند","Места, скидки и события меняются по стране автоматически","Lieux, offres et événements changent selon le pays","जगहें, ऑफ़र और इवेंट देश के हिसाब से अपने-आप बदलते हैं"],
-loc_found:["لقينا موقعك","We found you","Konumunu bulduk","Me cihê te dît","موقعیتت را پیدا کردیم","Мы нашли тебя","On t'a localisé","आपकी लोकेशन मिल गई"],
-not_here:["مو هون؟","Not here?","Burada değil misin?","Ne li vir î?","اینجا نیستی؟","Не здесь?","Pas ici ?","यहाँ नहीं?"],
-student:["أنا طالب","I'm a student","Öğrenciyim","Ez xwendekar im","دانشجو هستم","Я студент","Je suis étudiant","मैं छात्र हूँ"],
-student_sub:["بتطلعلك خصومات الطلاب","Get student discounts","Öğrenci indirimlerini aç","Daxistinên xwendekaran veke","تخفیف‌های دانشجویی را ببین","Открой студенческие скидки","Accède aux réductions étudiantes","छात्र छूट पाएं"],
-verify_mail:["إيميل الجامعة","University email","Üniversite e-postası","E-peyama zanîngehê","ایمیل دانشگاه","Почта вуза","E-mail universitaire","यूनिवर्सिटी ईमेल"],
-verify_card:["صورة البطاقة","Student card photo","Öğrenci kartı","Karta xwendekar","عکس کارت دانشجویی","Студенческий билет","Carte étudiante","छात्र कार्ड फ़ोटो"],
-verify_soon:["بالنسخة الحقيقية بنتحقق من بطاقتك هون","In the real app we verify your card here","Gerçek uygulamada kartın burada doğrulanır","Di sepana rastîn de karta te li vir tê piştrastkirin","در نسخه واقعی کارتت اینجا تأیید می‌شود","В настоящем приложении карта проверяется здесь","Dans la vraie appli, on vérifie ta carte ici","असली ऐप में कार्ड यहीं वेरिफ़ाई होगा"],
-start:["يلا نبلّش","Let's go","Hadi başlayalım","Em dest pê bikin","بزن بریم","Поехали","C'est parti","चलो शुरू करें"],
-demo:["كل المحتوى هون تجريبي","All content here is sample content","Buradaki tüm içerik örnektir","Hemû naverok li vir mînak e","همه محتوای اینجا نمونه است","Весь контент здесь — пример","Tout le contenu ici est un exemple","यहाँ का सारा कंटेंट नमूना है"],
-greet:["أهلين","Hey","Selam","Silav","سلام","Привет","Salut","नमस्ते"],
-today_pick:["اقتراح اليوم","Today's pick","Bugünün önerisi","Pêşniyara îro","پیشنهاد امروز","Идея дня","L'idée du jour","आज का सुझाव"],
-q_mood:["مودي","Mood","Modum","Hal","حال","Настроение","Humeur","मूड"],
-q_food:["شو آكل","Food","Ne yesem","Xwarin","غذا","Еда","Manger","खाना"],
-q_events:["فعاليات","Events","Etkinlik","Çalakî","رویدادها","События","Sorties","इवेंट्स"],
-q_more:["كمان","More","Daha","Zêdetir","بیشتر","Ещё","Plus","और"],
-you:["أنت","You","Sen","Tu","تو","Ты","Toi","आप"],
-outing:["طلعة","Outing","Buluşma","Derketin","دورهمی","Встреча","Sortie","आउटिंग"],
-pts:["نقطة","pts","puan","xal","امتیاز","очк.","pts","अंक"],
-all_features:["كل الميزات","All features","Tüm özellikler","Hemû taybetmendî","همه امکانات","Все функции","Toutes les fonctions","सभी फ़ीचर"],
-f_picks:["اقتراحات اليوم","Today's picks","Günün önerileri","Pêşniyarên îro","پیشنهادهای امروز","Идеи на сегодня","Idées du jour","आज के सुझाव"],
-f_food:["أكل ومشروب","Food & drinks","Yemek & içecek","Xwarin û vexwarin","غذا و نوشیدنی","Еда и напитки","Manger & boire","खाना-पीना"],
-f_mood:["مود اليوم","Today's mood","Bugünkü mod","Hala îro","حال امروز","Настроение дня","Humeur du jour","आज का मूड"],
-f_map:["خريطة الأصحاب","Friends map","Arkadaş haritası","Nexşeya hevalan","نقشه دوستان","Карта друзей","Carte des amis","दोस्तों का मैप"],
-f_split:["تقسيم الحساب","Split the bill","Hesabı böl","Hesab parve bike","تقسیم صورت‌حساب","Разделить счёт","Partager l'addition","बिल बांटें"],
-f_wheel:["عجلة الطلعة","Outing wheel","Buluşma çarkı","Çerxa derketinê","چرخ دورهمی","Колесо встреч","Roue des sorties","आउटिंग व्हील"],
-f_league:["دوري الطوايف","Crew league","Ekip ligi","Lîga koman","لیگ گروه‌ها","Лига компаний","Ligue des bandes","ग्रुप लीग"],
-f_streaks:["ستريكات","Streaks","Seriler","Rêzik","استریک‌ها","Серии","Séries","स्ट्रीक्स"],
-f_chat:["شات الطايفة","Crew chat","Ekip sohbeti","Sohbeta komê","چت گروه","Чат компании","Chat de la bande","ग्रुप चैट"],
-f_venue:["لوحة المحل","Venue panel","Mekan paneli","Panela cih","پنل کسب‌وکار","Панель заведения","Espace commerçant","वेन्यू पैनल"],
-settings:["الإعدادات","Settings","Ayarlar","Mîheng","تنظیمات","Настройки","Réglages","सेटिंग्स"],
-language:["اللغة","Language","Dil","Ziman","زبان","Язык","Langue","भाषा"],
-location:["الموقع","Location","Konum","Cih","موقعیت","Местоположение","Lieu","लोकेशन"],
-hours_ago:["قبل ساعتين","2h ago","2 sa önce","2 saet berê","۲ ساعت پیش","2 ч назад","il y a 2 h","2 घंटे पहले"],
-reply:["رد…","Reply…","Yanıtla…","Bersiv bide…","پاسخ…","Ответить…","Répondre…","जवाब दें…"],
-sent:["انبعت","Sent","Gönderildi","Hat şandin","ارسال شد","Отправлено","Envoyé","भेजा गया"],
-with_crew:["مع الطايفة","with the crew","ekiple","bi komê re","با گروه","с компанией","avec la bande","ग्रुप के साथ"],
-crew:["شباب الحارة","Neighborhood crew","Mahalle ekibi","Koma taxê","بچه‌های محل","Ребята с района","La bande du quartier","मोहल्ले की टोली"],
-online:["6 أعضاء · 3 أونلاين","6 members · 3 online","6 üye · 3 çevrimiçi","6 endam · 3 serhêl","۶ عضو · ۳ آنلاین","6 участников · 3 онлайн","6 membres · 3 en ligne","6 सदस्य · 3 ऑनलाइन"],
-type_msg:["اكتب رسالة…","Message…","Mesaj yaz…","Peyamek binivîse…","پیام بنویس…","Сообщение…","Message…","मैसेज लिखें…"],
-going:["جاي","I'm in","Geliyorum","Têm","میام","Иду","J'y vais","आ रहा हूँ"],
-not_going:["مو جاي","Can't","Gelemem","Nayêm","نمیام","Не смогу","Pas dispo","नहीं आ पाऊँगा"],
-going_n:["{n} من 6 جايين","{n} of 6 are in","6 kişiden {n} geliyor","{n} ji 6an tên","{n} از ۶ نفر میان","Идут {n} из 6","{n} sur 6 viennent","6 में से {n} आ रहे हैं"],
-m1:["شباب شو رأيكن نطلع الليلة؟","Guys, going out tonight?","Bu akşam çıkalım mı?","Hevalno, îşev em derkevin?","بچه‌ها امشب بریم بیرون؟","Ребят, выйдем сегодня?","On sort ce soir ?","दोस्तो, आज रात बाहर चलें?"],
-m2:["التطبيق اقترح طلعة، شوفوا","The app suggested a plan, look","Uygulama bir plan önerdi, bakın","Sepanê planek pêşniyar kir, binêrin","اپ یه برنامه پیشنهاد داد، ببینید","Приложение предложило план, смотрите","L'appli propose un plan, regardez","ऐप ने एक प्लान सुझाया, देखो"],
-m3:["أنا جاية، بس منشرب قهوة بالأول","I'm in, coffee first though","Geliyorum ama önce kahve","Ez têm, lê pêşî qehwe","میام، ولی اول قهوه","Я в деле, но сначала кофе","Je viens, mais café d'abord","मैं आऊँगी, पर पहले कॉफ़ी"],
-r1:["تمام معي","Works for me","Bana uyar","Ji min re baş e","پایه‌ام","Мне подходит","Ça me va","मेरे लिए ठीक है"],
-r2:["ما تتأخروا","Don't be late","Geç kalmayın","Dereng nemînin","دیر نکنید","Не опаздывайте","Soyez à l'heure","देर मत करना"],
-r3:["أنا جاي!","Count me in!","Ben de varım!","Ez jî têm!","منم هستم!","Я тоже!","J'en suis !","मैं भी आ रहा हूँ!"],
-posts:["منشور","posts","gönderi","şandî","پست","публ.","posts","पोस्ट"],
-followers:["متابع","followers","takipçi","şopîner","دنبال‌کننده","подписчиков","abonnés","फ़ॉलोअर"],
-following:["بتابع","following","takip","dişopîne","دنبال‌شونده","подписок","abonnements","फ़ॉलोइंग"],
-bio:["بحب الطلعات الليلية والقهوة","Night outs & coffee lover","Gece gezmelerini ve kahveyi severim","Ji şevgerî û qehweyê hez dikim","عاشق دورهمی‌های شبانه و قهوه","Люблю вечерние прогулки и кофе","Fan de sorties nocturnes et de café","रात की आउटिंग और कॉफ़ी का शौक़ीन"],
-share:["مشاركة","Share","Paylaş","Parve bike","اشتراک","Поделиться","Partager","शेयर"],
-copied:["انتسخ الرابط","Link copied","Bağlantı kopyalandı","Girêdan hate kopîkirin","لینک کپی شد","Ссылка скопирована","Lien copié","लिंक कॉपी हुआ"],
-hl1:["كافيهات","Cafés","Kafeler","Kafe","کافه‌ها","Кафе","Cafés","कैफ़े"],
-hl2:["رحلات","Trips","Geziler","Gerî","سفرها","Поездки","Balades","ट्रिप्स"],
-hl3:["سهرات","Nights","Geceler","Şev","شب‌ها","Вечера","Soirées","नाइट्स"],
-coins:["كوين","coins","jeton","coin","سکه","монет","pièces","कॉइन"],
-challenge:["{n} عم يتحداك","{n} challenges you","{n} sana meydan okuyor","{n} te diceribîne","{n} به چالشت کشید","{n} бросает тебе вызов","{n} te défie","{n} ने आपको चैलेंज किया"],
-bet:["جولة مين فينا · 50 كوين","Who among us · 50 coins","Kim bizden · 50 jeton","Kî ji me · 50 coin","کدوممون · ۵۰ سکه","Кто из нас · 50 монет","Qui d'entre nous · 50 pièces","हम में से कौन · 50 कॉइन"],
-accept:["قبول","Accept","Kabul et","Qebûl bike","قبول","Принять","Accepter","स्वीकार"],
-game_week:["لعبة الأسبوع","Game of the week","Haftanın oyunu","Lîstika hefteyê","بازی هفته","Игра недели","Jeu de la semaine","हफ़्ते का गेम"],
-whous:["مين فينا؟","Who among us?","Kim bizden?","Kî ji me?","کدوممون؟","Кто из нас?","Qui d'entre nous ?","हम में से कौन?"],
-whous_sub:["أسئلة عن الطايفة، وكل واحد بيصوّت","Questions about your crew — everyone votes","Ekibinle ilgili sorular, herkes oy verir","Pirsên li ser komê, her kes deng dide","سوال‌هایی درباره گروه، همه رأی می‌دهند","Вопросы про компанию — все голосуют","Des questions sur la bande, tout le monde vote","ग्रुप के बारे में सवाल, सब वोट करते हैं"],
-play_now:["العبوا هلق","Play now","Şimdi oyna","Niha bilîze","الان بازی کن","Играть","Jouer","अभी खेलें"],
-play_friends:["العب مع أصحابك","Play with friends","Arkadaşlarla oyna","Bi hevalan re bilîze","با دوستان بازی کن","Играй с друзьями","Joue avec tes amis","दोस्तों के साथ खेलें"],
-g_trivia:["تريفيا","Trivia","Bilgi yarışması","Pirsok","اطلاعات عمومی","Викторина","Quiz","ट्रिविया"],
-g_draw:["ارسم وخمّن","Draw & guess","Çiz & bil","Xêz bike û texmîn bike","بکش و حدس بزن","Рисуй и угадывай","Dessine et devine","ड्रॉ करो, बूझो"],
-g_liar:["مين الكذّاب","Who's lying","Yalancı kim","Kî derewan dike","دروغگو کیه","Кто врёт","Qui ment","झूठा कौन"],
-players:["لاعبين","players","oyuncu","lîstikvan","بازیکن","игроков","joueurs","खिलाड़ी"],
-rank1:["انتو بالمرتبة 1","You're #1","1. sıradasınız","Hûn yekem in","شما اولید","Вы на 1-м месте","Vous êtes 1ers","आप नंबर 1 हैं"],
-round:["الجولة {n} من 5","Round {n} of 5","Tur {n}/5","Gera {n} ji 5an","دور {n} از ۵","Раунд {n} из 5","Manche {n} sur 5","राउंड {n}/5"],
-pick_one:["اختار واحد من الطايفة","Pick someone from the crew","Ekipten birini seç","Yekî ji komê hilbijêre","یکی از گروه را انتخاب کن","Выбери кого-то из компании","Choisis quelqu'un de la bande","ग्रुप में से किसी को चुनें"],
-next_q:["السؤال الجاي","Next question","Sonraki soru","Pirsa din","سوال بعدی","Следующий вопрос","Question suivante","अगला सवाल"],
-finish:["خلصت اللعبة","Finish","Oyunu bitir","Lîstik qediya","تمام","Завершить","Terminer","खत्म करें"],
-q1:["مين أكتر واحد بيتأخر عالمواعيد؟","Who's always late?","Hep kim geç kalır?","Kî her dem dereng dimîne?","کی همیشه دیر می‌کنه؟","Кто вечно опаздывает?","Qui est toujours en retard ?","हमेशा लेट कौन होता है?"],
-q2:["مين رح يصير مشهور أول واحد؟","Who'll get famous first?","Kim ilk ünlü olur?","Kî dê pêşî navdar bibe?","کی زودتر معروف می‌شه؟","Кто первым станет знаменитым?","Qui sera célèbre en premier ?","सबसे पहले मशहूर कौन होगा?"],
-q3:["مين بياكل أكتر شي؟","Who eats the most?","En çok kim yer?","Kî herî zêde dixwe?","کی از همه بیشتر می‌خوره؟","Кто больше всех ест?","Qui mange le plus ?","सबसे ज़्यादा कौन खाता है?"],
-q4:["مين بينام أول واحد بالسهرة؟","Who falls asleep first at a party?","Partide ilk kim uyur?","Di şahiyê de kî pêşî radize?","کی تو مهمونی زودتر خوابش می‌بره؟","Кто первым засыпает на вечеринке?","Qui s'endort en premier en soirée ?","पार्टी में सबसे पहले कौन सोता है?"],
-q5:["مين بيضحّك الكل؟","Who makes everyone laugh?","Herkesi kim güldürür?","Kî her kesî dikenîne?","کی همه رو می‌خندونه؟","Кто всех смешит?","Qui fait rire tout le monde ?","सबको कौन हंसाता है?"],
-rooms_title:["أوض الدردشة","Chat rooms","Sohbet odaları","Odeyên sohbetê","اتاق‌های گفتگو","Комнаты","Salons de discussion","चैट रूम्स"],
-c_all:["الكل","All","Tümü","Hemû","همه","Все","Tout","सभी"],
-c_voice:["صوتية","Voice","Sesli","Dengî","صوتی","Голос","Vocal","वॉइस"],
-c_text:["كتابية","Text","Yazılı","Nivîskî","متنی","Текст","Texte","टेक्स्ट"],
-live:["مباشر","Live","Canlı","Zindî","زنده","Эфир","En direct","लाइव"],
-listening:["{n} عم يسمعوا","{n} listening","{n} dinliyor","{n} guhdar","{n} شنونده","{n} слушают","{n} à l'écoute","{n} सुन रहे हैं"],
-members:["{n} عضو","{n} members","{n} üye","{n} endam","{n} عضو","{n} участников","{n} membres","{n} सदस्य"],
-rt1:["سهرة طرب وحكي","Music & chat night","Müzik ve sohbet gecesi","Şeva muzîk û sohbetê","شب موسیقی و گپ","Вечер музыки и болтовни","Soirée musique & papotage","म्यूज़िक और गपशप की रात"],
-rt2:["مين جاي يحضر الماتش؟","Who's watching the match?","Maçı kim izliyor?","Kî maçê temaşe dike?","کی میاد بازی ببینیم؟","Кто смотрит матч?","Qui regarde le match ?","मैच कौन देख रहा है?"],
-rt3:["تبادل لغات: نحكي سوا","Language exchange","Dil değişimi","Guherandina zimanan","تبادل زبان","Языковой обмен","Échange linguistique","भाषा एक्सचेंज"],
-rt4:["أحلى كافيه بالمدينة","Best café in town","Şehrin en iyi kafesi","Kafeya herî baş a bajêr","بهترین کافه شهر","Лучшее кафе в городе","Le meilleur café de la ville","शहर का सबसे अच्छा कैफ़े"],
-starts9:["بتبلّش 9:00","Starts 21:00","21:00'de başlıyor","21:00 dest pê dike","ساعت ۲۱ شروع","Начало в 21:00","Début 21h","21:00 बजे शुरू"],
-open_room:["افتح أوضة","Start a room","Oda aç","Odeyek veke","اتاق بساز","Создать комнату","Lancer un salon","रूम शुरू करें"],
-room_opened:["فتحنا أوضتك","Your room is live","Odan açıldı","Odeya te vebû","اتاقت ساخته شد","Комната создана","Ton salon est lancé","आपका रूम लाइव है"],
-on_stage:["على المنصة","On stage","Sahnede","Li ser sehneyê","روی صحنه","На сцене","Sur scène","स्टेज पर"],
-listeners:["عم يسمعوا","Listening","Dinleyenler","Guhdar","شنونده‌ها","Слушатели","À l'écoute","सुनने वाले"],
-host:["صاحب الأوضة","Host","Sunucu","Mêvandar","میزبان","Ведущий","Hôte","होस्ट"],
-muted:["مكتوم","Muted","Sessiz","Bêdeng","بی‌صدا","Без звука","Muet","म्यूट"],
-speaking:["عم يحكي","Speaking","Konuşuyor","Diaxive","در حال صحبت","Говорит","Parle","बोल रहे हैं"],
-leave:["اطلع بهدوء","Leave quietly","Sessizce ayrıl","Bi bêdengî derkeve","آروم برو بیرون","Тихо выйти","Partir discrètement","चुपचाप निकलें"],
-hand:["رفعت إيدك","Hand raised","El kaldırdın","Te destê xwe rakir","دستت را بالا بردی","Рука поднята","Main levée","हाथ उठाया"],
-mood_q:["شو جوّك هلق؟","How are you feeling?","Şu an nasılsın?","Niha çawa yî?","الان چه حالی داری؟","Какое настроение?","Tu te sens comment ?","अभी कैसा महसूस हो रहा है?"],
-mood_bored:["طفشان","Bored","Sıkıldım","Bêzar","حوصله‌ام سر رفته","Скучно","Je m'ennuie","बोर"],
-mood_hungry:["جوعان","Hungry","Acıktım","Birçî","گرسنه","Голоден","J'ai faim","भूख लगी"],
-mood_coffee:["بدي قهوة","Need coffee","Kahve lazım","Qehwe dixwazim","قهوه می‌خوام","Хочу кофе","Envie d'un café","कॉफ़ी चाहिए"],
-mood_walk:["بدي اتمشى","Wanna walk","Yürümek istiyorum","Dixwazim bimeşim","می‌خوام قدم بزنم","Хочу гулять","Envie de marcher","टहलना है"],
-mood_game:["بدي العب","Wanna play","Oynamak istiyorum","Dixwazim bilîzim","می‌خوام بازی کنم","Хочу играть","Envie de jouer","खेलना है"],
-mood_chill:["رايق بالبيت","Chilling home","Evde takılıyorum","Li malê rehet im","خونه‌ام ریلکس","Отдыхаю дома","Tranquille chez moi","घर पर आराम"],
-idea_bored:["لفّوا عجلة الطلعة","Spin the outing wheel","Buluşma çarkını çevir","Çerxa derketinê bizivirîne","چرخ دورهمی را بچرخان","Крутани колесо встреч","Fais tourner la roue","आउटिंग व्हील घुमाओ"],
-idea_hungry:["أكل على ذوقك","Food picked for your taste","Zevkine göre yemek","Xwarin li gorî dilê te","غذا به سلیقه‌ات","Еда на твой вкус","Des plats à ton goût","आपकी पसंद का खाना"],
-idea_coffee:["مشروب على ذوقك","A drink for your taste","Zevkine göre içecek","Vexwarinek li gorî dilê te","نوشیدنی به سلیقه‌ات","Напиток на твой вкус","Une boisson à ton goût","आपकी पसंद की ड्रिंक"],
-idea_walk:["مشوار حلو قريب منك","A nice walk near you","Yakınında güzel bir yürüyüş","Meşeke xweş li nêzî te","یه پیاده‌روی قشنگ نزدیکت","Красивая прогулка рядом","Une jolie balade près de toi","पास में एक बढ़िया वॉक"],
-idea_game:["افتحوا جولة مين فينا","Start a round of Who among us","Kim bizden turu başlat","Gerekê \"Kî ji me\" dest pê bike","یه دور «کدوممون» شروع کن","Начните раунд «Кто из нас»","Lancez une partie de Qui d'entre nous","\"हम में से कौन\" का राउंड शुरू करें"],
-idea_chill:["في أوضة صوتية مباشرة هلق","A voice room is live now","Şu an canlı bir sesli oda var","Niha odeyeke dengî zindî ye","یه اتاق صوتی الان زنده است","Сейчас идёт голосовая комната","Un salon vocal est en direct","अभी एक वॉइस रूम लाइव है"],
-same_mood:["مجد وعلا وهادي بنفس المود","Majd, Ola & Hadi feel the same","Majd, Ola ve Hadi de aynı modda","Majd, Ola û Hadi jî wisa ne","مجد، علا و هادی هم همین حال را دارند","Majd, Ola и Hadi в том же настроении","Majd, Ola et Hadi aussi","Majd, Ola और Hadi का भी यही मूड है"],
-your_mood:["مودك","Your mood","Modun","Hala te","حالت","Твоё настроение","Ton humeur","आपका मूड"],
-go:["يلا","Go","Hadi","Em biçin","بریم","Вперёд","Go","चलो"],
-mood_exp:["المود بيختفي لحاله بعد 4 ساعات","Your mood disappears after 4 hours","Mod 4 saat sonra kaybolur","Hal piştî 4 saetan winda dibe","حالت بعد از ۴ ساعت پاک می‌شود","Настроение исчезнет через 4 часа","Ton humeur disparaît après 4 h","मूड 4 घंटे बाद हट जाता है"],
-craving:["شو بتشتهي؟","What are you craving?","Canın ne çekiyor?","Dilê te çi dixwaze?","هوس چی کردی؟","Чего хочется?","Envie de quoi ?","क्या खाने का मन है?"],
-tab_food:["أكل","Food","Yemek","Xwarin","غذا","Еда","Plats","खाना"],
-tab_drink:["مشروب","Drinks","İçecek","Vexwarin","نوشیدنی","Напитки","Boissons","ड्रिंक्स"],
-by_loc:["حسب موقعك","near you","konumuna göre","li nêzî te","نزدیک تو","рядом с тобой","près de toi","आपके पास"],
-taste:["على ذوقك، من طلعاتك وطلباتك ولايكاتك","Picked from your outings, orders and likes","Buluşmalarından, siparişlerinden ve beğenilerinden","Ji derketin, sîparîş û ecibandinên te","از دورهمی‌ها، سفارش‌ها و لایک‌هایت","По твоим встречам, заказам и лайкам","D'après tes sorties, commandes et likes","आपकी आउटिंग, ऑर्डर और लाइक्स से"],
-match:["بتناسبك {n}%","{n}% match","%{n} uyum","{n}% li hev","{n}٪ مطابق","{n}% совпадение","{n}% pour toi","{n}% मैच"],
-order:["اطلب","Order","Sipariş","Sîparîş","سفارش","Заказать","Commander","ऑर्डर"],
-student_on:["طالب ✓","Student ✓","Öğrenci ✓","Xwendekar ✓","دانشجو ✓","Студент ✓","Étudiant ✓","छात्र ✓"],
-student_q:["أنا طالب؟","Student?","Öğrenci misin?","Xwendekar î?","دانشجویی؟","Студент?","Étudiant ?","छात्र हैं?"],
-order_x:["كمّل طلب {x}","Order {x}","{x} sipariş et","{x} sîparîş bike","سفارش {x}","Заказать: {x}","Commander : {x}","{x} ऑर्डर करें"],
-apps_note:["شوف السعر بكل تطبيق قبل ما تطلب","Check the price in each app before you order","Sipariş vermeden önce her uygulamadaki fiyatı kontrol et","Berî ku sîparîş bikî, bihayê di her sepanê de kontrol bike","قبل از سفارش قیمت را در هر اپ ببین","Проверь цену в каждом приложении перед заказом","Vérifie le prix dans chaque appli avant de commander","ऑर्डर से पहले हर ऐप में कीमत देखें"],
-compare_note:["قارنّا سعر نفس الطبق بين التطبيقات، الأرخص فوق","Same dish compared across apps — cheapest on top","Aynı yemek uygulamalar arasında karşılaştırıldı, en ucuzu üstte","Heman xwarin di sepanan de hat berhevkirin, ya herî erzan li jor","قیمت همین غذا بین اپ‌ها مقایسه شد، ارزان‌ترین بالاست","Сравнили цену в разных приложениях — дешевле сверху","Même plat comparé entre applis, le moins cher en haut","एक ही डिश की कीमत ऐप्स में मिलाई, सबसे सस्ता ऊपर"],
-cash_note:["اختار التطبيق، والدفع غالباً كاش عند الاستلام","Pick an app — payment is usually cash on delivery","Bir uygulama seç, ödeme genelde kapıda nakit","Sepanekê hilbijêre, pere bi gelemperî nexd e","یک اپ انتخاب کن، پرداخت معمولاً نقدی موقع تحویل","Выбери приложение — обычно оплата наличными","Choisis une appli, paiement souvent en espèces","ऐप चुनें, पेमेंट ज़्यादातर कैश ऑन डिलीवरी"],
-cheapest:["الأرخص","Cheapest","En ucuz","Herî erzan","ارزان‌ترین","Дешевле всех","Le moins cher","सबसे सस्ता"],
-price_in_app:["السعر بالتطبيق","Price in app","Fiyat uygulamada","Biha di sepanê de","قیمت در اپ","Цена в приложении","Prix dans l'appli","ऐप में कीमत"],
-back:["رجوع","Back","Geri","Vegere","برگشت","Назад","Retour","वापस"],
-soon_link:["الربط مع {x} رح ينضاف قريباً","{x} link coming soon","{x} bağlantısı yakında","Girêdana {x} zû tê","اتصال به {x} به‌زودی","Связь с {x} скоро","Lien {x} bientôt","{x} लिंक जल्द आएगा"],
-tags_food:["حار · شرقي · برغر","Spicy · Middle Eastern · Burgers","Acı · Doğu mutfağı · Burger","Tûj · Rojhilatî · Burger","تند · شرقی · برگر","Острое · Восточное · Бургеры","Épicé · Oriental · Burgers","मसालेदार · मिडिल ईस्टर्न · बर्गर"],
-tags_drink:["بارد · حلو خفيف","Cold · lightly sweet","Soğuk · az şekerli","Sar · kêm şîrîn","سرد · کمی شیرین","Холодное · не сладкое","Frais · peu sucré","ठंडा · हल्का मीठा"],
-d_doner:["دونر دجاج","Chicken döner","Tavuk döner","Donera mirîşkê","دونر مرغ","Дёнер с курицей","Döner au poulet","चिकन डोनर"],
-d_burger:["برغر سماش حار","Spicy smash burger","Acılı smash burger","Burgera smash a tûj","اسمش برگر تند","Острый смэш-бургер","Smash burger épicé","स्पाइसी स्मैश बर्गर"],
-d_lahmacun:["لحم بعجين وعيران","Lahmacun & ayran","Lahmacun ve ayran","Lehmecûn û dew","لحم‌عجین و دوغ","Лахмаджун и айран","Lahmacun et ayran","लाहमाजुन और आयरान"],
-d_latte:["آيس لاتيه","Iced latte","Buzlu latte","Latteya sar","آیس لاته","Айс-латте","Latte glacé","आइस्ड लाटे"],
-d_tea:["شاي تركي","Turkish tea","Türk çayı","Çaya tirkî","چای ترکی","Турецкий чай","Thé turc","तुर्की चाय"],
-d_shawarma:["شاورما دجاج","Chicken shawarma","Tavuk şavurma","Şawirmeya mirîşkê","شاورمای مرغ","Шаурма с курицей","Chawarma au poulet","चिकन शावरमा"],
-d_falafel:["سندويشة فلافل","Falafel wrap","Falafel dürüm","Falafel","ساندویچ فلافل","Фалафель в лаваше","Sandwich falafel","फलाफल रैप"],
-d_fatteh:["فتة حمص","Hummus fatteh","Humuslu fetté","Fetteya humis","فته حمص","Фатте с хумусом","Fatteh au houmous","हुम्मुस फत्तेह"],
-d_juice:["عصير برتقال وجزر","Orange-carrot juice","Portakal-havuç suyu","Ava porteqal û gêzer","آب پرتقال و هویج","Сок апельсин-морковь","Jus orange-carotte","संतरा-गाजर जूस"],
-d_coffee:["قهوة عربية","Arabic coffee","Arap kahvesi","Qehweya erebî","قهوه عربی","Арабский кофе","Café arabe","अरबी कॉफ़ी"],
-w_often:["طلبته 3 مرات هالشهر","Ordered 3× this month","Bu ay 3 kez sipariş ettin","Vê mehê 3 caran","این ماه ۳ بار سفارش دادی","Заказывал 3 раза за месяц","Commandé 3 fois ce mois-ci","इस महीने 3 बार ऑर्डर किया"],
-w_spicy:["بتحب الحار","You like spicy","Acıyı seviyorsun","Tu ji tûjiyê hez dikî","تند دوست داری","Ты любишь острое","Tu aimes épicé","आपको मसालेदार पसंद है"],
-w_popular:["الأكتر طلباً حواليك","Most ordered near you","Yakınında en çok sipariş edilen","Li derdora te herî zêde tê xwestin","پرطرفدارترین اطرافت","Чаще всего заказывают рядом","Le plus commandé près de toi","आपके पास सबसे ज़्यादा ऑर्डर"],
-w_usual:["مشروبك بأغلب الطلعات","Your usual on outings","Buluşmalarda hep bunu içiyorsun","Vexwarina te ya her carê","نوشیدنی همیشگی‌ات","Твой обычный выбор","Ta boisson habituelle","आपकी हमेशा वाली ड्रिंक"],
-w_trend:["ترند عند طايفتك","Trending in your crew","Ekibinde trend","Di koma te de trend e","ترند گروهت","В тренде у компании","Tendance dans ta bande","आपके ग्रुप में ट्रेंडिंग"],
-w_cheap:["رخيصة وقريبة منك","Cheap and close by","Ucuz ve yakın","Erzan û nêzîk","ارزان و نزدیک","Дёшево и рядом","Pas cher et tout près","सस्ता और पास में"],
-w_light:["إذا بدك شي أخف","If you want something lighter","Daha hafif bir şey istersen","Heke tu tiştekî siviktir dixwazî","اگه چیز سبک‌تری می‌خوای","Если хочется полегче","Pour quelque chose de plus léger","अगर कुछ हल्का चाहिए"],
-deal_student:["-20% طلاب","-20% students","Öğrenciye %20","-20% xwendekar","۲۰٪ دانشجویی","−20% студентам","-20 % étudiants","छात्रों को 20% छूट"],
-deal_meal:["وجبة طلاب","Student meal","Öğrenci menüsü","Xwarina xwendekar","منوی دانشجویی","Студенческий обед","Menu étudiant","स्टूडेंट मील"],
-picks_title:["اقتراحات طايفة اليوم","Tayfa picks for today","Tayfa'nın bugünkü önerileri","Pêşniyarên Tayfa yên îro","پیشنهادهای امروز طایفه","Идеи Tayfa на сегодня","Les idées Tayfa du jour","आज के Tayfa सुझाव"],
-c_walk:["مشوار مشي","Walk","Yürüyüş","Meş","پیاده‌روی","Прогулка","Balade","वॉक"],
-c_cafe:["كافيه على ذوقك","Café for you","Sana göre kafe","Kafeyek ji te re","کافه به سلیقه‌ات","Кафе для тебя","Un café pour toi","आपके लिए कैफ़े"],
-c_sunset:["مكان للغروب","Sunset spot","Gün batımı noktası","Cihê rojavabûnê","جای غروب","Место для заката","Spot coucher de soleil","सनसेट स्पॉट"],
-c_new:["جرّب شي جديد","Try something new","Yeni bir şey dene","Tiştekî nû biceribîne","یه چیز جدید امتحان کن","Попробуй новое","Essaie un truc nouveau","कुछ नया आज़माएं"],
-start_walk:["ابدأ المشوار","Start walk","Yürüyüşe başla","Dest bi meşê bike","شروع پیاده‌روی","Начать прогулку","Lancer la balade","वॉक शुरू करें"],
-invite_crew:["اعزم الطايفة","Invite the crew","Ekibi davet et","Komê vexwîne","گروه را دعوت کن","Позвать компанию","Inviter la bande","ग्रुप को बुलाएं"],
-we_went:["رحنا","We went","Gittik","Em çûn","رفتیم","Сходили","On y était","हम गए"],
-pt_walk_tr:["كاراكوي ← جسر غلطة ← إمينونو","Karaköy → Galata Bridge → Eminönü","Karaköy → Galata Köprüsü → Eminönü","Karaköy → Pira Galata → Eminönü","کاراکوی ← پل گالاتا ← امینونو","Каракёй → Галатский мост → Эминёню","Karaköy → pont de Galata → Eminönü","Karaköy → Galata Bridge → Eminönü"],
-pm_walk_tr:["2.1 كم · 30 دقيقة","2.1 km · 30 min","2,1 km · 30 dk","2.1 km · 30 deq","۲٫۱ کیلومتر · ۳۰ دقیقه","2,1 км · 30 мин","2,1 km · 30 min","2.1 किमी · 30 मिनट"],
-pt_cafe_tr:["كافيه هادي بمودا","A quiet café in Moda","Moda'da sakin bir kafe","Kafeyeke aram li Modayê","یه کافه دنج در مودا","Тихое кафе в Мода","Un café calme à Moda","मोडा में एक शांत कैफ़े"],
-pt_sun_tr:["ممشى مودا ع البحر","Moda seaside promenade","Moda sahili","Rêya peravê ya Modayê","ساحل مودا","Набережная Мода","Promenade de Moda","मोडा का समुद्री किनारा"],
-pt_new_tr:["عبّارة بين القارتين","Ferry between two continents","İki kıta arası vapur","Keştî di navbera du parzemînan de","کشتی بین دو قاره","Паром между континентами","Ferry entre deux continents","दो महाद्वीपों के बीच फ़ेरी"],
-pt_walk_sy:["باب توما ← سوق الحميدية","Bab Touma → Al-Hamidiyah Souq","Bab Tuma → Hamidiye Çarşısı","Bab Tûma → Bazara Hemîdiyê","باب توما ← بازار حمیدیه","Баб-Тума → рынок Хамидия","Bab Touma → souk Al-Hamidiyah","बाब तूमा → हमीदिया बाज़ार"],
-pm_walk_sy:["2.4 كم · 35 دقيقة","2.4 km · 35 min","2,4 km · 35 dk","2.4 km · 35 deq","۲٫۴ کیلومتر · ۳۵ دقیقه","2,4 км · 35 мин","2,4 km · 35 min","2.4 किमी · 35 मिनट"],
-pt_cafe_sy:["كافيه بالشام القديمة","A café in Old Damascus","Eski Şam'da bir kafe","Kafeyek li Şama kevn","کافه‌ای در دمشق قدیم","Кафе в Старом Дамаске","Un café dans la vieille ville","पुराने दमिश्क में एक कैफ़े"],
-pt_sun_sy:["جبل قاسيون","Mount Qasioun","Kasiyun Dağı","Çiyayê Qasyûn","کوه قاسیون","Гора Касьюн","Mont Qassioun","क़ासियून पहाड़"],
-pt_new_sy:["قعدة بحديقة تشرين","Picnic in Tishreen Park","Tişrin Parkı'nda piknik","Pîknîk li Parka Tişrînê","پیک‌نیک در پارک تشرین","Пикник в парке Тишрин","Pique-nique au parc Tichrine","तिशरीन पार्क में पिकनिक"],
-pm_sun:["قبل الغروب بنص ساعة · مجاني","30 min before sunset · free","Gün batımından 30 dk önce · ücretsiz","30 deq berî rojavabûnê · belaş","نیم ساعت قبل غروب · رایگان","За 30 мин до заката · бесплатно","30 min avant le coucher · gratuit","सूर्यास्त से 30 मिनट पहले · फ्री"],
-pm_cafe:["هادي · علا عطته 5 نجوم","Quiet · Ola gave it 5 stars","Sakin · Ola 5 yıldız verdi","Aram · Ola 5 stêrk dan","دنج · علا ۵ ستاره داد","Тихо · Ola поставила 5 звёзд","Calme · Ola a mis 5 étoiles","शांत · Ola ने 5 स्टार दिए"],
-pm_new:["ميزانية قليلة","Low budget","Düşük bütçe","Budçeya kêm","کم‌هزینه","Недорого","Petit budget","कम बजट"],
-events_title:["فعاليات حواليك","Events near you","Yakındaki etkinlikler","Çalakiyên li nêzî te","رویدادهای نزدیکت","События рядом","Sorties près de toi","आपके पास इवेंट्स"],
-from_price:["من {p} · قارن {n} تطبيقات","From {p} · compare {n} apps","{p}'den · {n} uygulama","Ji {p} · {n} sepan","از {p} · مقایسه {n} اپ","От {p} · {n} прилож.","Dès {p} · {n} applis","{p} से · {n} ऐप्स"],
-where_book:["شوف وين تحجز","See where to book","Nereden alınır gör","Binêre ji ku bigirî","ببین کجا رزرو کنی","Где купить","Où réserver","कहाँ बुक करें"],
-ev_note:["نفس الفعالية بأسعار مختلفة، الأرخص فوق","Same event, different prices — cheapest on top","Aynı etkinlik, farklı fiyatlar, en ucuzu üstte","Heman çalakî, bihayên cuda, ya herî erzan li jor","همان رویداد با قیمت‌های مختلف، ارزان‌ترین بالا","Одно событие, разные цены — дешевле сверху","Même événement, prix différents, le moins cher en haut","एक ही इवेंट, अलग कीमतें, सबसे सस्ता ऊपर"],
-e_concert:["حفلة موسيقى عربية","Arabic music concert","Arapça müzik konseri","Konsera muzîka erebî","کنسرت موسیقی عربی","Концерт арабской музыки","Concert de musique arabe","अरबी म्यूज़िक कॉन्सर्ट"],
-e_standup:["ستاند أب كوميدي","Stand-up comedy","Stand-up gösterisi","Stand-up komedî","استندآپ کمدی","Стендап","Stand-up","स्टैंड-अप कॉमेडी"],
-e_match:["ماتش الدوري","League match","Lig maçı","Maça lîgê","بازی لیگ","Матч лиги","Match de championnat","लीग मैच"],
-e_tarab:["حفلة طرب شرقي","Tarab music night","Tarab müzik gecesi","Şeva muzîka teribê","شب موسیقی طرب","Вечер музыки тараб","Soirée tarab","तरब म्यूज़िक नाइट"],
-e_screen:["ماتش على شاشة كبيرة","Match on a big screen","Dev ekranda maç","Maç li ser ekrana mezin","بازی روی صفحه بزرگ","Матч на большом экране","Match sur écran géant","बड़ी स्क्रीन पर मैच"],
-because:["لأنك بتحب شي متله","Because you like things like this","Benzerlerini sevdiğin için","Ji ber ku tu ji yên wisa hez dikî","چون از این‌جور چیزها خوشت میاد","Похоже на то, что тебе нравится","Parce que tu aimes ce genre","क्योंकि आपको ऐसा पसंद है"],
-free_crews:["الدخول مجاني للطوايف","Free entry for crews","Ekiplere giriş ücretsiz","Ji koman re têketin belaş e","ورود برای گروه‌ها رایگان","Вход для компаний бесплатный","Entrée gratuite pour les bandes","ग्रुप्स के लिए एंट्री फ्री"],
-map_title:["خريطة الطايفة","Crew map","Ekip haritası","Nexşeya komê","نقشه گروه","Карта компании","Carte de la bande","ग्रुप मैप"],
-ghost:["وضع الشبح","Ghost mode","Hayalet modu","Moda ruh","حالت روح","Невидимка","Mode fantôme","घोस्ट मोड"],
-ghost_on:["الشبح شغّال","Ghost on","Hayalet açık","Ruh vekirî","روح روشن","Невидимка вкл.","Fantôme activé","घोस्ट ऑन"],
-nearby:["قريبين منك هلق","Nearby now","Şu an yakınında","Niha li nêzî te","الان نزدیکت","Сейчас рядом","À proximité","अभी पास में"],
-join:["الحقه","Join","Katıl","Tevlî bibe","برو پیشش","Присоединиться","Rejoindre","जुड़ें"],
-wave:["سلّم","Wave","Selam ver","Silav bike","سلام بده","Помахать","Saluer","हाय कहें"],
-at_cafe:["800 م · بكافيه","800 m · at a café","800 m · kafede","800 m · li kafeyê","۸۰۰ متر · کافه","800 м · в кафе","800 m · au café","800 मी · कैफ़े में"],
-walk5:["5 دقايق مشي","5 min walk","5 dk yürüme","5 deq meş","۵ دقیقه پیاده","5 мин пешком","5 min à pied","5 मिनट पैदल"],
-privacy_map:["موقعك ما بيبين إلا لطايفتك، وفيك توقفه بأي وقت","Only your crew sees you — turn it off anytime","Konumunu sadece ekibin görür, istediğinde kapat","Tenê koma te te dibîne, her dem bigire","فقط گروهت موقعیتت را می‌بیند و هر وقت بخواهی خاموشش کن","Тебя видит только компания, выключай когда хочешь","Seule ta bande te voit, désactivable à tout moment","सिर्फ़ आपका ग्रुप देखता है, कभी भी बंद करें"],
-told:["بعتنالو إنك جاي","We told them you're coming","Geldiğini haber verdik","Me jê re got ku tu tê","بهش گفتیم داری میای","Мы сообщили, что ты идёшь","On l'a prévenu","हमने बता दिया कि आप आ रहे हैं"],
-total:["المجموع","Total","Toplam","Giştî","جمع","Итого","Total","कुल"],
-people_n:["كم شخص","People","Kişi","Kes","تعداد","Человек","Personnes","लोग"],
-each:["كل واحد عليه {x}","{x} each","Kişi başı {x}","Her kes {x}","نفری {x}","По {x} с каждого","{x} chacun","हर व्यक्ति {x}"],
-who_paid:["مين دفع","Who paid","Kim ödedi","Kê da","کی پرداخت کرد","Кто платил","Qui a payé","किसने दिया"],
-who_owes:["مين بيدفع لمين","Who pays whom","Kim kime ödüyor","Kî dide kê","کی به کی بده","Кто кому платит","Qui doit à qui","कौन किसको देगा"],
-even:["كل شي متساوي","All settled","Herkes eşit","Hemû wekhev e","همه تسویه است","Все в расчёте","Tout est réglé","सब बराबर"],
-remind:["ذكّر الباقيين","Remind the others","Diğerlerine hatırlat","Bîne bîra yên din","به بقیه یادآوری کن","Напомнить остальным","Relancer les autres","बाकी को याद दिलाएं"],
-reminded:["بعتنا تذكير","Reminder sent","Hatırlatma gönderildi","Bîranîn hate şandin","یادآوری ارسال شد","Напоминание отправлено","Rappel envoyé","रिमाइंडर भेजा"],
-fun_title:["تحديات وتسالي","Challenges & fun","Görevler & eğlence","Dijwarî û kêf","چالش و سرگرمی","Задания и веселье","Défis & fun","चैलेंज और मस्ती"],
-wheel_sub:["ما عم تتفقوا وين تروحوا؟","Can't agree where to go?","Nereye gideceğinize karar veremiyor musunuz?","Hûn li hev nakin ku biçin ku?","سر جای رفتن توافق ندارید؟","Не можете решить, куда пойти?","Pas d'accord sur où aller ?","तय नहीं हो रहा कहाँ जाएं?"],
-ready:["جاهزين؟","Ready?","Hazır mısınız?","Amade ne?","آماده‌اید؟","Готовы?","Prêts ?","तैयार?"],
-spin:["لفّ","Spin","Çevir","Bizivirîne","بچرخون","Крутить","Tourner","घुमाओ"],
-result:["طلعت: {x}","It's {x}","Çıkan: {x}","Derket: {x}","افتاد: {x}","Выпало: {x}","Ce sera : {x}","आया: {x}"],
-w1:["بولينغ","Bowling","Bowling","Bowling","بولینگ","Боулинг","Bowling","बॉलिंग"],
-w2:["كافيه","Café","Kafe","Kafe","کافه","Кафе","Café","कैफ़े"],
-w3:["بحر","Beach","Sahil","Behr","دریا","Море","Plage","बीच"],
-w4:["سينما","Cinema","Sinema","Sînema","سینما","Кино","Ciné","सिनेमा"],
-w5:["جبل","Hike","Doğa","Çiya","کوه","Горы","Rando","हाइक"],
-w6:["مطعم","Dinner","Restoran","Xwaringeh","رستوران","Ресторан","Resto","डिनर"],
-missions:["مهمّات اليوم","Today's missions","Bugünkü görevler","Erkên îro","مأموریت‌های امروز","Задания на сегодня","Missions du jour","आज के मिशन"],
-mi1:["انشر صورة جماعية","Post a group photo","Grup fotoğrafı paylaş","Wêneyekî komê parve bike","یه عکس گروهی پست کن","Выложи общее фото","Publie une photo de groupe","ग्रुप फ़ोटो पोस्ट करें"],
-mi2:["اربح جولة مين فينا","Win a round of Who among us","Kim bizden turunu kazan","Gerekê \"Kî ji me\" qezenc bike","یه دور «کدوممون» ببر","Выиграй раунд «Кто из нас»","Gagne une partie de Qui d'entre nous","\"हम में से कौन\" जीतें"],
-mi3:["جرّب مكان جديد","Try a new place","Yeni bir yer dene","Cihekî nû biceribîne","یه جای جدید امتحان کن","Сходи в новое место","Teste un nouveau lieu","कोई नई जगह आज़माएं"],
-streak_w:["12 أسبوع ستريك","12-week streak","12 haftalık seri","Rêzika 12 hefteyî","۱۲ هفته استریک","Серия 12 недель","Série de 12 semaines","12 हफ़्ते की स्ट्रीक"],
-streak_sub:["طالعين سوا كل أسبوع","Out together every week","Her hafta buluşuyorsunuz","Her hefte bi hev re derdikevin","هر هفته با هم بیرون","Встречаетесь каждую неделю","Sortis chaque semaine","हर हफ़्ते साथ बाहर"],
-friends_streaks:["ستريكاتك مع أصحابك","Your streaks with friends","Arkadaşlarla serilerin","Rêzikên te bi hevalan re","استریک‌هایت با دوستان","Серии с друзьями","Tes séries avec tes amis","दोस्तों के साथ स्ट्रीक्स"],
-days:["يوم","days","gün","roj","روز","дн.","jours","दिन"],
-ends3:["بيخلص بعد 3 ساعات","Ends in 3h","3 saatte bitiyor","Di 3 saetan de diqede","۳ ساعت دیگه تموم می‌شه","Сгорит через 3 ч","Finit dans 3 h","3 घंटे में खत्म"],
-reminders:["تذكيرات","Reminders","Hatırlatmalar","Bîranîn","یادآوری‌ها","Напоминания","Rappels","रिमाइंडर"],
-bday:["عيد ميلاد علا بعد 3 أيام","Ola's birthday is in 3 days","Ola'nın doğum günü 3 gün sonra","Rojbûna Ola 3 roj şûnda ye","تولد علا ۳ روز دیگه است","День рождения Ola через 3 дня","L'anniversaire d'Ola est dans 3 jours","Ola का बर्थडे 3 दिन में है"],
-idle:["طايفة الجامعة ما طلعت من 9 أيام","Uni crew hasn't met in 9 days","Üniversite ekibi 9 gündür buluşmadı","Koma zanîngehê 9 roj e dernekete","گروه دانشگاه ۹ روزه بیرون نرفته","Компания из вуза не встречалась 9 дней","La bande de la fac ne s'est pas vue depuis 9 jours","यूनी ग्रुप 9 दिनों से नहीं मिला"],
-league_prize:["الطايفة الأولى بتاخد شارة «ملوك الحي» وخصم","#1 wins the «Kings of the block» badge + a discount","Birinci «Mahallenin kralları» rozeti ve indirim kazanır","Ya yekem nîşana «Padîşahên taxê» û daxistinê digire","نفر اول نشان «پادشاهان محل» و تخفیف می‌گیرد","Первые получают значок «Короли района» и скидку","Les 1ers gagnent le badge « Rois du quartier » + une réduc","पहले नंबर को «मोहल्ले के राजा» बैज और छूट"],
-team_uni:["طايفة الجامعة","Uni crew","Üniversite ekibi","Koma zanîngehê","گروه دانشگاه","Компания из вуза","La bande de la fac","यूनी ग्रुप"],
-team_run:["نادي الجري","Running club","Koşu kulübü","Klûba bezê","باشگاه دو","Беговой клуб","Club de course","रनिंग क्लब"],
-team_bld:["طايفة البناية","Building crew","Apartman ekibi","Koma avahiyê","بچه‌های ساختمان","Ребята из дома","La bande de l'immeuble","बिल्डिंग ग्रुप"],
-you_sfx:["(أنتو)","(you)","(siz)","(hûn)","(شما)","(вы)","(vous)","(आप)"],
-venue_name:["قهوة الحارة","Hara Café","Hara Kafe","Kafeya Hara","کافه حاره","Кафе «Хара»","Café Hara","हारा कैफ़े"],
-scan:["امسح","Scan","Okut","Skan bike","اسکن","Скан","Scanner","स्कैन"],
-visits:["زيارة اليوم","visits today","bugünkü ziyaret","serdan îro","بازدید امروز","визитов сегодня","visites aujourd'hui","आज विज़िट"],
-redeemed:["QR انصرف","QR redeemed","QR kullanıldı","QR bikar hat","QR استفاده شد","QR погашено","QR utilisés","QR रिडीम"],
-new_cust:["زبون جديد","new customers","yeni müşteri","kiriyarên nû","مشتری جدید","новых гостей","nouveaux clients","नए ग्राहक"],
-invite_free:["اعزم ناس مجاناً","Invite people for free","Ücretsiz davet gönder","Belaş mirovan vexwîne","دعوت رایگان","Пригласить бесплатно","Inviter gratuitement","मुफ़्त में बुलाएं"],
-o_free:["شي مجاني","Freebie","Bedava","Belaş","رایگان","Подарок","Offert","फ्री"],
-o_off:["خصم","Discount","İndirim","Daxistin","تخفیف","Скидка","Réduction","छूट"],
-how_many:["كم شخص؟","How many?","Kaç kişi?","Çend kes?","چند نفر؟","Сколько?","Combien ?","कितने लोग?"],
-targets:["قريبين لـ 2 كم · بيحبوا القهوة","Within 2 km · coffee lovers","2 km içinde · kahve severler","Di 2 km de · hezkirên qehweyê","تا ۲ کیلومتر · عاشقان قهوه","В радиусе 2 км · любители кофе","À 2 km · fans de café","2 किमी के अंदर · कॉफ़ी प्रेमी"],
-send_n:["ابعت {n} دعوة","Send {n} invites","{n} davet gönder","{n} vexwendinan bişîne","ارسال {n} دعوت","Отправить {n} приглашений","Envoyer {n} invitations","{n} इनवाइट भेजें"],
-sent_n:["انبعتت {n} دعوة","{n} invites sent","{n} davet gönderildi","{n} vexwendin hatin şandin","{n} دعوت ارسال شد","Отправлено {n} приглашений","{n} invitations envoyées","{n} इनवाइट भेजे"],
-see_customer:["شوف الدعوة عند الزبون","See the customer's invite","Müşterinin davetini gör","Vexwendina kiriyar bibîne","دعوت مشتری را ببین","Как это видит гость","Voir l'invitation client","ग्राहक का इनवाइट देखें"],
-myqr_title:["دعوتك المجانية","Your free invite","Ücretsiz davetin","Vexwendina te ya belaş","دعوت رایگان تو","Твоё приглашение","Ton invitation gratuite","आपका फ़्री इनवाइट"],
-free_from:["مجاناً من طايفة","Free via Tayfa","Tayfa'dan ücretsiz","Belaş bi Tayfa","رایگان از طایفه","Бесплатно от Tayfa","Offert par Tayfa","Tayfa से फ़्री"],
-free_coffee:["قهوة مجانية","Free coffee","Bedava kahve","Qehweya belaş","قهوه رایگان","Бесплатный кофе","Café offert","फ़्री कॉफ़ी"],
-show_cashier:["فرجي الكود للكاشير","Show this code at the counter","Kodu kasada göster","Kodê li kasê nîşan bide","کد را به صندوق نشان بده","Покажи код на кассе","Montre ce code en caisse","यह कोड काउंटर पर दिखाएं"],
-valid:["صالحة لـ","Valid until","Son geçerlilik","Derbasdar heta","معتبر تا","Действует до","Valable jusqu'à","वैध तक"],
-tomorrow10:["بكرا 22:00","Tomorrow 22:00","Yarın 22:00","Sibê 22:00","فردا ۲۲:۰۰","Завтра 22:00","Demain 22h","कल 22:00"],
-code:["الكود","Code","Kod","Kod","کد","Код","Code","कोड"],
-qr_rot:["الكود بيتغيّر كل 30 ثانية لحتى ما حدا ينسخه","The code refreshes every 30 s so it can't be copied","Kod kopyalanmasın diye 30 sn'de bir yenilenir","Kod her 30 çirkeyan nû dibe da ku neyê kopîkirin","کد هر ۳۰ ثانیه عوض می‌شود تا کپی نشود","Код обновляется каждые 30 с, чтобы его не скопировали","Le code change toutes les 30 s pour éviter les copies","कोड हर 30 सेकंड में बदलता है ताकि कॉपी न हो"],
-scan_title:["امسح كود الزبون","Scan customer code","Müşteri kodunu okut","Koda kiriyar skan bike","اسکن کد مشتری","Сканировать код гостя","Scanner le code client","ग्राहक कोड स्कैन करें"],
-scanning:["عم يمسح…","Scanning…","Okutuluyor…","Tê skankirin…","در حال اسکن…","Сканируем…","Scan en cours…","स्कैन हो रहा है…"],
-valid_code:["الكود صالح","Code is valid","Kod geçerli","Kod derbasdar e","کد معتبر است","Код действителен","Code valide","कोड वैध है"],
-first_visit:["أول زيارة","First visit","İlk ziyaret","Serdana yekem","اولین بازدید","Первый визит","1re visite","पहली विज़िट"],
-confirm:["أكّد وسلّم الطلب","Confirm & serve","Onayla ve teslim et","Piştrast bike","تأیید و تحویل","Подтвердить","Valider","कन्फ़र्म करें"],
-cancel:["إلغاء","Cancel","İptal","Betal","لغو","Отмена","Annuler","रद्द"],
-redeemed_ok:["تمام، انصرفت الدعوة","Invite redeemed","Davet kullanıldı","Vexwendin bikar hat","دعوت استفاده شد","Приглашение погашено","Invitation utilisée","इनवाइट रिडीम हुआ"],
-plus_pts:["+{n} نقطة للطايفة","+{n} crew points","Ekibe +{n} puan","+{n} xal ji bo komê","+{n} امتیاز برای گروه","+{n} очков компании","+{n} points pour la bande","ग्रुप को +{n} अंक"],
-moved_to:["صرت بـ{x} (للتجربة)","Switched to {x} (demo)","{x} konumuna geçildi (demo)","Derbasî {x} bû (demo)","به {x} رفتی (نمایشی)","Переключено: {x} (демо)","Passé à {x} (démo)","{x} पर बदला (डेमो)"],
-istanbul:["إسطنبول","Istanbul","İstanbul","Stenbol","استانبول","Стамбул","Istanbul","इस्तांबुल"],
-turkey:["تركيا","Türkiye","Türkiye","Tirkiye","ترکیه","Турция","Turquie","तुर्की"],
-damascus:["دمشق","Damascus","Şam","Şam","دمشق","Дамаск","Damas","दमिश्क"],
-syria:["سوريا","Syria","Suriye","Sûriye","سوریه","Сирия","Syrie","सीरिया"],
-place_kar:["كاراكوي","Karaköy","Karaköy","Karaköy","کاراکوی","Каракёй","Karaköy","Karaköy"],
-place_moda:["مودا","Moda","Moda","Moda","مودا","Мода","Moda","Moda"],
-place_hill:["رحلة جبل","Hiking trip","Doğa yürüyüşü","Gera çiyê","کوه‌نوردی","Поход в горы","Rando en montagne","हाइकिंग ट्रिप"],
-cap1:["غروب كاراكوي ما بيتفوّت","Karaköy sunsets hit different","Karaköy'de gün batımı bir başka","Rojavabûna Karaköyê cuda ye","غروب کاراکوی یه چیز دیگه‌ست","Закат в Каракёе — это что-то","Les couchers de soleil à Karaköy…","कराकोय का सनसेट कुछ और ही है"],
-cap2:["أول مرة نلعب بولينغ كلنا سوا","First time bowling all together","İlk kez hep birlikte bowling","Cara yekem em hemû bi hev re bowling lîstin","اولین بار همه با هم بولینگ","Впервые всей компанией в боулинге","Premier bowling tous ensemble","पहली बार सबने साथ बॉलिंग की"],
-cap3:["وصلنا القمة أخيراً","Made it to the top","Sonunda zirvedeyiz","Di dawiyê de gihîştin serî","بالاخره رسیدیم قله","Мы на вершине!","Enfin au sommet","आख़िरकार चोटी पर"],
-story_sticker:["طلعة مع الطايفة","Out with the crew","Ekiple dışarıda","Bi komê re li derve","بیرون با گروه","Гуляем компанией","Sortie avec la bande","ग्रुप के साथ आउटिंग"],
-rooms_open_note:["عزمنا الطايفة","We invited your crew","Ekibini davet ettik","Me koma te vexwend","گروهت را دعوت کردیم","Компания приглашена","Ta bande est invitée","आपका ग्रुप बुलाया गया"],
-
-uni:["الجامعة","University","Üniversite","Zanîngeh","دانشگاه","Университет","Université","यूनिवर्सिटी"],
-major:["الاختصاص","Major","Bölüm","Beş","رشته","Специальность","Filière","विषय"],
-year:["السنة","Year","Sınıf","Sal","سال","Курс","Année","वर्ष"],
-year_n:["سنة {n}","Year {n}","{n}. sınıf","Sala {n}","سال {n}","{n} курс","{n}e année","वर्ष {n}"],
-mj_econ:["اقتصاد","Economics","İktisat","Aborî","اقتصاد","Экономика","Économie","अर्थशास्त्र"],
-mj_eng:["هندسة","Engineering","Mühendislik","Endezyarî","مهندسی","Инженерия","Ingénierie","इंजीनियरिंग"],
-mj_med:["طب","Medicine","Tıp","Bijîşkî","پزشکی","Медицина","Médecine","मेडिसिन"],
-mj_cs:["علوم حاسوب","Computer science","Bilgisayar","Zanista komputerê","کامپیوتر","Информатика","Informatique","कंप्यूटर साइंस"],
-mj_law:["حقوق","Law","Hukuk","Maf","حقوق","Право","Droit","क़ानून"],
-mj_lang:["لغات","Languages","Diller","Ziman","زبان‌ها","Языки","Langues","भाषाएं"],
-same_uni:["نفس جامعتك","Same university","Aynı üniversite","Heman zanîngeh","همان دانشگاه","Тот же вуз","Même université","एक ही यूनिवर्सिटी"],
-ping:["في حدا من {u} قريب منك","Someone from {u} is near you","{u}'den biri yakınında","Kesek ji {u} li nêzî te ye","یکی از {u} نزدیکت است","Рядом кто-то из {u}","Quelqu'un de {u} est près de toi","{u} से कोई आपके पास है"],
-ping_d:["{m} · {y} · مكانه بالضبط مخفي","{m} · {y} · exact location stays hidden","{m} · {y} · tam konum gizli","{m} · {y} · cihê rast veşartî ye","{m} · {y} · مکان دقیق مخفی است","{m} · {y} · точное место скрыто","{m} · {y} · position exacte masquée","{m} · {y} · सटीक लोकेशन छिपी है"],
-say_hi:["سلّم","Say hi","Selam ver","Silav bike","سلام بده","Привет","Dire salut","हाय बोलें"],
-not_now:["مو هلق","Not now","Şimdi değil","Ne niha","الان نه","Не сейчас","Pas maintenant","अभी नहीं"],
-hi_sent:["انبعت سلام، إذا ردّ بتنفتح محادثة","Hi sent — if they wave back, a chat opens","Selam gönderildi, karşılık verirse sohbet açılır","Silav hat şandin, heke bersiv bide sohbet vedibe","سلام فرستاده شد، اگر جواب داد چت باز می‌شود","Привет отправлен — ответят, и откроется чат","Salut envoyé — s'il répond, un chat s'ouvre","हाय भेजा, जवाब मिला तो चैट खुलेगी"],
-nearby_opt:["خبّرني إذا في حدا قريب","Tell me when someone's nearby","Yakınımda biri olunca haber ver","Agahdar bike gava kesek nêzîk be","اگر کسی نزدیکم بود خبرم کن","Сообщать, когда кто-то рядом","Me prévenir si quelqu'un est proche","कोई पास हो तो बताएं"],
-nearby_sub:["بس مع اللي مفعّلينها كمان، وما حدا بيشوف مكانك","Only with people who turned it on too — nobody sees your location","Sadece bunu açanlarla, konumunu kimse görmez","Tenê bi kesên ku ew vekirine, kes cihê te nabîne","فقط با کسانی که روشنش کرده‌اند، کسی مکانت را نمی‌بیند","Только с теми, кто тоже включил; твоё место никто не видит","Seulement avec ceux qui l'activent aussi, personne ne voit ta position","सिर्फ़ उनके साथ जिन्होंने भी ऑन किया, आपकी लोकेशन कोई नहीं देखता"],
-studies:["دراستك","Your studies","Eğitimin","Xwendina te","تحصیلت","Учёба","Tes études","आपकी पढ़ाई"],
-helps_meet:["بتساعدك تتعرف على ناس من جامعتك واختصاصك","Helps you meet people from your uni and major","Üniversitenden ve bölümünden insanlarla tanışmanı sağlar","Alîkarî dike ku bi mirovên zanîngeh û beşa xwe re nas bibî","کمک می‌کند با هم‌دانشگاهی‌ها و هم‌رشته‌ای‌ها آشنا شوی","Помогает знакомиться с людьми из твоего вуза","T'aide à rencontrer des gens de ta fac","अपनी यूनिवर्सिटी के लोगों से मिलने में मदद"],
-from_uni:["من جامعتك","From your uni","Üniversitenden","Ji zanîngeha te","از دانشگاهت","Из твоего вуза","De ta fac","आपकी यूनिवर्सिटी से"],
-add:["أضف","Add","Ekle","Zêde bike","افزودن","Добавить","Ajouter","जोड़ें"],
-added:["انبعت طلب صداقة","Friend request sent","Arkadaşlık isteği gönderildi","Daxwaza hevaltiyê hat şandin","درخواست دوستی ارسال شد","Запрос отправлен","Demande envoyée","फ्रेंड रिक्वेस्ट भेजी"],
-common:["{n} أصحاب مشتركين","{n} mutual friends","{n} ortak arkadaş","{n} hevalên hevpar","{n} دوست مشترک","{n} общих друга","{n} amis en commun","{n} कॉमन दोस्त"],
-
-security:["الأمان والخصوصية","Security & privacy","Güvenlik ve gizlilik","Ewlehî û nepenî","امنیت و حریم خصوصی","Безопасность и приватность","Sécurité et confidentialité","सुरक्षा और प्राइवेसी"],
-sec_score:["حسابك محمي {n}%","Your account is {n}% protected","Hesabın %{n} korumalı","Hesabê te {n}% parastî ye","حسابت {n}٪ محافظت شده","Аккаунт защищён на {n}%","Compte protégé à {n} %","आपका अकाउंट {n}% सुरक्षित है"],
-sec_tip:["فعّل الخيارات الناقصة لتوصل لـ100%","Turn on the missing options to reach 100%","%100 için eksik seçenekleri aç","Ji bo 100% vebijarkên kêm veke","برای ۱۰۰٪ گزینه‌های باقی‌مانده را روشن کن","Включи остальное, чтобы дойти до 100%","Active les options manquantes pour 100 %","100% के लिए बाकी विकल्प चालू करें"],
-twofa:["التحقق بخطوتين","2-step verification","İki adımlı doğrulama","Verastkirina du-gavî","تأیید دومرحله‌ای","Двухэтапная проверка","Validation en 2 étapes","2-स्टेप वेरिफ़िकेशन"],
-twofa_sub:["كود على تلفونك كل ما حدا يفوت من جهاز جديد","A code on your phone at every new-device login","Yeni cihazdan girişte telefonuna kod gelir","Li her têketina amûreke nû, kodek tê telefona te","هر بار ورود از دستگاه جدید، کدی به گوشی‌ات می‌آید","Код на телефон при входе с нового устройства","Un code à chaque connexion depuis un nouvel appareil","नए डिवाइस से लॉगिन पर फ़ोन पर कोड"],
-login_alerts:["تنبيه تسجيل الدخول","Login alerts","Giriş uyarıları","Hişyariyên têketinê","هشدار ورود","Оповещения о входе","Alertes de connexion","लॉगिन अलर्ट"],
-login_alerts_sub:["خبّرني إذا حدا فات على حسابي","Tell me if someone logs into my account","Hesabıma biri girerse haber ver","Agahdar bike heke kesek têkeve hesabê min","اگر کسی وارد حسابم شد خبرم کن","Сообщать о входе в аккаунт","Me prévenir si quelqu'un se connecte","कोई मेरे अकाउंट में लॉगिन करे तो बताएं"],
-app_lock:["قفل التطبيق بالبصمة أو الوجه","App lock with Face/Touch ID","Yüz/parmak iziyle kilit","Kilîda sepanê bi rû/tiliyê","قفل اپ با اثر انگشت یا چهره","Блокировка по лицу/отпечатку","Verrouillage Face/Touch ID","फ़ेस/फ़िंगरप्रिंट ऐप लॉक"],
-devices:["الأجهزة المسجّلة","Logged-in devices","Oturum açık cihazlar","Amûrên têketî","دستگاه‌های واردشده","Активные устройства","Appareils connectés","लॉगिन डिवाइस"],
-this_device:["هالجهاز","This device","Bu cihaz","Ev amûr","این دستگاه","Это устройство","Cet appareil","यह डिवाइस"],
-log_out:["اطلع منه","Log out","Çıkış yap","Derxe","خروج","Выйти","Déconnecter","लॉग आउट"],
-logged_out:["طلّعناه من حسابك","Device logged out","Cihazın oturumu kapatıldı","Amûr hate derxistin","از حسابت خارج شد","Устройство отключено","Appareil déconnecté","डिवाइस लॉग आउट हुआ"],
-unknown_dev:["جهاز غريب؟ اطلع منه وغيّر كلمة السر","Don't recognize one? Log it out and change your password","Tanımadığın cihaz mı var? Çıkar ve şifreni değiştir","Amûreke nenas? Derxe û şîfreyê biguherîne","دستگاه ناشناس؟ خارجش کن و رمز را عوض کن","Незнакомое? Отключи и смени пароль","Un appareil inconnu ? Déconnecte-le et change ton mot de passe","अनजान डिवाइस? लॉग आउट करें और पासवर्ड बदलें"],
-change_pw:["غيّر كلمة السر","Change password","Şifreyi değiştir","Şîfreyê biguherîne","تغییر رمز","Сменить пароль","Changer le mot de passe","पासवर्ड बदलें"],
-privacy:["الخصوصية","Privacy","Gizlilik","Nepenî","حریم خصوصی","Приватность","Confidentialité","प्राइवेसी"],
-private_acc:["حساب خاص","Private account","Gizli hesap","Hesabê taybet","حساب خصوصی","Закрытый аккаунт","Compte privé","प्राइवेट अकाउंट"],
-private_sub:["بس اللي بتقبلهم بيشوفوا منشوراتك","Only people you approve see your posts","Gönderilerini sadece onayladıkların görür","Tenê yên tu qebûl dikî şandiyan dibînin","فقط کسانی که قبول می‌کنی پست‌هایت را می‌بینند","Публикации видят только одобренные","Seules les personnes acceptées voient tes posts","सिर्फ़ मंज़ूर किए लोग पोस्ट देखेंगे"],
-who_dm:["مين بيقدر يبعتلك رسائل","Who can message you","Sana kim mesaj atabilir","Kî dikare peyamê bişîne","چه کسی می‌تواند پیام بدهد","Кто может писать","Qui peut t'écrire","कौन मैसेज कर सकता है"],
-everyone:["الكل","Everyone","Herkes","Her kes","همه","Все","Tout le monde","सभी"],
-friends_only:["الأصحاب بس","Friends only","Sadece arkadaşlar","Tenê heval","فقط دوستان","Только друзья","Amis seulement","सिर्फ़ दोस्त"],
-nobody:["ولا حدا","Nobody","Hiç kimse","Tu kes","هیچ‌کس","Никто","Personne","कोई नहीं"],
-hide_uni:["خبّي جامعتي عن الغرباء","Hide my university from strangers","Üniversitemi yabancılardan gizle","Zanîngeha min ji biyaniyan veşêre","دانشگاهم را از غریبه‌ها مخفی کن","Скрыть вуз от незнакомцев","Masquer ma fac aux inconnus","अजनबियों से यूनिवर्सिटी छुपाएं"],
-filter_words:["فلترة الكلمات المسيئة","Filter offensive words","Kötü sözleri filtrele","Gotinên xerab parzûn bike","فیلتر کلمات توهین‌آمیز","Фильтр оскорблений","Filtrer les mots offensants","अपमानजनक शब्द फ़िल्टर करें"],
-blocked:["المحظورين","Blocked","Engellenenler","Astengkirî","مسدودشده‌ها","Заблокированные","Bloqués","ब्लॉक किए गए"],
-blocked_n:["{n} أشخاص","{n} people","{n} kişi","{n} kes","{n} نفر","{n} чел.","{n} personnes","{n} लोग"],
-e2e:["الرسائل مشفّرة من الطرفين","End-to-end encrypted","Uçtan uca şifreli","Ji serî heta dawî şîfrekirî","رمزگذاری سرتاسری","Сквозное шифрование","Chiffré de bout en bout","एंड-टू-एंड एन्क्रिप्टेड"],
-safety_center:["مركز الأمان","Safety center","Güvenlik merkezi","Navenda ewlehiyê","مرکز ایمنی","Центр безопасности","Centre de sécurité","सेफ़्टी सेंटर"],
-safety_tips:["لا تشارك كلمة السر أو الكود مع حدا، حتى لو قال إنه من طايفة","Never share your password or code — even with someone claiming to be Tayfa","Şifreni ya da kodu kimseyle paylaşma, Tayfa'dan olduğunu söylese bile","Şîfre û kodê bi tu kesî re parve neke, heta ku bêje ji Tayfa ye","رمز یا کد را با کسی به اشتراک نگذار، حتی اگر بگوید از طایفه است","Никому не сообщай пароль или код, даже «сотрудникам Tayfa»","Ne partage jamais ton mot de passe ou ton code, même avec « Tayfa »","पासवर्ड या कोड किसी से शेयर न करें, चाहे वो Tayfa होने का दावा करे"],
-report:["إبلاغ","Report","Şikayet et","Ragihîne","گزارش","Пожаловаться","Signaler","रिपोर्ट"],
-block:["حظر","Block","Engelle","Asteng bike","مسدود کن","Заблокировать","Bloquer","ब्लॉक"],
-mute:["كتم","Mute","Sessize al","Bêdeng bike","بی‌صدا کن","Скрыть","Masquer","म्यूट"],
-save_post:["حفظ","Save","Kaydet","Tomar bike","ذخیره","Сохранить","Enregistrer","सेव"],
-saved:["انحفظ","Saved","Kaydedildi","Hat tomarkirin","ذخیره شد","Сохранено","Enregistré","सेव हुआ"],
-reported:["وصل البلاغ، فريقنا بيراجعه خلال 24 ساعة","Report received — reviewed within 24h","Şikayetin alındı, 24 saat içinde incelenir","Rapor gihîşt, di 24 saetan de tê nirxandin","گزارش رسید، ظرف ۲۴ ساعت بررسی می‌شود","Жалоба получена, проверим за 24 ч","Signalement reçu, examiné sous 24 h","रिपोर्ट मिली, 24 घंटे में जांच होगी"],
-blocked_ok:["انحظر، ما رح يشوفك ولا يحكيك","Blocked — they can't see or message you","Engellendi, seni göremez ve yazamaz","Hat astengkirin, nikare te bibîne an binivîse","مسدود شد، نه تو را می‌بیند نه پیام می‌دهد","Заблокирован — не увидит и не напишет","Bloqué — il ne peut ni te voir ni t'écrire","ब्लॉक हुआ, न देख सकेगा न मैसेज कर सकेगा"],
-muted_ok:["انكتم","Muted","Sessize alındı","Hat bêdengkirin","بی‌صدا شد","Скрыто","Masqué","म्यूट हुआ"],
-comments:["تعليقات","Comments","Yorumlar","Şîrove","نظرها","Комментарии","Commentaires","कमेंट्स"],
-add_comment:["ضيف تعليق…","Add a comment…","Yorum ekle…","Şîroveyekê binivîse…","نظر بنویس…","Комментарий…","Ajouter un commentaire…","कमेंट लिखें…"],
-c1:["شو هالحلاوة!","Love this!","Bayıldım!","Pir xweş e!","چه قشنگ!","Как круто!","Trop bien !","बहुत बढ़िया!"],
-c2:["المرة الجاية خدوني معكن","Take me next time","Bir dahakine beni de alın","Cara din min jî bibin","دفعه بعد منم ببرید","В следующий раз берите меня","La prochaine fois, emmenez-moi","अगली बार मुझे भी ले चलना"],
-new_post:["منشور جديد","New post","Yeni gönderi","Şandiya nû","پست جدید","Новая публикация","Nouveau post","नई पोस्ट"],
-pick_photo:["اختار صورة من جهازك","Choose a photo","Fotoğraf seç","Wêneyekî hilbijêre","عکس انتخاب کن","Выбрать фото","Choisir une photo","फ़ोटो चुनें"],
-caption:["اكتب شي…","Write a caption…","Açıklama yaz…","Tiştekî binivîse…","کپشن بنویس…","Подпись…","Écris une légende…","कैप्शन लिखें…"],
-audience:["مين بيشوفه","Who can see it","Kim görebilir","Kî dikare bibîne","چه کسی می‌بیند","Кто видит","Qui peut voir","कौन देख सकता है"],
-close_friends:["المقرّبين","Close friends","Yakın arkadaşlar","Hevalên nêzîk","دوستان نزدیک","Близкие друзья","Amis proches","क़रीबी दोस्त"],
-publish:["انشر","Post","Paylaş","Biweşîne","انتشار","Опубликовать","Publier","पोस्ट करें"],
-posted:["انتشر منشورك","Your post is live","Gönderin paylaşıldı","Şandiya te hat weşandin","پستت منتشر شد","Опубликовано","Ton post est en ligne","आपकी पोस्ट लाइव है"],
-notifs:["الإشعارات","Notifications","Bildirimler","Agahdarî","اعلان‌ها","Уведомления","Notifications","नोटिफ़िकेशन"],
-n1:["{x} عجبه منشورك","{x} liked your post","{x} gönderini beğendi","{x} ji şandiya te hez kir","{x} پستت را لایک کرد","{x}: нравится публикация","{x} a aimé ton post","{x} को आपकी पोस्ट पसंद आई"],
-n2:["{x} علّق على منشورك","{x} commented on your post","{x} gönderine yorum yaptı","{x} li ser şandiya te şîrove kir","{x} برای پستت نظر گذاشت","{x}: комментарий к публикации","{x} a commenté ton post","{x} ने आपकी पोस्ट पर कमेंट किया"],
-n3:["{x} بعتلك طلب صداقة","{x} sent you a friend request","{x} sana arkadaşlık isteği gönderdi","{x} daxwaza hevaltiyê şand","{x} درخواست دوستی فرستاد","{x} хочет в друзья","{x} t'a envoyé une demande","{x} ने फ्रेंड रिक्वेस्ट भेजी"],
-n4:["تسجيل دخول جديد من آيفون، إنت؟","New login from an iPhone — was this you?","iPhone'dan yeni giriş, sen miydin?","Têketina nû ji iPhone, tu bûyî?","ورود جدید از آیفون، خودت بودی؟","Новый вход с iPhone — это ты?","Nouvelle connexion depuis un iPhone, c'était toi ?","iPhone से नया लॉगिन — क्या ये आप थे?"],
-yes_me:["إيه أنا","Yes, me","Evet, bendim","Erê, ez bûm","بله، خودم","Да, я","Oui, moi","हाँ, मैं"],
-not_me:["مو أنا","Not me","Ben değildim","Ne ez bûm","من نبودم","Не я","Pas moi","मैं नहीं"],
-secured:["أمّنّا حسابك وطلّعنا الجهاز التاني، غيّر كلمة السر","Secured — other device logged out. Change your password","Güvene alındı, diğer cihaz çıkarıldı. Şifreni değiştir","Hat ewlekirin, amûra din derket. Şîfreyê biguherîne","ایمن شد و دستگاه دیگر خارج شد؛ رمز را عوض کن","Защищено, другое устройство отключено. Смени пароль","Sécurisé, l'autre appareil est déconnecté. Change ton mot de passe","सुरक्षित, दूसरा डिवाइस लॉग आउट। पासवर्ड बदलें"],
-search_ph:["دوّر على أشخاص، أماكن، طوايف…","Search people, places, crews…","Kişi, mekan, ekip ara…","Li mirov, cih, koman bigere…","جستجوی افراد، مکان‌ها، گروه‌ها…","Люди, места, компании…","Personnes, lieux, bandes…","लोग, जगहें, ग्रुप खोजें…"],
-explore:["اكتشف","Explore","Keşfet","Keşf bike","اکتشاف","Обзор","Explorer","एक्सप्लोर"],
-no_results:["ما لقينا شي","No results","Sonuç yok","Encam tune","نتیجه‌ای نیست","Ничего не найдено","Aucun résultat","कोई नतीजा नहीं"],
-messages:["الرسائل","Messages","Mesajlar","Peyam","پیام‌ها","Сообщения","Messages","मैसेज"],
-disappearing:["رسائل بتختفي بعد 24 ساعة","Disappearing messages (24h)","Kaybolan mesajlar (24 sa)","Peyamên winda dibin (24 s)","پیام‌های ناپدیدشونده (۲۴ ساعت)","Исчезающие сообщения (24 ч)","Messages éphémères (24 h)","गायब होने वाले मैसेज (24 घंटे)"],
-pw_cur:["كلمة السر الحالية","Current password","Mevcut şifre","Şîfreya niha","رمز فعلی","Текущий пароль","Mot de passe actuel","मौजूदा पासवर्ड"],
-pw_new:["كلمة السر الجديدة","New password","Yeni şifre","Şîfreya nû","رمز جدید","Новый пароль","Nouveau mot de passe","नया पासवर्ड"],
-pw_rule:["12 حرف على الأقل، فيها رقم ورمز","12+ characters with a number and a symbol","En az 12 karakter, rakam ve sembol","Herî kêm 12 tîp, bi hejmar û sembol","حداقل ۱۲ کاراکتر با عدد و نماد","От 12 символов, цифра и спецсимвол","12 caractères min., chiffre et symbole","कम से कम 12 अक्षर, नंबर और सिंबल"],
-pw_weak:["ضعيفة","Weak","Zayıf","Lawaz","ضعیف","Слабый","Faible","कमज़ोर"],
-pw_ok:["منيحة","Good","İyi","Baş","خوب","Средний","Bon","ठीक"],
-pw_strong:["قوية","Strong","Güçlü","Xurt","قوی","Надёжный","Fort","मज़बूत"],
-pw_saved:["تغيّرت كلمة السر وطلّعنا كل الأجهزة التانية","Password changed — all other devices logged out","Şifre değişti, diğer tüm cihazlar çıkarıldı","Şîfre hate guhertin, amûrên din hatin derxistin","رمز عوض شد و همه دستگاه‌های دیگر خارج شدند","Пароль изменён, остальные устройства отключены","Mot de passe changé, autres appareils déconnectés","पासवर्ड बदला, बाकी डिवाइस लॉग आउट"],
-save:["احفظ","Save","Kaydet","Tomar bike","ذخیره","Сохранить","Enregistrer","सेव करें"],
-demo_sec:["بالتجربة هالإعدادات شكل بس، الحماية الحقيقية بتكون بالسيرفر","In this demo these settings are visual only — real protection lives on the server","Bu demoda ayarlar görsel, gerçek koruma sunucuda olur","Di demoyê de mîheng tenê dîtbarî ne, parastina rastîn li serverê ye","در نسخه نمایشی تنظیمات ظاهری‌اند؛ محافظت واقعی روی سرور است","В демо настройки визуальные — защита работает на сервере","Démo : réglages visuels ; la vraie protection est côté serveur","डेमो में सेटिंग्स दिखावटी हैं, असली सुरक्षा सर्वर पर"],
-options:["خيارات","Options","Seçenekler","Vebijark","گزینه‌ها","Действия","Options","विकल्प"],
-reels_all:["كل الريلز","All reels","Tüm Reels","Hemû Reels","همه ریلز","Все Reels","Tous les Reels","सभी रील्स"],
-crews:["طوايف","Crews","Ekipler","Kom","گروه‌ها","Компании","Bandes","ग्रुप्स"],
-people_t:["أشخاص","People","Kişiler","Mirov","افراد","Люди","Personnes","लोग"],
-places:["أماكن","Places","Mekanlar","Cih","مکان‌ها","Места","Lieux","जगहें"],
-
-g_trix:["تركس","Trix","Trix","Trix","تریکس","Трикс","Trix","ट्रिक्स"],
-g_okey:["أوكي 101","Okey 101","Okey 101","Okey 101","اوکی ۱۰۱","Окей 101","Okey 101","ओके 101"],
-g_words:["حروف وكلمات","Word tiles","Kelime taşları","Kevirên peyvan","کاشی کلمات","Слова из фишек","Lettres et mots","शब्द टाइल्स"],
-g_colors:["ورق ألوان وأرقام","Color & number cards","Renk ve sayı kartları","Kartên reng û hejmar","کارت رنگ و عدد","Карты цветов и чисел","Cartes couleurs et chiffres","रंग और नंबर कार्ड"],
-g_thief:["حرامي وشرطي","Thief & cop","Hırsız polis","Diz û polîs","دزد و پلیس","Вор и полицейский","Voleur et policier","चोर-पुलिस"],
-g_tavla:["طاولة زهر","Backgammon","Tavla","Tewle","تخته‌نرد","Нарды","Backgammon","बैकगैमन"],
-g_ludo:["ليدو","Ludo","Kızma Birader","Ludo","منچ","Лудо","Petits chevaux","लूडो"],
-g_chess:["شطرنج","Chess","Satranç","Kişik","شطرنج","Шахматы","Échecs","शतरंज"],
-g_mafia:["مافيا","Mafia","Vampir Köylü","Mafya","مافیا","Мафия","Loup-garou","माफ़िया"],
-cards_board:["ورق وطاولة","Cards & board","Kart & masa","Kart û mase","کارت و صفحه","Карты и настолки","Cartes & plateau","कार्ड और बोर्ड"],
-party_games:["ألعاب جماعية","Party games","Parti oyunları","Lîstikên komî","بازی‌های گروهی","Игры для компании","Jeux de groupe","पार्टी गेम्स"],
-online_n:["{n} أونلاين","{n} online","{n} çevrimiçi","{n} serhêl","{n} آنلاین","{n} онлайн","{n} en ligne","{n} ऑनलाइन"],
-mode_crew:["مع الطايفة","With my crew","Ekibimle","Bi koma xwe re","با گروهم","С компанией","Avec ma bande","मेरे ग्रुप के साथ"],
-mode_random:["مع ناس عشوائيين","Random players","Rastgele oyuncular","Lîstikvanên rasthatî","بازیکنان تصادفی","Случайные игроки","Joueurs au hasard","रैंडम खिलाड़ी"],
-invite_play:["اعزم وابدأ","Invite & start","Davet et ve başla","Vexwîne û dest pê bike","دعوت و شروع","Пригласить и начать","Inviter et lancer","बुलाएं और शुरू करें"],
-game_soon:["عزمنا الطايفة. اللعب الكامل لهاللعبة جاي بالنسخة الجاية","Crew invited. Full play for this game arrives in the next version","Ekip davet edildi. Bu oyun bir sonraki sürümde tam oynanabilir","Kom hat vexwendin. Lîstika tevahî di guhertoya din de tê","گروه دعوت شد. نسخه کامل این بازی در نسخه بعد می‌آید","Компания приглашена. Полная игра — в следующей версии","Bande invitée. Le jeu complet arrive dans la prochaine version","ग्रुप बुलाया। पूरा गेम अगले वर्ज़न में"],
-theme:["المظهر","Appearance","Görünüm","Xuyang","ظاهر","Оформление","Apparence","थीम"],
-dark:["داكن","Dark","Koyu","Tarî","تیره","Тёмная","Sombre","डार्क"],
-light:["فاتح","Light","Açık","Ronî","روشن","Светлая","Clair","लाइट"],
-
-titles:["الألقاب","Titles","Unvanlar","Nasnav","لقب‌ها","Титулы","Titres","टाइटल्स"],
-titles_sub:["ألقاب شبابية بتحصّلها من نشاطك مع الطايفة","Youth titles you earn from your crew activity","Ekip aktivitenle kazandığın unvanlar","Nasnavên ku bi çalakiya komê distînî","لقب‌هایی که با فعالیتت در گروه می‌گیری","Титулы за активность в компании","Des titres gagnés grâce à ta bande","ग्रुप एक्टिविटी से मिलने वाले टाइटल्स"],
-earned:["حصّلته","Earned","Kazanıldı","Hat bidestxistin","گرفته‌شده","Получен","Obtenu","मिला"],
-to_go:["باقيلك {n}%","{n}% to go","%{n} kaldı","{n}% maye","{n}٪ مانده","Осталось {n}%","Encore {n} %","{n}% बाकी"],
-wear:["البسه","Wear","Kullan","Bike ber","استفاده","Надеть","Porter","लगाएं"],
-wearing:["لابسه","Wearing","Kullanılıyor","Li ber e","فعال","Надет","Porté","लगा है"],
-td_abi:["الكل بيلجأله، بينظّم وبيهتم بالطايفة","Everyone's go-to — organizes and looks after the crew","Herkesin başvurduğu, ekibi toplayan","Her kes serî lê dide, komê bi rê ve dibe","همه سراغش می‌روند، هوای گروه را دارد","К нему все идут, он всё организует","Celui vers qui tout le monde se tourne","सबका सहारा, ग्रुप का ध्यान रखता है"],
-td_kanka:["أطول ستريك مع صاحب","Longest streak with a friend","Bir arkadaşla en uzun seri","Rêzika herî dirêj bi hevalekî re","طولانی‌ترین استریک با یک دوست","Самая длинная серия с другом","Plus longue série avec un ami","किसी दोस्त के साथ सबसे लंबी स्ट्रीक"],
-td_reis:["أكتر نقاط بالطايفة","Most points in the crew","Ekipte en çok puan","Herî zêde xal di komê de","بیشترین امتیاز گروه","Больше всех очков в компании","Le plus de points de la bande","ग्रुप में सबसे ज़्यादा अंक"],
-td_explorer:["جرّب أكتر أماكن جديدة","Tried the most new places","En çok yeni yer deneyen","Herî zêde cihên nû ceribandiye","بیشترین جاهای جدید را رفته","Больше всех новых мест","A testé le plus de nouveaux lieux","सबसे ज़्यादा नई जगहें आज़माईं"],
-td_aura:["أكتر لايكات بالأسبوع","Most likes this week","Bu hafta en çok beğeni","Vê hefteyê herî zêde ecibandin","بیشترین لایک این هفته","Больше всех лайков за неделю","Le plus de likes cette semaine","इस हफ़्ते सबसे ज़्यादा लाइक्स"],
-td_host:["نظّم أكتر طلعات","Organized the most outings","En çok buluşma düzenleyen","Herî zêde derketin organîze kiriye","بیشترین دورهمی را ترتیب داده","Организовал больше всех встреч","A organisé le plus de sorties","सबसे ज़्यादा आउटिंग प्लान कीं"],
-td_always:["ما بيغيب عن ولا طلعة","Never misses an outing","Hiçbir buluşmayı kaçırmaz","Tu derketinê ji dest nade","هیچ دورهمی را از دست نمی‌دهد","Не пропускает ни одной встречи","Ne rate aucune sortie","कोई आउटिंग नहीं छोड़ता"],
-td_funny:["أكتر واحد انصوّتله «بيضحّك الكل»","Most votes for «makes everyone laugh»","«Herkesi güldürür» oylamasının birincisi","Herî zêde deng ji bo «her kesî dikenîne»","بیشترین رأی «همه را می‌خنداند»","Больше всех голосов «смешит всех»","Le plus de votes « fait rire tout le monde »","«सबको हंसाता है» में सबसे ज़्यादा वोट"],
-td_gamer:["أكتر فوز بالألعاب","Most game wins","En çok oyun kazanan","Herî zêde lîstik qezenc kiriye","بیشترین برد در بازی‌ها","Больше всех побед в играх","Le plus de victoires aux jeux","सबसे ज़्यादा गेम जीते"],
-};
-
-/* ---------- state ---------- */
+const T=window.TAYFA_T||{};
 const store={get(k,d){try{const v=localStorage.getItem('tayfa_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('tayfa_'+k,JSON.stringify(v))}catch(e){}}};
-const tz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return ''}})();
 const navLang=(()=>{const l=(navigator.language||'ar').slice(0,2);return LANGS.some(x=>x[0]===l)?l:'ar'})();
-const S={
- lang:store.get('lang',null),
- loc:store.get('loc',tz==='Asia/Damascus'?'sy':'tr'),
- step:0,
- onboarded:store.get('onboarded',false),
- student:store.get('student',true),
- uni:store.get('uni',0),major:store.get('major','econ'),year:store.get('year',3),
- nearby:store.get('nearby',false),
- liked:store.get('liked',{}),mood:store.get('mood','bored'),
- msgs:store.get('msgs2',null),vote:store.get('vote',null),
- points:store.get('points',1240),missions:store.get('missions',[true,false,false]),
- friends:store.get('friends',{}),ghost:false
-};
-const save=k=>store.set(k==='msgs'?'msgs2':k,S[k]);
+// student fields stay off: sign-up no longer asks for a university
+const S={lang:store.get('lang',null),theme:store.get('theme',null),student:false};
+const save=k=>store.set(k,S[k]);
 const LI=()=>Math.max(0,LANGS.findIndex(x=>x[0]===(S.lang||navLang)));
-const isRTL=()=>LANGS[LI()][2]===1;
-const arScript=()=>['ar','fa'].includes(LANGS[LI()][0]);
 function t(k,v){const r=T[k];let s=r?(r[LI()]||r[1]):k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s}
 const num=n=>Number(n).toLocaleString(LANGS[LI()][0]==='fa'?'fa-IR':'en-US');
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
-const view=$('#view'),tabs=$('#tabs'),sheet=$('#sheet'),sheetIn=$('#sheetIn'),toastEl=$('#toast'),pingEl=$('#ping');
+const view=$('#view'),tabs=$('#tabs'),sheet=$('#sheet'),sheetIn=$('#sheetIn'),toastEl=$('#toast');
 let toastT;function toast(x){toastEl.textContent=x;toastEl.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('show'),2300)}
 function openSheet(h){sheetIn.innerHTML='<div class="grab"></div>'+h;sheet.classList.add('open')}
 function closeSheet(){sheet.classList.remove('open')}
-sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();hidePing()}});
-function addPoints(n){S.points+=n;save('points');toast(t('plus_pts',{n:num(n)}))}
-function applyLang(){const l=LANGS[LI()];document.documentElement.lang=l[0];document.documentElement.dir=l[2]?'rtl':'ltr';document.title=t('brand')}
+sheet.addEventListener('click',e=>{if(e.target===sheet||e.target.closest('[data-close]'))closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+const dark=()=>S.theme?S.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+function applyLang(){const l=LANGS[LI()];document.documentElement.lang=l[0];document.documentElement.dir=l[2]?'rtl':'ltr'}
+function applyTheme(){document.documentElement.dataset.theme=dark()?'dark':'light'}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!S.theme)applyTheme()});
 
-/* ---------- icons ---------- */
-const P={bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',vol:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',micoff:'<path d="m2 2 20 20M9 9v3a3 3 0 0 0 5.1 2.1M15 9.3V5a3 3 0 0 0-5.9-.6M19 10v2a7 7 0 0 1-.6 2.9M5 10v2a7 7 0 0 0 11.2 5.6M12 19v3"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',home:'<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',reel:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="m10 9 5 3-5 3z"/>',game:'<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15a3 3 0 0 0 5.6 1.5L9 14h6l1.4 2.5A3 3 0 0 0 22 15l-.7-6.4a4 4 0 0 0-4-3.6Z"/>',mic:'<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',back:'<path d="m9 18 6-6-6-6"/>',heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',chat:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',ext:'<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',fire:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14 0-5.5 3-7 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',cup:'<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>',food:'<path d="M3 11h18M5 11a7 7 0 0 1 14 0M4 15h16l-1 4H5z"/>',ticket:'<path d="M3 9V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6Z"/><path d="M13 5v14"/>',walk:'<circle cx="13" cy="4" r="2"/><path d="m7 21 3-7 3 3v4M10 14l1-5 4 3h3M11 9 8 11v3"/>',map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',wallet:'<rect x="2" y="6" width="20" height="14" rx="3"/><path d="M16 13h2M2 10h20"/>',trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M18 2H6v7a6 6 0 0 0 12 0V2ZM12 15v7"/>',wheel:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/>',smile:'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',store:'<path d="M3 9l1-5h16l1 5M4 9v11h16V9M3 9h18M9 20v-6h6v6"/>',qr:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/>',check:'<path d="M20 6 9 17l-5-5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',star:'<path d="m12 2 3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',cap:'<path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>',hand:'<path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',radar:'<circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/>'};
-const I=(n,c='currentColor',s=24,f='none',cls='')=>`<svg class="${cls}" aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${f}" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
-const BK=(c='currentColor',s=24)=>I('back',c,s,'none','fl');
-const FW=(c='currentColor',s=24)=>I('back',c,s,'none','fr');
-
-/* ---------- people & scenes ---------- */
-const people={s:['سامر','Samer','var(--p1)','var(--q1)'],m:['مجد','Majd','var(--p2)','var(--q2)'],a:['علا','Ola','var(--p3)','var(--q3)'],r:['رامي','Rami','var(--p1)','var(--q1)'],l:['لين','Leen','var(--p2)','var(--q2)'],h:['هادي','Hadi','var(--p3)','var(--q3)'],n:['نور','Nour','var(--p2)','var(--q2)'],k:['كريم','Karim','var(--p3)','var(--q3)']};
-const nm=k=>k==='s'?t('you'):people[k][arScript()?0:1];
-const av=(k,sz=40,ring)=>{const p=people[k],n=p[arScript()?0:1];return `<span class="av" style="width:${sz}px;height:${sz}px;background:${p[2]};color:${p[3]};font-size:${Math.round(sz*.42)}px;${ring?'box-shadow:0 0 0 2.5px var(--bg),0 0 0 5px '+ring:''}">${n[0]}</span>`};
-const SC={
-sea:'<rect width="400" height="300" fill="#DCE5F0"/><circle cx="300" cy="90" r="38" fill="#E8C26A"/><path d="M0 190 Q100 170 200 190 T400 190V300H0Z" fill="#5B7DB8"/><path d="M0 225 Q100 205 200 225 T400 225V300H0Z" fill="#4A689E"/><path d="M40 190h90l-10-40h-70z" fill="#111B33"/><rect x="80" y="110" width="6" height="45" fill="#111B33"/>',
-city:'<rect width="400" height="300" fill="#F4EEDF"/><circle cx="90" cy="80" r="30" fill="#E8C26A"/><g fill="#5B7DB8"><rect x="40" y="150" width="60" height="150"/><rect x="110" y="110" width="50" height="190"/><rect x="170" y="170" width="70" height="130"/><rect x="250" y="130" width="45" height="170"/><rect x="305" y="160" width="65" height="140"/></g><g fill="#F4EEDF"><rect x="55" y="170" width="10" height="14"/><rect x="75" y="170" width="10" height="14"/><rect x="125" y="130" width="10" height="14"/><rect x="185" y="190" width="10" height="14"/><rect x="265" y="150" width="10" height="14"/><rect x="320" y="180" width="10" height="14"/></g><path d="M190 110 l20 -40 20 40z" fill="#111B33"/><rect x="205" y="110" width="10" height="60" fill="#111B33"/>',
-bowl:'<rect width="400" height="300" fill="#E0ECF0"/><rect x="40" y="230" width="320" height="16" rx="8" fill="#111B33"/><g fill="#5B7DB8"><circle cx="120" cy="190" r="34"/><circle cx="200" cy="190" r="34"/><circle cx="280" cy="190" r="34"/></g><g fill="#E8C26A"><circle cx="120" cy="190" r="12"/><circle cx="200" cy="190" r="12"/><circle cx="280" cy="190" r="12"/></g><path d="M120 120v40M200 110v50M280 120v40" stroke="#111B33" stroke-width="5"/>',
-hill:'<rect width="400" height="300" fill="#E3E9F2"/><path d="M0 230 L120 110 L210 200 L290 130 L400 240V300H0Z" fill="#5B7DB8"/><path d="M120 110 l-24 24h48z" fill="#fff"/><path d="M290 130 l-18 18h36z" fill="#fff"/><circle cx="320" cy="70" r="26" fill="#E8C26A"/>',
-cafe:'<rect width="400" height="300" fill="#EFE3C4"/><rect x="120" y="120" width="140" height="110" rx="18" fill="#5B7DB8"/><path d="M260 145h20a26 26 0 0 1 0 52h-20" stroke="#5B7DB8" stroke-width="14" fill="none"/><path d="M160 70q10 20 0 35M200 60q10 20 0 40M240 70q10 20 0 35" stroke="#111B33" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="90" y="230" width="220" height="14" rx="7" fill="#111B33"/>',
-night:'<rect width="400" height="300" fill="#1F2738"/><circle cx="310" cy="70" r="28" fill="#E8C26A"/><circle cx="322" cy="62" r="26" fill="#1F2738"/><g fill="#A9B8D6"><circle cx="60" cy="50" r="3"/><circle cx="140" cy="90" r="2"/><circle cx="220" cy="40" r="3"/><circle cx="380" cy="150" r="2"/><circle cx="30" cy="140" r="2"/></g><path d="M0 240 Q100 200 200 240 T400 240V300H0Z" fill="#5B7DB8"/>',
-bowling:'<rect width="400" height="300" fill="#E3E9F2"/><rect x="0" y="210" width="400" height="90" fill="#EFE3C4"/><g fill="#fff" stroke="#111B33" stroke-width="5"><path d="M200 90c-14 0-14 30-10 45s-8 30-8 50 10 30 18 30 18-10 18-30-12-35-8-50 4-45-10-45z"/><path d="M260 110c-11 0-11 24-8 36s-6 24-6 40 8 24 14 24 14-8 14-24-9-28-6-40 3-36-8-36z"/></g><path d="M186 120h28M247 135h26" stroke="#5B7DB8" stroke-width="8"/><circle cx="110" cy="200" r="42" fill="#5B7DB8"/><g fill="#111B33"><circle cx="100" cy="185" r="6"/><circle cx="120" cy="182" r="6"/><circle cx="112" cy="200" r="6"/></g>'
-};
-const scene=(k,h=300,r)=>`<div class="ph" style="height:${h}px;${r!=null?'border-radius:'+r+'px':''}"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">${SC[k]}</svg></div>`;
-const thumb=(k,s=64,r=16)=>`<div class="ph" style="width:${s}px;height:${s}px;border-radius:${r}px"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">${SC[k]}</svg></div>`;
-
-/* ---------- country data ---------- */
-const UNIS={tr:[['جامعة إسطنبول','Istanbul University'],['جامعة مرمرة','Marmara University'],['جامعة البوسفور','Boğaziçi University'],['جامعة إسطنبول آيدن','Istanbul Aydın University']],sy:[['جامعة دمشق','Damascus University'],['جامعة حلب','University of Aleppo'],['الجامعة الافتراضية السورية','Syrian Virtual University'],['الجامعة العربية الدولية','Arab International University']]};
-const uniName=(i=S.uni)=>{const u=UNIS[S.loc][i]||UNIS[S.loc][0];return u[arScript()?0:1]};
-const MAJORS=['econ','eng','med','cs','law','lang'];
-const C={
-tr:{city:'istanbul',country:'turkey',cur:'₺',temp:'12°',
- food:[{n:'d_doner',w:'w_often',m:96,d:'deal_student',sc:'bowl',p:[['Getir',0,'https://getir.com'],['Yemeksepeti',0,'https://www.yemeksepeti.com'],['Trendyol Go',0,'https://www.trendyol.com']]},
-  {n:'d_burger',w:'w_spicy',m:89,sc:'city',p:[['Yemeksepeti',0,'https://www.yemeksepeti.com'],['Trendyol Go',0,'https://www.trendyol.com'],['Getir',0,'https://getir.com']]},
-  {n:'d_lahmacun',w:'w_popular',m:84,d:'deal_meal',sc:'cafe',p:[['Trendyol Go',0,'https://www.trendyol.com'],['Getir',0,'https://getir.com'],['Yemeksepeti',0,'https://www.yemeksepeti.com']]}],
- drink:[{n:'d_latte',w:'w_usual',m:94,d:'deal_student',sc:'cafe',p:[['Getir',0,'https://getir.com'],['Yemeksepeti',0,'https://www.yemeksepeti.com']]},
-  {n:'d_tea',w:'w_trend',m:88,sc:'cafe',p:[['Yemeksepeti',0,'https://www.yemeksepeti.com'],['Getir',0,'https://getir.com']]}],
- events:[{t:'e_concert',d:'20/12 · 21:00',sc:'night',p:[['biletimGO',0,'https://www.biletimgo.com'],['Bubilet',0,'https://www.bubilet.com.tr'],['Biletix',0,'https://www.biletix.com'],['Passo',0,'https://www.passo.com.tr']]},
-  {t:'e_standup',d:'27/12 · 20:30',sc:'city',p:[['Biletinial',0,'https://biletinial.com'],['Bubilet',0,'https://www.bubilet.com.tr']]},
-  {t:'e_match',d:'21/12 · 19:00',sc:'hill',p:[['Passo',0,'https://www.passo.com.tr']]}],
- picks:[{k:'walk',t:'pt_walk_tr',m:'pm_walk_tr',c:'c_walk',pts:60,sc:'sea'},{k:'cup',t:'pt_cafe_tr',m:'pm_cafe',c:'c_cafe',pts:40,sc:'cafe'},{k:'sun',t:'pt_sun_tr',m:'pm_sun',c:'c_sunset',pts:50,sc:'sea'},{k:'star',t:'pt_new_tr',m:'pm_new',c:'c_new',pts:80,sc:'city'}],
- note:'apps_note'},
-sy:{city:'damascus',country:'syria',cur:'ل.س',temp:'16°',
- food:[{n:'d_shawarma',w:'w_often',m:96,d:'deal_student',sc:'bowl',p:[['YallaGo',0],['BeeOrder',0],['My Syria',0]]},
-  {n:'d_falafel',w:'w_cheap',m:90,d:'deal_meal',sc:'cafe',p:[['BeeOrder',0],['YallaGo',0]]},
-  {n:'d_fatteh',w:'w_light',m:76,sc:'bowl',p:[['BeeOrder',0],['My Syria',0]]}],
- drink:[{n:'d_juice',w:'w_usual',m:93,d:'deal_student',sc:'sea',p:[['BeeOrder',0],['YallaGo',0]]},
-  {n:'d_coffee',w:'w_trend',m:87,sc:'cafe',p:[['YallaGo',0],['My Syria',0]]}],
- events:[{t:'e_tarab',d:'19/12 · 20:00',sc:'night',p:[['Evento',0],['My Syria',0]]},{t:'e_screen',d:'21/12 · 19:00',sc:'hill',free:1,p:[['Tayfa',0]]}],
- picks:[{k:'walk',t:'pt_walk_sy',m:'pm_walk_sy',c:'c_walk',pts:60,sc:'city'},{k:'cup',t:'pt_cafe_sy',m:'pm_cafe',c:'c_cafe',pts:40,sc:'cafe'},{k:'sun',t:'pt_sun_sy',m:'pm_sun',c:'c_sunset',pts:50,sc:'hill'},{k:'star',t:'pt_new_sy',m:'pm_new',c:'c_new',pts:80,sc:'hill'}],
- note:'cash_note'}
-};
-const L=()=>C[S.loc];
-const money=n=>n?num(n)+' '+L().cur:t('price_in_app');
-const place=()=>t(L().city)+(isRTL()?'، ':', ')+t(L().country);
-
-/* ---------- shared ---------- */
-const head=(title,back='feed',extra='')=>`<div class="hd"><a class="ib" href="#${back}" aria-label="${t('back')}">${BK()}</a><h1>${title}</h1>${extra}</div>`;
-const sample=()=>`<p class="mu" style="margin:0;font-size:12px;text-align:center">${t('demo')}</p>`;
-const sw=(on,act,label)=>`<button class="sw" role="switch" aria-checked="${!!on}" aria-label="${esc(label)}" data-act="${act}"><i></i></button>`;
-function priceSheet(title,list,note){
- const priced=list.filter(p=>p[1]),min=priced.length?Math.min(...priced.map(p=>p[1])):0;
- const sorted=[...list].sort((a,b)=>(a[1]||1e9)-(b[1]||1e9));
- openSheet(`<div class="b" style="font-size:19px">${esc(title)}</div><div class="mu">${t(note)}</div>
- ${sorted.map(p=>{const best=p[1]&&p[1]===min&&priced.length>1;const inner=`<span class="f1 b" dir="ltr" style="text-align:start">${esc(p[0])}</span>${best?`<span class="tag">${t('cheapest')}</span>`:''}<span class="b">${money(p[1])}</span>${p[2]?I('ext','var(--ink)',18):''}`;
- const st=`min-height:56px;border-radius:16px;padding:0 14px;display:flex;align-items:center;gap:8px;background:${best?'var(--t2)':'var(--gr)'};border:1.5px solid ${best?'var(--y)':'transparent'}`;
- return p[2]?`<a class="tap" href="${p[2]}" target="_blank" rel="noopener" style="${st}">${inner}</a>`:`<button class="tap" data-noapp="${esc(p[0])}" style="${st};width:100%;text-align:start">${inner}</button>`}).join('')}
- <button class="btn sec" data-close>${t('back')}</button>`)}
-sheetIn.addEventListener('click',e=>{const x=e.target.closest('[data-close],[data-noapp],[data-lang],[data-op],[data-glob]');if(!x)return;if(x.dataset.glob){closeSheet();toast(t('game_soon'));return}if(x.dataset.op){const o=x.dataset.op,id=x.dataset.id;closeSheet();if(o==='save'){S.saved[id]=!S.saved[id];save('saved');toast(t('saved'))}else if(o==='mute'){S.muted[id]=1;save('muted');toast(t('muted_ok'))}else if(o==='report'){toast(t('reported'))}else if(o==='block'){S.muted[id]=1;save('muted');S.blockedN++;save('blockedN');toast(t('blocked_ok'))}render();return}if(x.dataset.lang){S.lang=x.dataset.lang;save('lang');applyLang();closeSheet();render();return}if(x.dataset.noapp)toast(t('soon_link',{x:x.dataset.noapp}));closeSheet()});
-const langGrid=(cur)=>`<div class="g2">${LANGS.map(l=>`<button class="tap" data-lang="${l[0]}" lang="${l[0]}" dir="${l[2]?'rtl':'ltr'}" style="min-height:56px;border-radius:16px;font-size:17px;font-weight:700;background:${l[0]===cur?'var(--y)':'var(--gr)'};color:${l[0]===cur?'#1F2328':'var(--ink)'}">${l[1]}</button>`).join('')}</div>`;
-
-/* ---------- nearby ping ---------- */
-let pingT,pingShown=false;
-function schedulePing(){clearTimeout(pingT);if(!S.nearby||!S.student||pingShown)return;pingT=setTimeout(()=>{if(!S.nearby||location.hash.match(/setup|story|play|scan/))return schedulePing();showPing()},9000)}
-function showPing(){pingShown=true;pingEl.innerHTML=`<div class="row" style="gap:12px"><span class="ico" style="background:var(--t1)">${I('radar','var(--b)')}</span><div class="f1"><div class="b" style="font-size:15px">${t('ping',{u:esc(uniName())})}</div><div class="mu">${t('ping_d',{m:t('mj_'+S.major),y:t('year_n',{n:num(3)})})}</div></div></div><div class="row"><button class="btn pri f1" data-p="hi" style="min-height:42px">${I('hand','#fff',18)} ${t('say_hi')}</button><button class="btn sec f1" data-p="no" style="min-height:42px">${t('not_now')}</button></div>`;pingEl.classList.add('show')}
-function hidePing(){pingEl.classList.remove('show')}
-pingEl.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;hidePing();if(b.dataset.p==='hi')toast(t('hi_sent'))});
-
-/* ---------- screens ---------- */
-const R={};
-R.setup=()=>{
- if(S.step===0)return `<div class="pad fade" style="padding-top:36px;min-height:100%">
- <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px">${appIcon(88)}
- <div class="logo" style="font-size:30px;font-weight:600">${t('brand')}</div><h1 style="margin:0;font-size:24px;font-weight:800">${t('lang_title')}</h1><p class="mu" style="margin:0">${t('lang_sub')}</p></div>
- <div id="lg">${langGrid(LANGS[LI()][0])}</div><div class="f1"></div>
- <button class="btn blk" style="min-height:56px" data-act="step1">${t('next')} ${I('back','#fff',20,'none','fr')}</button></div>`;
- const uniOpts=UNIS[S.loc].map((u,i)=>`<option value="${i}" ${i===+S.uni?'selected':''}>${esc(u[arScript()?0:1])}</option>`).join('');
- return `<div class="pad fade" style="padding-top:16px;min-height:100%">
- <div class="row"><button class="ib" data-act="step0" aria-label="${t('back')}">${BK()}</button><div class="f1 row">${[1,1].map(()=>'<div class="f1" style="height:4px;border-radius:2px;background:var(--y)"></div>').join('')}</div></div>
- <div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:24px;font-weight:600;line-height:1.35">${t('loc_title')}</h1><p class="mu" style="margin:0;font-size:15px">${t('loc_sub')}</p></div>
- <div class="card"><span class="ico" style="background:var(--bg)">${I('pin','currentColor',22)}</span><div class="f1"><div class="mu" style="font-size:12px">${t('loc_found')}</div><div class="b">${place()}</div></div><button class="chip" data-act="swapLoc" style="background:var(--bg)">${t('not_here')}</button></div>
- <div class="card" style="flex-direction:column;align-items:stretch;gap:12px;background:var(--bg);border:1.5px solid var(--ln)">
- <div class="row"><span class="ico" style="background:var(--t2)">${I('cap','var(--am)',22)}</span><div class="f1"><div class="b">${t('student')}</div><div class="mu">${t('student_sub')}</div></div>${sw(S.student,'student',t('student'))}</div>
- ${S.student?`<div class="mu" style="font-size:13px">${t('helps_meet')}</div>
- <label class="lbl">${t('uni')}<select class="sel" data-f="uni">${uniOpts}</select></label>
- <div class="g2"><label class="lbl">${t('major')}<select class="sel" data-f="major">${MAJORS.map(m=>`<option value="${m}" ${m===S.major?'selected':''}>${t('mj_'+m)}</option>`).join('')}</select></label>
- <label class="lbl">${t('year')}<select class="sel" data-f="year">${[1,2,3,4,5,6].map(y=>`<option value="${y}" ${y===+S.year?'selected':''}>${t('year_n',{n:num(y)})}</option>`).join('')}</select></label></div>
- <div class="row"><button class="btn sec f1" style="font-size:13px;min-height:42px" data-act="verify">${t('verify_mail')}</button><button class="btn sec f1" style="font-size:13px;min-height:42px" data-act="verify">${t('verify_card')}</button></div>`:''}</div>
- <div class="card" style="background:var(--bg);border:1.5px solid var(--ln)"><span class="ico" style="background:var(--t1)">${I('radar','var(--b)',22)}</span><div class="f1"><div class="b">${t('nearby_opt')}</div><div class="mu">${t('nearby_sub')}</div></div>${sw(S.nearby,'nearby',t('nearby_opt'))}</div>
- <div class="f1"></div><button class="btn blk" style="min-height:56px" data-act="start">${t('start')}</button>${sample()}</div>`};
-
-R.feed=()=>{const c=L(),pk=c.picks[0];const posts=[['m','sea','place_kar','cap1',120,248,32],['a','bowling','place_moda','cap2',80,131,12],['r','hill','place_hill','cap3',200,402,57]];
-return `<div class="hd">${appIcon(34)}<h1 style="color:var(--ink);font-size:22px;font-weight:700">${t('brand')}</h1><a class="ib" href="#post" aria-label="${t('new_post')}">${I('plus')}</a><a class="ib" href="#notifs" aria-label="${t('notifs')}" style="position:relative">${I('heart')}${S.secAlert?'<span style="position:absolute;top:9px;inset-inline-end:9px;width:9px;height:9px;border-radius:5px;background:var(--y)"></span>':''}</a><a class="ib" href="#chat" aria-label="${t('messages')}">${I('chat')}</a></div>
-<div class="scr" style="padding-top:4px;padding-bottom:14px;gap:14px">${['s','m','a','r','l','h'].map((k,i)=>`<a class="tap" href="#story-${k}" style="display:flex;flex-direction:column;align-items:center;gap:6px;width:68px;flex:none">${i?av(k,56,i<4?'var(--y)':'var(--ln)'):`<span style="position:relative">${av(k,56)}<span style="position:absolute;bottom:-2px;inset-inline-end:-2px;width:24px;height:24px;border-radius:12px;background:var(--y);border:2px solid var(--bg);display:grid;place-items:center">${I('plus','#1F2328',12)}</span></span>`}<span style="font-size:12px;max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${i?nm(k):t('you')}</span></a>`).join('')}</div>
-<div class="pad">
-<a class="tap" href="#picks" style="border-radius:24px;overflow:hidden;background:var(--gr);color:var(--ink);display:flex;flex-direction:column">${scene(pk.sc,118,0)}<div style="padding:14px 16px;display:flex;align-items:center;gap:12px"><div class="f1"><div class="mu" style="font-size:12px">${t('today_pick')} · ${t(c.city)} · ${c.temp}</div><div class="b" style="font-size:17px">${t(pk.t)}</div></div><span class="stk">+${num(pk.pts)}</span></div></a>
-<div class="g4">${[['mood','smile',t('q_mood'),'var(--t1)','var(--b)'],['food','food',t('q_food'),'var(--t2)','var(--am)'],['events','ticket',t('q_events'),'var(--t3)','var(--te)'],['more','plus',t('q_more'),'var(--gr)','var(--ink)']].map(x=>`<a class="tap" href="#${x[0]}" style="display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:500;text-align:center"><span style="width:54px;height:54px;border-radius:18px;background:${x[3]};display:grid;place-items:center">${I(x[1],x[4],24)}</span>${x[2]}</a>`).join('')}</div>
-${S.student?`<a class="card tap" href="#uni" style="background:var(--t2)"><span class="ico" style="background:var(--bg)">${I('cap','var(--am)',22)}</span><div class="f1"><div class="b" style="font-size:15px">${t('from_uni')}</div><div class="mu">${esc(uniName())} · ${t('mj_'+S.major)}</div></div><span class="row" style="gap:0">${av('n',32)}${av('k',32)}${av('h',32)}</span></a>`:''}
-${S.myPosts.map((p,i)=>`<article style="display:flex;flex-direction:column;gap:10px;margin-top:4px"><div class="row">${av('s',38)}<div class="f1"><div class="b" style="font-size:15px">${people.s[arScript()?0:1]} ${titleChip()}</div><div class="mu" style="font-size:12px">${t(p.aud==='close'?'close_friends':p.aud==='crew'?'crew':'everyone')}</div></div></div><img src="${p.img}" alt="" style="width:100%;border-radius:22px;display:block;max-height:420px;object-fit:cover">${p.cap?`<div style="font-size:15px"><span class="b">${people.s[arScript()?0:1]}</span> ${esc(p.cap)}</div>`:''}</article>`).join('')}
-${posts.filter((p,i)=>!S.muted['p'+i]).map((p)=>{const i=posts.indexOf(p);const id='p'+i,on=!!S.liked[id];return `<article style="display:flex;flex-direction:column;gap:10px;margin-top:4px"><div class="row">${av(p[0],38)}<div class="f1"><div class="b" style="font-size:15px">${nm(p[0])}</div><div class="mu" style="font-size:12px">${t('with_crew')} · ${t(p[2])}</div></div><span class="stk">${t('outing')} +${num(p[4])}</span><button class="ib" style="width:36px" data-opts="${id}" aria-label="${t('options')}">${I('gear','var(--mu)',18)}</button></div>
-<div data-dbl="${id}">${scene(p[1],290)}</div>
-<div class="row" style="gap:18px"><button class="row tap" data-like="${id}" aria-pressed="${on}" aria-label="like" style="gap:6px;font-weight:700;font-size:14px">${I('heart',on?'var(--y)':'var(--ink)',26,on?'var(--y)':'none')}${num(p[5]+(on?1:0))}</button><button class="row tap" data-cmt="${id}" style="gap:6px;font-size:14px;font-weight:700">${I('chat')}${num(p[6]+(S.cmts[id]||[]).length)}</button><button data-act="share" class="tap" aria-label="${t('share')}">${I('send','currentColor',24,'none','fl')}</button><span class="f1"></span><button class="tap" data-save="${id}" aria-pressed="${!!S.saved[id]}" aria-label="${t('save_post')}">${I('star',S.saved[id]?'var(--y)':'currentColor',24,S.saved[id]?'var(--y)':'none')}</button></div>
-<div style="font-size:15px"><span class="b">${nm(p[0])}</span> ${t(p[3])}</div></article>`}).join('')}
-${sample()}</div>`};
-
-R.more=()=>`${head(t('all_features'))}<div class="pad"><div class="g2">${[['picks','sun','f_picks'],['events','ticket','q_events'],['food','food','f_food'],['mood','smile','f_mood'],['uni','cap','from_uni'],['map','map','f_map'],['split','wallet','f_split'],['fun','wheel','f_wheel'],['league','trophy','f_league'],['streaks','fire','f_streaks'],['chat','chat','f_chat'],['venue','store','f_venue'],['titles','star','titles'],['security','check','security'],['notifs','heart','notifs'],['settings','gear','settings']].map(x=>`<a href="#${x[0]}" class="card tap" style="flex-direction:column;align-items:flex-start;gap:10px;padding:14px"><span class="ico" style="background:var(--bg)">${I(x[1],'var(--b)',22)}</span><span class="b" style="font-size:15px">${t(x[2])}</span></a>`).join('')}</div></div>`;
-
-R.settings=()=>`${head(t('settings'),'profile')}<div class="pad">
-<div class="h2">${t('language')}</div><div id="lg">${langGrid(LANGS[LI()][0])}</div>
-<div class="h2">${t('theme')}</div><div class="row">${['dark','light'].map(x=>`<button class="btn f1 ${S.theme===x?'pri':'sec'}" data-theme="${x}">${I(x==='dark'?'star':'sun',S.theme===x?'#fff':'currentColor',18)} ${t(x)}</button>`).join('')}</div>
-<a class="card tap" href="#security"><span class="ico" style="background:var(--bg)">${I('check','currentColor',22)}</span><div class="f1"><div class="b">${t('security')}</div><div class="mu">${t('sec_score',{n:num(secScore())})}</div></div>${FW('var(--mu)',18)}</a>
-<div class="h2">${t('location')}</div><div class="card"><span class="ico" style="background:var(--bg)">${I('pin','currentColor',22)}</span><div class="f1 b">${place()}</div><button class="chip" style="background:var(--bg)" data-act="swapLoc">${t('not_here')}</button></div>
-<div class="card"><span class="ico" style="background:var(--bg)">${I('cap','var(--am)',22)}</span><div class="f1"><div class="b">${t('student')}</div><div class="mu">${S.student?esc(uniName())+' · '+t('mj_'+S.major)+' · '+t('year_n',{n:num(S.year)}):t('student_sub')}</div></div>${sw(S.student,'student',t('student'))}</div>
-<div class="card"><span class="ico" style="background:var(--bg)">${I('radar','var(--b)',22)}</span><div class="f1"><div class="b">${t('nearby_opt')}</div><div class="mu">${t('nearby_sub')}</div></div>${sw(S.nearby,'nearby',t('nearby_opt'))}</div>
-<button class="btn sec" data-act="editStudy">${t('studies')}</button></div>`;
-
-let storyT;
-R.story=k=>{k=people[k]?k:'m';const c=L();setTimeout(()=>{const b=$('#sbar');if(b){requestAnimationFrame(()=>{b.style.width='100%'});clearTimeout(storyT);storyT=setTimeout(()=>{if(location.hash==='#story-'+k){const ks=['m','a','r','l','h'],n=ks[ks.indexOf(k)+1];location.hash=n?'story-'+n:'feed'}},5000)}},60);
-return `<div style="position:relative;height:100%;min-height:560px;background:var(--nv);color:#fff">
-<div style="position:absolute;inset:0"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%">${SC[{a:'cafe',r:'hill',l:'city',h:'bowling'}[k]||'night']}</svg></div>
-<div style="position:absolute;top:12px;left:12px;right:12px;height:3px;border-radius:2px;background:rgba(255,255,255,.35)"><i id="sbar" style="display:block;height:100%;width:0;background:var(--bg);border-radius:2px;transition:width 5s linear"></i></div>
-<div class="row" style="position:absolute;top:24px;left:10px;right:10px">${av(k,40)}<div class="f1"><div class="b">${nm(k)}</div><div style="font-size:12px">${t('hours_ago')}</div></div><a class="ib" href="#feed" aria-label="x">${I('x','#fff')}</a></div>
-<div style="position:absolute;top:42%;left:50%;transform:translateX(-50%) rotate(-4deg);background:var(--bg);color:var(--ink);border-radius:22px;padding:12px 16px;display:flex;gap:10px;align-items:center;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.25)"><span class="ico" style="background:var(--y);width:40px;height:40px;border-radius:12px">${I('pin','#1F2328',20)}</span><div><div class="b">${t('story_sticker')}</div><div class="b" style="color:var(--b);font-size:13px">+${num(120)} ${t('pts')}</div></div></div>
-<form data-form="reply" class="row" style="position:absolute;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom))"><input class="in" style="background:rgba(255,255,255,.15);color:#fff;border:1.5px solid rgba(255,255,255,.6)" aria-label="${t('reply')}" placeholder="${t('reply')}"><button class="ib" aria-label="send">${I('send','#fff',22,'none','fl')}</button></form></div>`};
-
-R.reels=()=>{const rs=[['a','bowling','cap2',80],['m','sea','cap1',120],['r','hill','cap3',200]];
-return `<div style="height:100%;overflow-y:auto;scroll-snap-type:y mandatory">${rs.map((r,i)=>{const id='r'+i,on=!!S.liked[id];return `<section style="height:100%;min-height:520px;scroll-snap-align:start;position:relative;color:#fff;background:var(--nv);overflow:hidden">
-<div style="position:absolute;inset:0"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%">${SC[r[1]]}</svg></div><div style="position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(15,26,51,.75))"></div>
-${i===0?`<div style="position:absolute;top:14px;inset-inline-start:16px;font-size:22px;font-weight:800">${t('nav_reels')}</div>`:''}
-<div style="position:absolute;inset-inline-end:12px;bottom:28px;display:flex;flex-direction:column;gap:16px;align-items:center">
-<button class="tap" data-like="${id}" aria-pressed="${on}" aria-label="like" style="width:52px;height:52px;border-radius:26px;background:rgba(255,255,255,.18);display:grid;place-items:center">${I('heart',on?'var(--y)':'#fff',26,on?'var(--y)':'none')}</button>
-<a href="#chat" aria-label="${t('f_chat')}" style="width:52px;height:52px;border-radius:26px;background:rgba(255,255,255,.18);display:grid;place-items:center">${I('chat','#fff')}</a>
-<a href="#picks" aria-label="${t('go')}" style="width:52px;height:52px;border-radius:26px;background:var(--y);display:grid;place-items:center">${I('pin','#1F2328')}</a></div>
-<div style="position:absolute;inset-inline-start:16px;inset-inline-end:84px;bottom:28px;display:flex;flex-direction:column;gap:8px"><div class="row">${av(r[0],36)}<span class="b">${nm(r[0])}</span></div><div style="font-size:16px">${t(r[2])}</div><span class="stk" style="align-self:flex-start">${t('outing')} +${num(r[3])}</span></div></section>`}).join('')}</div>`};
-
-function msgs(){if(!S.msgs)S.msgs=[['m','@m1'],['s','@m2'],['card'],['a','@m3']];return S.msgs}
-const mtext=m=>m[1]&&m[1][0]==='@'?t(m[1].slice(1)):esc(m[1]);
-R.chat=()=>{const pk=L().picks[0],yes=3+(S.vote==='y'?1:0);
-return `${head(`<span style="display:block">${t('crew')}</span><span class="mu" style="font-size:12px;font-weight:400">${t('online')} · ${t('e2e')}</span>`,'feed',`<span class="stk">${num(S.points)} ${t('pts')}</span>`)}
-<div class="pad" id="msgs" style="gap:10px">${msgs().map(m=>{if(m[0]==='card')return `<div style="align-self:flex-end;width:272px;border-radius:22px;overflow:hidden;background:var(--gr)">${scene(pk.sc,110,0)}<div style="padding:12px;display:flex;flex-direction:column;gap:8px"><div class="row"><span class="b f1">${t(pk.t)}</span><span class="stk">+${num(pk.pts)}</span></div><div class="bar"><i style="width:${yes/6*100}%"></i></div><div class="mu" style="font-size:12px">${t('going_n',{n:num(yes)})}</div><div class="row"><button class="btn f1 ${S.vote==='y'?'pri':'wht'}" style="min-height:40px;font-size:14px;${S.vote==='y'?'':'color:var(--ink)'}" data-vote="y">${t('going')}</button><button class="btn f1 ${S.vote==='n'?'blk':'wht'}" style="min-height:40px;font-size:14px;${S.vote==='n'?'':'color:var(--ink)'}" data-vote="n">${t('not_going')}</button></div></div></div>`;
- const me=m[0]==='s';return `<div class="row" style="align-items:flex-end;${me?'align-self:flex-end':''}">${me?'':av(m[0],30)}<div style="max-width:250px;padding:10px 14px;border-radius:20px;${me?'border-end-end-radius:6px':'border-end-start-radius:6px'};background:${me?'var(--b)':'var(--gr)'};color:${me?'#fff':'var(--ink)'};font-size:15px">${mtext(m)}</div></div>`}).join('')}</div>
-<div class="row" style="position:sticky;bottom:0;padding:10px 12px;background:var(--bg);border-top:1px solid var(--ln)">
-<a class="ib" href="#split" aria-label="${t('f_split')}" style="background:var(--t1)">${I('wallet','var(--b)',22)}</a>
-<form data-form="chat" class="row f1"><input class="in" id="chatIn" aria-label="${t('type_msg')}" placeholder="${t('type_msg')}" autocomplete="off"><button class="ib" style="background:var(--b)" aria-label="send">${I('send','#fff',20,'none','fl')}</button></form></div>`};
-
-R.profile=()=>`<div class="hd"><h1 dir="ltr" style="text-align:start">samer.k</h1><a class="ib" href="#settings" aria-label="${t('settings')}">${I('gear')}</a></div>
-<div class="pad"><div class="row" style="gap:18px">${av('s',88,'var(--b)')}<div class="f1 g3" style="text-align:center;gap:4px">${[[64,'posts'],['1.2K','followers'],[380,'following']].map(x=>`<div><div class="b" style="font-size:19px">${typeof x[0]==='number'?num(x[0]):x[0]}</div><div class="mu" style="font-size:12px">${t(x[1])}</div></div>`).join('')}</div></div>
-<div style="display:flex;flex-direction:column;gap:6px"><div class="row" style="flex-wrap:wrap"><span class="b" style="font-size:17px">${people.s[arScript()?0:1]}</span><a href="#titles">${titleChip()}</a></div><div style="font-size:15px">${t('bio')} · ${t(L().city)}</div>
-<div class="row" style="flex-wrap:wrap"><span class="stk">${t('crew')} · ${num(S.points)} ${t('pts')}</span>${S.student?`<span class="pill" style="background:var(--t2);color:var(--am)">${I('cap','var(--am)',14)} ${esc(uniName())} · ${t('mj_'+S.major)} · ${t('year_n',{n:num(S.year)})}</span>`:''}</div></div>
-<div class="row"><a class="btn sec f1" href="#titles" style="min-height:42px;font-size:14px">${t('titles')}</a><a class="btn sec f1" href="#security" style="min-height:42px;font-size:14px">${t('security')}</a><button class="btn sec f1" style="min-height:42px;font-size:14px" data-act="share">${t('share')}</button></div>
-<div class="scr" style="gap:16px">${[['cup','hl1','var(--t2)','var(--am)'],['walk','hl2','var(--t3)','var(--te)'],['star','hl3','var(--t1)','var(--b)']].map(x=>`<div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex:none"><span style="width:64px;height:64px;border-radius:32px;background:${x[2]};display:grid;place-items:center">${I(x[0],x[3])}</span><span style="font-size:12px">${t(x[1])}</span></div>`).join('')}</div>
-<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-inline:-16px">${['sea','cafe','hill','city','night','bowling','bowl','sea','cafe'].map(k=>`<div style="aspect-ratio:1"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block">${SC[k]}</svg></div>`).join('')}</div></div>`;
-
-R.uni=()=>{const list=[['n','econ',3,4],['k','cs',2,2],['h','econ',3,6],['l','med',1,1]];
-return `${head(t('from_uni'))}<div class="pad">
-<div class="card" style="background:var(--t2)"><span class="ico" style="background:var(--bg)">${I('cap','var(--am)',22)}</span><div class="f1"><div class="b">${esc(uniName())}</div><div class="mu">${t('mj_'+S.major)} · ${t('year_n',{n:num(S.year)})}</div></div><a class="chip" href="#settings" style="background:var(--bg)">${t('settings')}</a></div>
-${list.map(x=>{const same=x[1]===S.major;const added=S.friends[x[0]];return `<div class="card">${av(x[0],50)}<div class="f1"><div class="b">${nm(x[0])}</div><div class="mu">${t('mj_'+x[1])} · ${t('year_n',{n:num(x[2])})}</div><div class="row" style="gap:6px;margin-top:2px;flex-wrap:wrap">${same?`<span class="tag">${t('major')} ✓</span>`:''}<span class="mu" style="font-size:12px">${t('common',{n:num(x[3])})}</span></div></div><button class="btn ${added?'sec':'pri'}" style="min-height:40px;font-size:14px" data-friend="${x[0]}" ${added?'disabled':''}>${added?I('check','var(--ink)',18):t('add')}</button></div>`}).join('')}
-<div class="card" style="background:var(--bg);border:1.5px solid var(--ln)"><span class="ico" style="background:var(--t1)">${I('radar','var(--b)',22)}</span><div class="f1"><div class="b">${t('nearby_opt')}</div><div class="mu">${t('nearby_sub')}</div></div>${sw(S.nearby,'nearby',t('nearby_opt'))}</div>${sample()}</div>`};
-
-R.games=()=>`<div class="hd"><h1>${t('nav_games')}</h1><span class="mu" style="font-size:14px">${num(350)} ${t('coins')}</span></div>
-<div class="pad"><div class="card" style="background:var(--t2)">${av('m',42)}<div class="f1"><div class="b" style="font-size:15px">${t('challenge',{n:nm('m')})}</div><div class="mu">${t('bet')}</div></div><a class="btn blk" style="min-height:40px;font-size:14px" href="#play">${t('accept')}</a></div>
-<a class="tap" href="#play" style="background:var(--y);color:#1F2328;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:12px"><div class="row"><span class="f1" style="font-size:13px;font-weight:500">${t('game_week')}</span><span style="font-size:13px">${num(4)}–${num(12)} ${t('players')}</span></div><div style="font-size:24px;font-weight:600;line-height:1.3">${t('whous')}</div><div class="tilt" style="background:#FFFDF7;border-radius:16px;padding:12px 16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 20px rgba(31,35,40,.14)"><div style="font-size:15px;font-weight:500">${t('q1')}</div><div class="row" style="gap:12px">${[['m',3],['a',1],['r',2],['l',0]].map(([k,v])=>`<div style="display:flex;flex-direction:column;align-items:center;gap:4px">${av(k,40)}<span style="font-size:12px;font-weight:600">${num(v)}</span></div>`).join('')}</div></div><div style="font-size:14px">${t('whous_sub')}</div><span class="btn" style="align-self:flex-start;background:#1F2328;color:#FAFAF8">${t('play_now')}</span></a>
-<div class="h2">${t('play_friends')}</div><div class="g2">${[['play','g_trivia','2–8','var(--t1)','var(--b)','game'],['play','g_draw','3–10','var(--t2)','var(--am)','game'],['play','g_liar','4–12','var(--t3)','var(--te)','game'],['fun','f_wheel','','var(--gr)','var(--ink)','wheel']].map(x=>`<a class="tap" href="#${x[0]}" style="background:${x[3]};border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:8px">${I(x[5],x[4],30)}<span class="b">${t(x[1])}</span><span class="mu" style="font-size:12px">${x[2]?x[2]+' '+t('players'):'&nbsp;'}</span></a>`).join('')}</div>
-${['cards','party'].map(sec=>`<div class="h2">${t(sec==='cards'?'cards_board':'party_games')}</div><div class="scr" style="gap:10px">${GAMES.map((g,i)=>g[1]===sec?`<button class="tap" data-game="${i}" style="flex:none;width:130px;border-radius:22px;padding:14px;background:var(--gr);display:flex;flex-direction:column;gap:8px;text-align:start"><span class="ico" style="background:var(--bg)">${I('game','var(--b)',24)}</span><span class="b">${t(g[0])}</span><span class="mu" style="font-size:12px">${t('online_n',{n:num(g[2])})}</span></button>`:'').join('')}</div>`).join('')}
-<a class="card tap" href="#league">${I('trophy','var(--b)')}<span class="f1 b">${t('f_league')}</span><span class="stk">${t('rank1')}</span></a></div>`;
-
-let G={q:0,pick:null,score:{m:310,a:180,r:205,l:150}};
-R.play=()=>`<div style="background:var(--hero);color:#fff;min-height:100%;display:flex;flex-direction:column">
-<div class="hd" style="background:var(--hero)"><a class="ib" href="#games" aria-label="x">${I('x','#fff')}</a><h1 style="font-size:16px;font-weight:500;text-align:center">${t('round',{n:num(G.q+1)})}</h1><span style="width:44px"></span></div>
-<div class="row" style="justify-content:center;gap:16px">${Object.keys(G.score).map(k=>`<div style="text-align:center">${av(k,42)}<div style="font-size:12px;margin-top:2px">${num(G.score[k])}</div></div>`).join('')}</div>
-<div style="margin:22px 16px 0;background:var(--bg);color:var(--ink);border-radius:28px;padding:26px 20px;text-align:center"><div class="b" style="color:var(--b);font-size:13px">${t('whous')}</div><div class="b" style="font-size:20px;line-height:1.4;margin-top:6px">${t('q'+(G.q+1))}</div></div>
-<div class="g2" style="margin:16px 16px 0">${Object.keys(G.score).map(k=>`<button class="tap" data-pick="${k}" style="height:108px;border-radius:24px;background:${G.pick===k?'var(--t2)':'#fff'};border:3px solid ${G.pick===k?'var(--y)':'transparent'};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--ink)">${av(k,48)}<span class="b">${nm(k)}</span></button>`).join('')}</div>
-<div style="margin:auto 16px calc(18px + env(safe-area-inset-bottom));padding-top:18px">${G.pick?`<button class="btn yel" style="width:100%;min-height:54px" data-act="nextQ">${G.q<4?t('next_q'):t('finish')}</button>`:`<p style="text-align:center;margin:0">${t('pick_one')}</p>`}</div></div>`;
-
-let roomF=0;
-R.rooms=()=>`<div class="hd"><h1>${t('rooms_title')}</h1></div><div class="pad">
-<div class="scr">${['c_all','c_voice','c_text'].map((x,i)=>`<button class="chip ${i===roomF?'on':''}" data-rf="${i}" aria-pressed="${i===roomF}">${t(x)}</button>`).join('')}</div>
-${[['rt1',t('listening',{n:num(48)}),1,['m','a','r'],1],['rt3',t('members',{n:num(230)}),1,['n','k'],2],['rt2',t('listening',{n:num(120)}),0,['h','l'],1],['rt4',t('starts9'),0,[],1]].filter(r=>!roomF||r[4]===roomF).map((r,i)=>`<a class="tap" href="#room" style="border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:8px;background:${i?'var(--gr)':'var(--t1)'}"><div class="row">${r[2]?`<span class="pill" style="background:var(--bg)"><i class="live"></i>${t('live')}</span>`:''}<span class="mu" style="font-size:12px">${r[1]}</span></div><span class="b" style="font-size:18px">${t(r[0])}</span>${r[3].length?`<span class="row" style="gap:0">${r[3].map(k=>av(k,30)).join('')}</span>`:''}</a>`).join('')}
-<button class="btn pri" data-act="newRoom">${I('plus','#fff',20)} ${t('open_room')}</button></div>`;
-
-let micOn=true;
-R.room=()=>`<div class="hd"><a class="ib" href="#rooms" aria-label="${t('back')}">${BK('#fff')}</a><h1 style="font-size:18px">${t('rt1')}</h1><span class="pill" style="background:rgba(255,255,255,.1)"><i class="live"></i>${t('live')}</span></div>
-<div class="pad"><span class="mu">${t('on_stage')}</span>
-<div class="g3" style="row-gap:18px;text-align:center">${[['m','host',1],['a','muted',0],['r','speaking',0],['s',micOn?'speaking':'muted',micOn]].map(x=>`<div style="display:flex;flex-direction:column;align-items:center;gap:4px">${av(x[0],72,x[2]?'var(--y)':null)}<span class="b" style="font-size:14px">${nm(x[0])}</span><span class="mu" style="font-size:11px">${t(x[1])}</span></div>`).join('')}</div>
-<span class="mu">${t('listeners')}</span><div class="row" style="flex-wrap:wrap">${['l','h','n','k'].map(k=>av(k,48)).join('')}<span class="av" style="width:48px;height:48px;background:rgba(255,255,255,.1);color:#fff;font-size:13px">+${num(44)}</span></div>
-<div class="row" style="margin-top:12px"><a href="#rooms" class="btn" style="background:rgba(255,255,255,.1);color:#fff">${t('leave')}</a><span class="f1"></span><button class="ib tap" style="width:56px;height:56px;border-radius:28px;background:rgba(255,255,255,.1)" data-act="hand" aria-label="${t('hand')}">${I('hand','#fff',22)}</button><button class="ib tap" style="width:56px;height:56px;border-radius:28px;background:${micOn?'var(--b)':'rgba(255,255,255,.1)'}" data-act="mic" aria-pressed="${micOn}" aria-label="mic">${I('mic','#fff')}</button></div></div>`;
-
-const MOODS=[['bored','fun','wheel'],['hungry','food','food'],['coffee','food-drink','cup'],['walk','picks','walk'],['game','play','game'],['chill','rooms','mic']];
-R.mood=()=>{const m=MOODS.find(x=>x[0]===S.mood)||MOODS[0];return `${head(t('f_mood'))}<div class="pad"><p style="margin:0;font-size:17px;font-weight:500">${t('mood_q')}</p>
-<div class="g2">${MOODS.map(x=>{const on=x[0]===S.mood;return `<button class="tap" data-mood="${x[0]}" aria-pressed="${on}" style="min-height:64px;border-radius:20px;font-weight:700;display:flex;align-items:center;gap:10px;padding:0 14px;background:${on?'var(--y)':'var(--gr)'};color:${on?'#1F2328':'var(--ink)'}">${I(x[2],'currentColor',22)}<span style="text-align:start">${t('mood_'+x[0])}</span></button>`}).join('')}</div>
-<div style="background:var(--t1);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px"><div class="b" style="font-size:18px">${t('your_mood')}: ${t('mood_'+m[0])}</div><div class="row"><span class="row" style="gap:0">${av('m',36)}${av('a',36)}${av('h',36)}</span><span class="mu f1">${t('same_mood')}</span></div><div style="font-size:15px">${t('idea_'+m[0])}</div><a class="btn pri" href="#${m[1]}">${t('go')}</a></div>
-<p class="mu" style="text-align:center;margin:0;font-size:12px">${t('mood_exp')}</p></div>`};
-
-let foodTab='food';
-R.food=x=>{if(x==='drink'||x==='food')foodTab=x;const c=L(),list=c[foodTab];
-return `${head(t('craving'),'mood')}<div class="pad">
-<div class="row" style="background:var(--gr);border-radius:16px;padding:4px">${['food','drink'].map(k=>`<a href="#food-${k}" class="btn f1" style="min-height:42px;background:${foodTab===k?'#fff':'transparent'};box-shadow:${foodTab===k?'0 1px 4px rgba(17,27,51,.08)':'none'}">${t('tab_'+k)}</a>`).join('')}</div>
-<div class="row"><span class="pill" style="background:var(--t1);color:var(--b);height:34px;padding:0 12px;font-size:13px">${I('pin','var(--b)',16)} ${t(c.city)}</span><span class="mu f1" style="font-size:12px">${t('by_loc')}</span><button class="chip" style="${S.student?'background:var(--y);font-weight:700':''}" data-act="student">${S.student?t('student_on'):t('student_q')}</button></div>
-<div style="background:var(--t1);border-radius:20px;padding:12px 14px"><div class="mu">${t('taste')}</div><div class="b" style="margin-top:4px;font-size:14px">${t(foodTab==='food'?'tags_food':'tags_drink')}</div></div>
-${list.map((f,i)=>`<div class="card" style="padding:10px">${thumb(f.sc,76,18)}<div class="f1"><div class="b">${t(f.n)}</div><div class="mu" style="font-size:12px">${t(f.w)}</div><div class="row" style="gap:6px;flex-wrap:wrap"><span class="b" style="font-size:12px;color:var(--b)">${t('match',{n:num(f.m)})}</span>${S.student&&f.d?`<span class="tag">${t(f.d)}</span>`:''}</div></div><button class="btn blk tap" style="min-height:40px;font-size:13px;padding:0 14px" data-order="${i}">${t('order')}</button></div>`).join('')}
-${sample()}</div>`};
-
-R.picks=()=>{const c=L();return `${head(t('picks_title'))}<div class="pad"><div class="mu" style="margin-top:-8px">${t(c.city)} · ${c.temp}</div>
-${c.picks.map((p,i)=>i===0?`<div style="border-radius:26px;overflow:hidden;background:var(--gr)">${scene(p.sc,150,0)}<div style="padding:14px;display:flex;flex-direction:column;gap:8px"><div class="row"><span class="pill" style="background:var(--bg)">${I(p.k,'currentColor',14)} ${t(p.c)}</span><span class="stk">+${num(p.pts)}</span></div><div class="b" style="font-size:18px">${t(p.t)}</div><div class="mu">${t(p.m)}</div><div class="row"><button class="btn pri f1" data-go="${i}">${t('start_walk')}</button><a class="btn wht f1" style="color:var(--ink)" href="#chat">${t('invite_crew')}</a></div></div></div>`
-:`<div class="card">${thumb(p.sc,68,18)}<div class="f1"><div class="b" style="font-size:12px;color:var(--b)">${t(p.c)}</div><div class="b">${t(p.t)}</div><div class="mu" style="font-size:12px">${t(p.m)}</div></div><button class="btn wht" style="min-height:40px;padding:0 12px;font-size:13px;color:var(--ink)" data-go="${i}">${t('we_went')}</button></div>`).join('')}
-<a class="card tap" href="#events">${I('ticket','var(--b)')}<span class="f1 b">${t('events_title')}</span>${FW('var(--mu)',18)}</a>${sample()}</div>`};
-
-R.events=()=>{const c=L();return `${head(t('events_title'),'feed',`<span class="pill" style="background:var(--t1);color:var(--b)">${t(c.city)}</span>`)}<div class="pad">
-${c.events.map((e,i)=>{const pr=e.p.filter(p=>p[1]).map(p=>p[1]),min=pr.length?Math.min(...pr):0;return `<div style="border-radius:26px;overflow:hidden;background:var(--gr)"><div style="position:relative">${scene(e.sc,140,0)}<span class="pill" dir="ltr" style="position:absolute;top:12px;inset-inline-start:12px;background:var(--bg);color:var(--ink);font-size:13px">${e.d}</span></div>
-<div style="padding:14px;display:flex;flex-direction:column;gap:8px"><div class="b" style="font-size:18px">${t(e.t)}</div><div class="mu">${e.free?t('free_crews'):t('because')}</div>
-<button class="btn ${i?'wht':'pri'}" style="${i?'color:var(--ink)':''}" data-ev="${i}">${e.free?t('going'):min?t('from_price',{p:money(min),n:num(e.p.length)}):t('where_book')}</button></div></div>`}).join('')}${sample()}</div>`};
-
-R.map=()=>`${head(t('map_title'),'feed',`<button class="chip" style="${S.ghost?'background:var(--blk);color:var(--blkT)':''}" data-act="ghost">${S.ghost?t('ghost_on'):t('ghost')}</button>`)}
-<div style="position:relative;height:330px;background:#EEF3FA;margin:0 16px;border-radius:26px;overflow:hidden">
-<svg viewBox="0 0 360 330" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true"><path d="M-20 180 C 80 160 160 220 260 180 S 400 150 420 170 L420 260 C 320 280 220 220 120 270 S -20 280 -20 280Z" fill="#D3E5FA"/><g stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round"><path d="M-10 70 L380 110"/><path d="M80 -10 L120 340"/><path d="M280 -10 L250 340"/></g></svg>
-${[['m',210,60],['a',40,150]].map(x=>`<div style="position:absolute;top:${x[2]}px;left:${x[1]}px;text-align:center">${av(x[0],48,'#fff')}<div class="pill" style="background:var(--bg);margin-top:4px;font-weight:500">${nm(x[0])}</div></div>`).join('')}
-<div style="position:absolute;top:220px;left:160px;${S.ghost?'opacity:.3':''}"><span class="av" style="width:58px;height:58px;border:4px solid var(--b);background:var(--bg);color:var(--b);font-size:14px">${t('you')}</span></div></div>
-<div class="pad" style="margin-top:14px"><div class="h2">${t('nearby')}</div>
-${[['m','at_cafe','join'],['a','walk5','wave']].map(x=>`<div class="row">${av(x[0],46)}<div class="f1"><div class="b">${nm(x[0])}</div><div class="mu">${t(x[1])}</div></div><button class="btn ${x[2]==='join'?'pri':'sec'}" style="min-height:42px;font-size:14px" data-toast="told">${t(x[2])}</button></div>`).join('')}
-<div style="background:var(--t2);border-radius:18px;padding:12px 14px;font-size:13px">${t('privacy_map')}</div></div>`;
-
-let split={total:1860,paid:{m:1200,s:660},n:6};
-R.split=()=>{const per=Math.round(split.total/split.n),ppl=['m','s','a','r','l','h'].slice(0,split.n);
-const bal=ppl.map(k=>[k,(split.paid[k]||0)-per]),cred=bal.filter(b=>b[1]>0).map(b=>[...b]),deb=bal.filter(b=>b[1]<0).map(b=>[b[0],-b[1]]),tx=[];
-let i=0,j=0;while(i<deb.length&&j<cred.length){const a=Math.min(deb[i][1],cred[j][1]);if(a>0)tx.push([deb[i][0],cred[j][0],a]);deb[i][1]-=a;cred[j][1]-=a;if(deb[i][1]<=0)i++;if(cred[j][1]<=0)j++}
-const inp='height:46px;border-radius:12px;border:0;padding:0 12px;font-size:18px;font-weight:700;color:var(--ink);background:var(--bg)';
-return `${head(t('f_split'),'chat')}<div class="pad">
-<div style="background:var(--hero);color:#fff;border-radius:26px;padding:18px;display:flex;flex-direction:column;gap:10px"><span style="font-size:13px;opacity:.9">${t('outing')} · ${t('crew')}</span>
-<label class="row"><span class="f1">${t('total')}</span><input type="number" inputmode="numeric" data-split="total" value="${split.total}" style="${inp};width:140px"><span>${L().cur}</span></label>
-<label class="row"><span class="f1">${t('people_n')}</span><input type="number" inputmode="numeric" min="2" max="6" data-split="n" value="${split.n}" style="${inp};width:80px"></label>
-<span class="pill" style="align-self:flex-start;background:var(--y);color:var(--ink);font-size:14px">${t('each',{x:num(per)+' '+L().cur})}</span></div>
-<div class="h2">${t('who_paid')}</div><div class="row">${['m','s'].map(k=>`<label class="f1" style="background:var(--gr);border-radius:18px;padding:10px;display:flex;align-items:center;gap:8px">${av(k,34)}<span class="f1"><span class="b" style="font-size:13px">${nm(k)}</span><input type="number" inputmode="numeric" data-paid="${k}" value="${split.paid[k]||0}" style="width:100%;height:38px;border-radius:10px;border:0;padding:0 8px;font-size:16px"></span></label>`).join('')}</div>
-<div class="h2">${t('who_owes')}</div><div style="background:var(--gr);border-radius:22px;padding:4px 14px">${tx.length?tx.map((x,n)=>`<div class="row" style="min-height:54px;${n<tx.length-1?'border-bottom:1px solid var(--ln)':''}"><span class="b">${nm(x[0])}</span>${I('back','var(--mu)',18,'none','fr')}<span class="b f1">${nm(x[1])}</span><span class="b">${num(Math.round(x[2]))}</span></div>`).join(''):`<p class="mu">${t('even')}</p>`}</div>
-<button class="btn blk" data-toast="reminded">${t('remind')}</button></div>`};
-
-let wAng=0,wRes='';const WK=['w1','w2','w3','w4','w5','w6'];
-R.fun=()=>`${head(t('fun_title'))}<div class="pad">
-<div style="background:var(--t1);border-radius:26px;padding:16px;display:flex;align-items:center;gap:14px"><div style="position:relative;width:150px;height:160px;flex:none" dir="ltr">
-<svg aria-hidden="true" style="position:absolute;top:0;left:65px;z-index:2" width="20" height="18" viewBox="0 0 20 18"><path d="M10 18 0 0h20z" fill="var(--ink)"/></svg>
-<svg id="wheel" role="img" aria-label="${t('f_wheel')}" style="position:absolute;top:10px;left:0;width:150px;height:150px;transform:rotate(${wAng}deg);transition:transform 2.4s cubic-bezier(.2,.8,.2,1)" viewBox="0 0 220 220">${WK.map((w,i)=>{const a=(-90+60*i)*Math.PI/180,b=(-30+60*i)*Math.PI/180,m=(-60+60*i)*Math.PI/180,f=['var(--y)','#1F2328','var(--b)','#F3EBD6','var(--y)','#1F2328'][i];return `<path d="M110 110L${110+100*Math.cos(a)} ${110+100*Math.sin(a)}A100 100 0 0 1 ${110+100*Math.cos(b)} ${110+100*Math.sin(b)}Z" fill="${f}"/><text x="${110+62*Math.cos(m)}" y="${110+62*Math.sin(m)}" font-size="${t(w).length>7?11:14}" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="${f==='var(--b)'||f==='#1F2328'?'#fff':'#1F2328'}" font-family="Rubik,Vazirmatn,'Noto Sans Devanagari',sans-serif">${t(w)}</text>`}).join('')}<circle cx="110" cy="110" r="14" fill="var(--ink)"/></svg></div>
-<div class="f1" style="display:flex;flex-direction:column;gap:8px"><div class="b" style="font-size:18px">${t('f_wheel')}</div><div style="font-size:13px">${t('wheel_sub')}</div><div class="b" id="wres" style="color:var(--b)">${wRes||t('ready')}</div><button class="btn blk" data-act="spin">${t('spin')}</button></div></div>
-<div class="h2">${t('missions')}</div>${[['mi1',30],['mi2',50],['mi3',80]].map((m,i)=>`<button class="card tap" data-mission="${i}" aria-pressed="${S.missions[i]}" style="text-align:start"><span style="width:28px;height:28px;border-radius:14px;flex:none;display:grid;place-items:center;${S.missions[i]?'background:var(--y)':'border:2px solid var(--mu)'}">${S.missions[i]?I('check','#1F2328',16):''}</span><span class="f1" style="${S.missions[i]?'color:var(--mu);text-decoration:line-through':''}">${t(m[0])}</span><span class="stk">+${num(m[1])}</span></button>`).join('')}
-<a class="card tap" href="#streaks" style="background:var(--blk);color:var(--blkT)">${I('fire','var(--y)')}<span class="f1 b">${t('streak_w')}</span>${FW('currentColor',18)}</a></div>`;
-
-R.streaks=()=>`${head(t('f_streaks'),'fun')}<div class="pad">
-<div style="background:var(--blk);color:var(--blkT);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:12px"><div class="row" style="gap:14px"><span style="width:62px;height:62px;border-radius:20px;background:var(--y);display:grid;place-items:center">${I('fire','var(--ink)',32)}</span><div><div class="b" style="font-size:24px">${t('streak_w')}</div><div style="font-size:13px;opacity:.7">${t('streak_sub')}</div></div></div></div>
-<div class="h2">${t('friends_streaks')}</div><div class="g3">${[['m',48],['r',21,1],['a',9]].map(x=>`<div style="background:${x[2]?'var(--t2)':'var(--gr)'};${x[2]?'outline:1.5px solid var(--y);':''}border-radius:20px;padding:12px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px">${av(x[0],42)}<div class="b" style="font-size:13px">${nm(x[0])}</div><div style="font-size:12px">${I('fire','var(--am)',12)} ${num(x[1])} ${t('days')}</div>${x[2]?`<div style="font-size:11px;color:var(--am)">${t('ends3')}</div>`:''}</div>`).join('')}</div>
-<div class="h2">${t('reminders')}</div><div class="card"><span class="f1">${t('bday')}</span></div><div class="card"><span class="f1">${t('idle')}</span><a class="btn blk" style="min-height:38px;font-size:13px" href="#fun">${t('spin')}</a></div></div>`;
-
-R.league=()=>`${head(t('f_league'),'games')}<div class="pad">
-<div class="row" style="align-items:flex-end;justify-content:center;gap:10px;padding-top:10px">${[['team_uni',64,2],['crew',96,1],['team_run',48,3]].map(x=>`<div style="width:100px;text-align:center"><div class="b" style="font-size:12px;margin-bottom:6px;min-height:34px;display:flex;align-items:flex-end;justify-content:center">${t(x[0])}</div><div style="height:${x[1]}px;border-radius:16px 16px 0 0;background:${x[2]===1?'var(--y)':'var(--ln)'};color:${x[2]===1?'#1F2328':'var(--ink)'};display:grid;place-items:center;font-size:24px;font-weight:800">${num(x[2])}</div></div>`).join('')}</div>
-${[['crew',S.points,1],['team_uni',1180],['team_run',960],['team_bld',905]].map((x,i)=>`<div class="row" style="min-height:54px;padding:0 14px;border-radius:16px;${i?'border-bottom:1px solid var(--ln)':'background:var(--t1)'}"><span class="b" style="width:22px">${num(i+1)}</span><span class="f1 ${i?'':'b'}">${t(x[0])}${x[2]?' '+t('you_sfx'):''}</span><span class="b">${num(x[1])}</span></div>`).join('')}
-<div style="background:var(--t2);border-radius:18px;padding:14px;font-size:14px">${t('league_prize')}</div></div>`;
-
-let offerN=10,offerK='free';
-R.venue=()=>`${head(t('venue_name'),'more',`<a class="btn pri" style="min-height:42px;font-size:14px" href="#scan">${I('qr','#fff',18)} ${t('scan')}</a>`)}<div class="pad">
-<div class="g3">${[[38,'visits'],[14,'redeemed'],['+9','new_cust']].map(x=>`<div style="background:var(--gr);border-radius:18px;padding:12px 10px"><div class="b" style="font-size:22px">${typeof x[0]==='number'?num(x[0]):x[0]}</div><div class="mu" style="font-size:12px">${t(x[1])}</div></div>`).join('')}</div>
-<div style="border:1.5px solid var(--ln);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px"><div class="b" style="font-size:18px">${t('invite_free')}</div>
-<div class="row">${[['free','o_free'],['off','o_off'],['two','']].map(x=>`<button class="btn f1" style="min-height:42px;font-size:13px;padding:0 8px;background:${offerK===x[0]?'var(--t2)':'var(--gr)'};border:2px solid ${offerK===x[0]?'var(--y)':'transparent'}" data-offer="${x[0]}">${x[1]?t(x[1]):'1+1'}</button>`).join('')}</div>
-<div class="row"><span class="f1">${t('how_many')}</span><button class="ib" style="background:var(--gr);font-size:22px" data-n="-1" aria-label="-">−</button><span class="b" style="font-size:24px;min-width:34px;text-align:center">${num(offerN)}</span><button class="ib" style="background:var(--gr);font-size:22px" data-n="1" aria-label="+">+</button></div>
-<div class="pill" style="background:var(--t1);color:var(--b);font-weight:500;white-space:normal;align-self:flex-start">${t('targets')}</div>
-<button class="btn blk" data-act="sendOffer">${t('send_n',{n:num(offerN)})}</button></div>
-<a class="card tap" href="#myqr">${I('qr','var(--b)')}<span class="f1">${t('see_customer')}</span>${FW('var(--mu)',18)}</a></div>`;
-
-function qrSvg(seed){let s=seed;const r=()=>(s=(s*9301+49297)%233280)/233280;const N=25,m=[];for(let i=0;i<N;i++){m[i]=[];for(let j=0;j<N;j++)m[i][j]=r()<.48}
-const f=(a,b)=>{for(let i=-1;i<8;i++)for(let j=-1;j<8;j++){const x=a+i,y=b+j;if(x>=0&&y>=0&&x<N&&y<N)m[x][y]=i>=0&&i<=6&&j>=0&&j<=6&&(i===0||i===6||j===0||j===6||(i>=2&&i<=4&&j>=2&&j<=4))}};f(0,0);f(0,N-7);f(N-7,0);
-let o='';for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(m[i][j])o+=`M${j} ${i}h1v1h-1z`;return `<svg role="img" aria-label="QR" width="200" height="200" viewBox="-1 -1 27 27" shape-rendering="crispEdges"><rect x="-1" y="-1" width="27" height="27" fill="#fff"/><path d="${o}" fill="#111B33"/></svg>`}
-let qrT;
-R.myqr=()=>{clearInterval(qrT);let seed=Date.now()%9999;qrT=setInterval(()=>{const q=$('#qrbox');if(!q){clearInterval(qrT);return}q.innerHTML=qrSvg(++seed)},30000);
-return `<div style="background:var(--hero);color:#fff;min-height:100%">${head(t('myqr_title'),'venue').replace('class="hd"','class="hd" style="background:var(--hero)"')}
-<div class="pad"><div style="background:var(--bg);color:var(--ink);border-radius:30px;overflow:hidden;text-align:center"><div style="padding:20px"><span class="pill" style="background:var(--y)">${t('free_from')}</span><div class="b" style="font-size:26px;margin-top:8px">${t('free_coffee')}</div><div class="mu">${t('venue_name')} · 600 m</div></div>
-<div style="border-top:2px dashed var(--ln);margin:0 14px"></div><div style="padding:20px;display:flex;flex-direction:column;align-items:center;gap:10px"><div id="qrbox">${qrSvg(seed)}</div><div class="mu">${t('show_cashier')}</div><div class="row" style="gap:24px">${[['valid',t('tomorrow10')],['code','TYF-4821']].map(x=>`<div><div class="mu" style="font-size:12px">${t(x[0])}</div><div class="b" dir="auto">${x[1]}</div></div>`).join('')}</div></div></div>
-<p style="text-align:center;font-size:13px;margin:0">${t('qr_rot')}</p></div></div>`};
-
-let scanned=false;
-R.scan=()=>{if(!scanned)setTimeout(()=>{if(location.hash==='#scan'){scanned=true;render()}},1600);
-return `<div style="min-height:100%;position:relative;display:flex;flex-direction:column">${head(t('scan_title'),'venue')}
-<div style="margin:30px auto 0;width:230px;height:230px;border-radius:30px;border:4px solid var(--y);display:grid;place-items:center;color:#B4C3E6">${scanned?I('check','var(--y)',64):t('scanning')}</div>
-${scanned?`<div style="background:var(--bg);color:var(--ink);border-radius:30px 30px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));margin-top:auto;display:flex;flex-direction:column;gap:12px"><div class="row"><span style="width:52px;height:52px;border-radius:26px;background:var(--t3);display:grid;place-items:center">${I('check','var(--te)',28)}</span><div><div class="b" style="font-size:19px">${t('valid_code')}</div><div class="mu">TYF-4821 · ${people.s[arScript()?0:1]} · ${t('first_visit')}</div></div></div><div class="row"><button class="btn pri f1" data-act="confirmScan">${t('confirm')}</button><a class="btn sec" href="#venue">${t('cancel')}</a></div></div>`:''}</div>`};
-
-
-/* ---------- v3: security, social, titles, games, theme ---------- */
-S.theme=store.get('theme','dark');
-S.sec=store.get('sec',{twofa:false,alerts:true,lock:false,priv:false,dm:'friends',hideUni:true,filter:true});
-S.devices=store.get('devices',[['iPhone 15','Istanbul',1],['Chrome · Windows','Istanbul',0],['Android','Ankara',0]]);
-S.saved=store.get('saved',{});S.earned=store.get('earned',{});S.muted=store.get('muted',{});S.blockedN=store.get('blockedN',2);
-S.myPosts=store.get('myPosts',[]);S.cmts=store.get('cmts',{});S.title=store.get('title',0);S.secAlert=store.get('secAlert',true);
-function applyTheme(){document.documentElement.dataset.theme=S.theme==='dark'?'dark':'light';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=S.theme==='dark'?'#131519':'#FAFAF8'}
-const TITLES={tr:[['Mahalle Abisi','td_abi',100,'home'],['Reis','td_reis',100,'trophy'],['Kanka No.1','td_kanka',70,'fire'],['Gezgin','td_explorer',45,'map'],['Aura Kralı','td_aura',80,'star'],['Okey Ustası','td_gamer',30,'game']],
- sy:[['زعيم الحارة','td_reis',100,'trophy'],['أبو الطلعات','td_host',100,'home'],['قبضاي الطايفة','td_always',75,'fire'],['دليل الشام','td_explorer',40,'map'],['ملك النكتة','td_funny',85,'smile'],['معلّم الطاولة','td_gamer',30,'game']]};
-const myTitle=()=>{const l=TITLES[S.loc];const x=l[S.title]&&l[S.title][2]>=100?l[S.title]:l[0];return x[0]};
-const titleChip=(x)=>`<span class="stk">${esc(x||myTitle())}</span>`;
-const secScore=()=>{const s=S.sec;return Math.round(40+(s.twofa?25:0)+(s.alerts?10:0)+(s.lock?10:0)+(s.filter?5:0)+(s.dm!=='everyone'?5:0)+(s.hideUni?5:0))};
+/* icons: one 24px line set */
+const P={bell:"<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/>",vol:"<path d=\"M11 5 6 9H2v6h4l5 4z\"/><path d=\"M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14\"/>",micoff:"<path d=\"m2 2 20 20M9 9v3a3 3 0 0 0 5.1 2.1M15 9.3V5a3 3 0 0 0-5.9-.6M19 10v2a7 7 0 0 1-.6 2.9M5 10v2a7 7 0 0 0 11.2 5.6M12 19v3\"/>",search:"<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/>",home:"<path d=\"M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z\"/>",game:"<path d=\"M6 11h4M8 9v4M15 12h.01M18 10h.01\"/><path d=\"M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15a3 3 0 0 0 5.6 1.5L9 14h6l1.4 2.5A3 3 0 0 0 22 15l-.7-6.4a4 4 0 0 0-4-3.6Z\"/>",mic:"<path d=\"M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z\"/><path d=\"M19 10v2a7 7 0 0 1-14 0v-2M12 19v3\"/>",user:"<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/>",back:"<path d=\"m9 18 6-6-6-6\"/>",heart:"<path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\"/>",chat:"<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/>",send:"<path d=\"m22 2-7 20-4-9-9-4Z\"/><path d=\"M22 2 11 13\"/>",plus:"<path d=\"M12 5v14M5 12h14\"/>",x:"<path d=\"M18 6 6 18M6 6l12 12\"/>",check:"<path d=\"M20 6 9 17l-5-5\"/>",sun:"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/>",star:"<path d=\"m12 2 3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z\"/>",gear:"<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1\"/>",globe:"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20\"/>",wheel:"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4\"/>",hand:"<path d=\"M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8\"/><path d=\"M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\"/>",cap:"<path d=\"M22 10 12 5 2 10l10 5 10-5Z\"/><path d=\"M6 12v5c3 2 9 2 12 0v-5\"/>",trophy:"<path d=\"M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M18 2H6v7a6 6 0 0 0 12 0V2ZM12 15v7\"/>",smile:"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01\"/>"};
+const I=(n,c='currentColor',s=24,f='none',cls='')=>`<svg class="${cls}" aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${f}" stroke="${c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${P[n]||''}</svg>`;
 const ICON_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="24" fill="#3E66B3"/><circle cx="48" cy="34" r="11" fill="#E5B652"/><circle cx="27" cy="44" r="8" fill="#fff"/><circle cx="69" cy="44" r="8" fill="#fff"/><path d="M28 74c2-12 10-19 20-19s18 7 20 19" fill="#E5B652"/><path d="M12 76c1-9 7-14 15-14 4 0 7 1 10 3M84 76c-1-9-7-14-15-14-4 0-7 1-10 3" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg>';
 const appIcon=(s=40)=>`<span aria-hidden="true" style="width:${s}px;height:${s}px;display:inline-block;flex:none">${ICON_SVG.replace('<svg ','<svg width="'+s+'" height="'+s+'" ')}</span>`;
+const head=(title,back='feed',extra='')=>`<div class="hd"><a class="ib" href="#${back}" aria-label="${t('back')}">${I('back','currentColor',24,'none','fl')}</a><h1>${title}</h1>${extra}</div>`;
+const langGrid=(cur)=>`<div class="langs">${LANGS.map(l=>`<button data-lang="${l[0]}" lang="${l[0]}" dir="${l[2]?'rtl':'ltr'}" class="${l[0]===cur?'on':''}">${l[1]}</button>`).join('')}</div>`;
+const uniName=()=>'';
 
-R.explore=()=>`<div class="hd"><h1>${t('explore')}</h1><a class="chip" href="#reels">${I('reel','currentColor',16)} ${t('reels_all')}</a></div><div class="pad">
-<label class="row" style="background:var(--gr);border-radius:24px;padding:0 14px;height:50px">${I('globe','var(--mu)',20)}<input id="q" class="f1" style="border:0;background:none;height:48px;font-size:16px;outline:none;color:var(--ink)" placeholder="${t('search_ph')}" aria-label="${t('search_ph')}" autocomplete="off"></label>
-<div id="res"></div>
-<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-inline:-16px">${['sea','bowling','cafe','night','hill','city','bowl','sea','cafe','hill','night','bowling'].map((k,i)=>`<a href="${i%4===1?'#reels':'#feed'}" style="aspect-ratio:${i%4===1?'1/2':'1'};${i%4===1?'grid-row:span 2':''};position:relative;display:block;overflow:hidden"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block">${SC[k]}</svg>${i%4===1?`<span style="position:absolute;top:6px;inset-inline-end:6px">${I('reel','#fff',18)}</span>`:''}</a>`).join('')}</div></div>`;
-function searchItems(){const ppl=['m','a','r','l','h','n','k'].map(k=>({ic:'user',lab:nm(k),sub:t('people_t'),href:'#uni',k}));const pl=L().picks.map(p=>({ic:p.k,lab:t(p.t),sub:t('places'),href:'#picks'}));const cr=['crew','team_uni','team_run','team_bld'].map(k=>({ic:'trophy',lab:t(k),sub:t('crews'),href:'#league'}));const rm=['rt1','rt2','rt3','rt4'].map(k=>({ic:'mic',lab:t(k),sub:t('nav_rooms'),href:'#room'}));return [...ppl,...pl,...cr,...rm]}
-function renderSearch(q){const r=$('#res');if(!r)return;q=(q||'').trim().toLowerCase();if(!q){r.innerHTML='';return}const it=searchItems().filter(x=>x.lab.toLowerCase().includes(q)||x.sub.toLowerCase().includes(q)).slice(0,8);
- r.innerHTML=it.length?`<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">${it.map(x=>`<a class="card tap" href="${x.href}">${x.k?av(x.k,40):`<span class="ico" style="background:var(--t1)">${I(x.ic,'var(--b)',20)}</span>`}<div class="f1"><div class="b">${esc(x.lab)}</div><div class="mu" style="font-size:12px">${esc(x.sub)}</div></div></a>`).join('')}</div>`:`<p class="mu">${t('no_results')}</p>`}
-
-R.notifs=()=>`${head(t('notifs'))}<div class="pad">
-${S.secAlert?`<div class="card" style="background:var(--t2);flex-direction:column;align-items:stretch"><div class="row"><span class="ico" style="background:var(--bg)">${I('gear','var(--am)',22)}</span><div class="f1 b">${t('n4')}</div></div><div class="row"><button class="btn sec f1" style="min-height:40px;background:var(--bg)" data-act="secYes">${t('yes_me')}</button><button class="btn pri f1" style="min-height:40px" data-act="secNo">${t('not_me')}</button></div></div>`:''}
-${[['m','n1','sea'],['a','n2','bowling'],['n','n3',null],['r','n1','hill'],['k','n3',null]].map(x=>`<div class="row" style="min-height:56px">${av(x[0],44)}<div class="f1" style="font-size:14px">${t(x[1],{x:`<b>${nm(x[0])}</b>`})}<div class="mu" style="font-size:12px">${t('hours_ago')}</div></div>${x[2]?thumb(x[2],48,10):`<button class="btn pri" style="min-height:36px;font-size:13px;padding:0 12px" data-friend="${x[0]}">${S.friends[x[0]]?I('check','#fff',16):t('accept')}</button>`}</div>`).join('')}</div>`;
-
-let draft={img:null,cap:'',aud:'crew'};
-R.post=()=>`${head(t('new_post'))}<div class="pad">
-<label class="tap" style="border-radius:24px;overflow:hidden;background:var(--gr);min-height:${draft.img?0:260}px;display:grid;place-items:center;cursor:pointer;position:relative">${draft.img?`<img src="${draft.img}" alt="" style="width:100%;display:block;max-height:420px;object-fit:cover">`:`<span style="display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--mu)">${I('plus','var(--b)',40)}<span class="b" style="color:var(--b)">${t('pick_photo')}</span></span>`}<input type="file" accept="image/*" data-file style="position:absolute;inset:0;opacity:0;cursor:pointer" aria-label="${t('pick_photo')}"></label>
-<textarea data-cap rows="3" placeholder="${t('caption')}" style="border-radius:18px;border:1.5px solid var(--ln);background:var(--bg);color:var(--ink);padding:12px 14px;font:inherit;font-size:16px;resize:none">${esc(draft.cap)}</textarea>
-<div class="lbl">${t('audience')}<div class="row" style="flex-wrap:wrap">${[['everyone','everyone'],['crew','crew'],['close','close_friends']].map(x=>`<button class="chip ${draft.aud===x[0]?'on':''}" data-aud="${x[0]}">${t(x[1])}</button>`).join('')}</div></div>
-<button class="btn pri" data-act="publish" ${draft.img?'':'disabled style="opacity:.5"'}>${t('publish')}</button></div>`;
-
-R.security=()=>{const sc=secScore(),s=S.sec;const row=(k,ic,ti,sub)=>`<div class="card"><span class="ico" style="background:var(--bg)">${I(ic,'var(--b)',22)}</span><div class="f1"><div class="b">${t(ti)}</div>${sub?`<div class="mu">${t(sub)}</div>`:''}</div>${sw(s[k],'sec-'+k,t(ti))}</div>`;
-return `${head(t('security'),'settings')}<div class="pad">
-<div style="background:var(--gr);border-radius:24px;padding:20px;display:flex;align-items:center;gap:16px"><div style="width:76px;height:76px;border-radius:38px;background:conic-gradient(var(--y) ${sc*3.6}deg,var(--ln) 0);display:grid;place-items:center;flex:none"><div style="width:60px;height:60px;border-radius:30px;display:grid;place-items:center;background:var(--gr);font-weight:600;font-size:20px">${num(sc)}%</div></div><div><div class="b" style="font-size:17px">${t('sec_score',{n:num(sc)})}</div><div class="mu" style="font-size:13px">${sc<100?t('sec_tip'):''}</div></div></div>
-${row('twofa','check','twofa','twofa_sub')}${row('alerts','gear','login_alerts','login_alerts_sub')}${row('lock','user','app_lock')}
-<div class="h2">${t('devices')}</div>${S.devices.map((d,i)=>`<div class="card"><span class="ico" style="background:var(--bg)">${I('user','var(--mu)',20)}</span><div class="f1"><div class="b" dir="ltr" style="text-align:start">${esc(d[0])}</div><div class="mu">${esc(d[1])}${d[2]?' · '+t('this_device'):''}</div></div>${d[2]?`<span class="pill" style="background:var(--t3);color:var(--te)">●</span>`:`<button class="btn sec" style="min-height:38px;font-size:13px;background:var(--bg)" data-dev="${i}">${t('log_out')}</button>`}</div>`).join('')}
-<p class="mu" style="margin:0">${t('unknown_dev')}</p>
-<div class="h2">${t('change_pw')}</div><form data-form="pw" style="display:flex;flex-direction:column;gap:10px"><input type="password" class="sel" autocomplete="current-password" placeholder="${t('pw_cur')}" aria-label="${t('pw_cur')}"><input type="password" class="sel" data-pw autocomplete="new-password" placeholder="${t('pw_new')}" aria-label="${t('pw_new')}"><div class="bar" style="background:var(--gr)"><i id="pwbar" style="width:0"></i></div><div class="mu" id="pwlab">${t('pw_rule')}</div><button class="btn blk">${t('save')}</button></form>
-<div class="h2">${t('privacy')}</div>${row('priv','user','private_acc','private_sub')}
-<div class="card" style="flex-direction:column;align-items:stretch"><div class="b">${t('who_dm')}</div><div class="row" style="flex-wrap:wrap">${['everyone','friends','nobody'].map(x=>`<button class="chip ${s.dm===x?'on':''}" style="${s.dm===x?'':'background:var(--bg)'}" data-dm="${x}">${t(x==='friends'?'friends_only':x)}</button>`).join('')}</div></div>
-${row('hideUni','cap','hide_uni')}${row('filter','x','filter_words')}
-<div class="card"><span class="ico" style="background:var(--bg)">${I('x','var(--mu)',20)}</span><div class="f1 b">${t('blocked')}</div><span class="mu">${t('blocked_n',{n:num(S.blockedN)})}</span></div>
-<div class="h2">${t('safety_center')}</div><div class="card" style="background:var(--t2)"><span class="ico" style="background:var(--bg)">${I('star','var(--am)',22)}</span><div class="f1" style="font-size:14px">${t('safety_tips')}</div></div>
-<div class="card" style="background:var(--t3)"><span class="ico" style="background:var(--bg)">${I('chat','var(--te)',22)}</span><div class="f1" style="font-size:14px">${t('e2e')} · ${t('disappearing')}</div></div>
-<p class="mu" style="margin:0;font-size:12px;text-align:center">${t('demo_sec')}</p></div>`};
-
-R.titles=()=>{const l=TITLES[S.loc];return `${head(t('titles'),'profile')}<div class="pad"><p class="mu" style="margin:0;font-size:14px">${t('titles_sub')}</p>
-${l.map((x,i)=>{const got=x[2]>=100,on=got&&(l[S.title]&&l[S.title][0]===x[0]||(!(l[S.title]&&l[S.title][2]>=100)&&i===0));return `<div class="card" style="${got?'':'opacity:.85'}"><span class="ico" style="width:52px;height:52px;border-radius:18px;background:${got?'var(--y)':'var(--bg)'}">${I(x[3],got?'#111B33':'var(--mu)',24)}</span><div class="f1"><div class="b" style="font-size:16px">${esc(x[0])}</div><div class="mu">${t(x[1])}</div>${got?'':`<div class="bar" style="margin-top:6px;background:var(--bg)"><i style="width:${x[2]}%"></i></div><div class="mu" style="font-size:11px;margin-top:2px">${t('to_go',{n:num(100-x[2])})}</div>`}</div>${got?`<button class="btn ${on?'yel':'sec'}" style="min-height:38px;font-size:13px;padding:0 12px;${on?'':'background:var(--bg)'}" data-title="${i}">${on?t('wearing'):t('wear')}</button>`:''}</div>`}).join('')}</div>`};
-
-const GAMES=[['g_trix','cards',2341],['g_okey','cards',5120],['g_tavla','cards',3870],['g_colors','cards',2980],['g_words','cards',1650],['g_chess','cards',1210],['g_ludo','cards',2200],['g_thief','party',1890],['g_mafia','party',2760]];
-function gameLobby(i){const g=GAMES[i];openSheet(`<div class="row"><span class="ico" style="width:56px;height:56px;border-radius:18px;background:var(--t1)">${I('game','var(--b)',28)}</span><div class="f1"><div class="b" style="font-size:20px">${t(g[0])}</div><div class="mu">${t('online_n',{n:num(g[2])})}</div></div></div>
-<div class="row" style="gap:0">${['m','a','r','l'].map(k=>av(k,40,'var(--bg)')).join('')}<span class="mu" style="margin-inline-start:10px">${t('online')}</span></div>
-<div class="g2"><button class="btn pri" data-glob="crew">${t('mode_crew')}</button><button class="btn sec" data-glob="random">${t('mode_random')}</button></div>
-<button class="btn sec" data-close>${t('back')}</button>`)}
-
-sheetIn.addEventListener('submit',e=>{e.preventDefault();const f=e.target,id=f.dataset.cform,inp=f.querySelector('input'),v=(inp.value||'').trim();if(!id||!v)return;(S.cmts[id]=S.cmts[id]||[]).push(v);save('cmts');const l=$('#clist');if(l)l.insertAdjacentHTML('beforeend',`<div class="row" style="align-items:flex-start">${av('s',32)}<div><span class="b">${people.s[arScript()?0:1]}</span> ${esc(v)}</div></div>`);inp.value='';render();sheet.classList.add('open')});
-/* ---------- router ---------- */
-const TABS=[['feed','home','nav_home'],['explore','globe','explore'],['games','game','nav_games'],['rooms','mic','nav_rooms'],['profile','user','nav_me']];
-const DARK=['reels','room','story','scan'];
-const NOTABS=['setup','story','play','scan','myqr','room','post'];
+/* router: #name-arg; screens live in R and real.js may redirect through Tayfa.gate */
+const R={};
+const TABS=[['feed','home','nav_home'],['explore','search','explore'],['games','game','nav_games'],['rooms','mic','nav_rooms'],['profile','user','nav_me']];
+const NOTABS=[];
 let lastName='';
-function render(){closeSheet();applyLang();applyTheme();let h=(location.hash||'').slice(1);if(!S.onboarded&&h!=='setup')h='setup';if(!h)h='feed';if(window.Tayfa&&Tayfa.gate){const g=Tayfa.gate(h);if(g)h=g}
- const [name,arg]=h.split('-');const fn=R[name]||R.feed;const keep=name===lastName;const st=view.scrollTop;
+function render(){
+ closeSheet();applyLang();applyTheme();
+ let h=(location.hash||'').slice(1)||'feed';
+ if(window.Tayfa&&Tayfa.gate){const g=Tayfa.gate(h);if(g)h=g}
+ const [name,arg]=h.split('-');const fn=R[name]||R.feed||(()=>'');const keep=name===lastName;const st=view.scrollTop;
  view.innerHTML=fn(arg);view.scrollTop=keep?st:0;lastName=name;
- const dark=DARK.includes(name);view.classList.toggle('dark',dark);
- tabs.style.display=NOTABS.includes(name)?'none':'flex';tabs.classList.toggle('dark',dark);
- const cur=TABS.find(x=>x[0]===name)?name:'';
- tabs.innerHTML=TABS.map(x=>`<a href="#${x[0]}" class="${x[0]===cur?'on':''}" ${x[0]===cur?'aria-current="page"':''}><span class="dot">${I(x[1],'currentColor',23,x[0]===cur&&x[0]==='feed'?'currentColor':'none')}</span>${t(x[2])}</a>`).join('');
- if(name==='chat'){const m=$('#msgs');if(m&&!keep)m.lastElementChild.scrollIntoView({block:'end'})}
- if(S.onboarded)schedulePing();
+ tabs.style.display=NOTABS.includes(name)?'none':'';
+ tabs.innerHTML=TABS.map(x=>{const on=x[0]===name;return `<a href="#${x[0]}" class="${on?'on':''}" ${on?'aria-current="page"':''} aria-label="${t(x[2])}" title="${t(x[2])}">${I(x[1],'currentColor',26,on&&x[0]!=='search'&&x[0]!=='game'?'currentColor':'none')}<span>${t(x[2])}</span></a>`}).join('');
 }
 window.addEventListener('hashchange',()=>{lastName='';render()});
-
-/* ---------- events ---------- */
-view.addEventListener('click',e=>{
- const b=e.target.closest('button,[data-act],[data-lang]');if(!b)return;const d=b.dataset;
- if(d.theme){S.theme=d.theme;save('theme');render();return}
- if(d.opts){const id=d.opts;openSheet(`<div class="b" style="font-size:18px">${t('options')}</div>${[['save',S.saved[id]?'saved':'save_post','star'],['mute','mute','x'],['report','report','gear'],['block','block','user']].map(o=>`<button class="btn sec" style="justify-content:flex-start;${o[0]==='report'||o[0]==='block'?'color:#E5484D':''}" data-op="${o[0]}" data-id="${id}">${I(o[2],'currentColor',20)} ${t(o[1])}</button>`).join('')}<button class="btn sec" data-close>${t('back')}</button>`);return}
- if(d.cmt){const id=d.cmt;const base=[['a','c1'],['l','c2']];openSheet(`<div class="b" style="font-size:18px">${t('comments')}</div><div id="clist" style="display:flex;flex-direction:column;gap:12px">${base.map(c=>`<div class="row" style="align-items:flex-start">${av(c[0],32)}<div><span class="b">${nm(c[0])}</span> ${t(c[1])}</div></div>`).join('')}${(S.cmts[id]||[]).map(c=>`<div class="row" style="align-items:flex-start">${av('s',32)}<div><span class="b">${people.s[arScript()?0:1]}</span> ${esc(c)}</div></div>`).join('')}</div><form data-cform="${id}" class="row"><input class="in" placeholder="${t('add_comment')}" aria-label="${t('add_comment')}" autocomplete="off"><button class="ib" style="background:var(--b)" aria-label="send">${I('send','#fff',20,'none','fl')}</button></form>`);return}
- if(d.save){S.saved[d.save]=!S.saved[d.save];save('saved');if(S.saved[d.save])toast(t('saved'));render();return}
- if(d.game!=null){gameLobby(+d.game);return}
- if(d.aud){draft.aud=d.aud;render();return}
- if(d.rf!=null){roomF=+d.rf;render();return}
- if(d.dm){S.sec.dm=d.dm;save('sec');render();return}
- if(d.dev!=null){S.devices.splice(+d.dev,1);save('devices');toast(t('logged_out'));render();return}
- if(d.title!=null){S.title=+d.title;save('title');render();return}
- if(d.act&&d.act.startsWith('sec-')){const k=d.act.slice(4);S.sec[k]=!S.sec[k];save('sec');render();return}
- if(d.act==='secYes'){S.secAlert=false;save('secAlert');render();return}
- if(d.act==='secNo'){S.secAlert=false;save('secAlert');S.devices=S.devices.filter(x=>x[2]);save('devices');toast(t('secured'));location.hash='security';return}
- if(d.act==='publish'){if(!draft.img)return;S.myPosts.unshift({img:draft.img,cap:draft.cap,aud:draft.aud});try{store.set('myPosts',S.myPosts.slice(0,6))}catch(x){}draft={img:null,cap:'',aud:'crew'};toast(t('posted'));location.hash='feed';return}
-
- if(d.lang){S.lang=d.lang;save('lang');render();return}
- if(d.like){S.liked[d.like]=!S.liked[d.like];save('liked');render();return}
- if(d.vote){const was=S.vote;S.vote=d.vote;save('vote');if(d.vote==='y')if(!S.earned['vote']){S.earned['vote']=1;save('earned');addPoints(10)}render();return}
- if(d.pick){G.pick=d.pick;render();return}
- if(d.mood){S.mood=d.mood;save('mood');render();return}
- if(d.friend){S.friends[d.friend]=1;save('friends');toast(t('added'));render();return}
- if(d.order!=null){const f=L()[foodTab][+d.order];priceSheet(t('order_x',{x:t(f.n)}),f.p,L().note);return}
- if(d.ev!=null){const ev=L().events[+d.ev];if(ev.free){toast(t('free_crews'));return}priceSheet(t(ev.t)+' · '+ev.d,ev.p,'apps_note');return}
- if(d.go!=null){if(!S.earned['go'+S.loc+d.go]){S.earned['go'+S.loc+d.go]=1;save('earned');addPoints(L().picks[+d.go].pts)}return}
- if(d.mission!=null){const i=+d.mission;S.missions[i]=!S.missions[i];save('missions');if(S.missions[i])if(!S.earned['mi'+i]){S.earned['mi'+i]=1;save('earned');addPoints([30,50,80][i])}render();return}
- if(d.offer){offerK=d.offer;render();return}
- if(d.n){offerN=Math.max(1,Math.min(100,offerN+ +d.n));render();return}
- if(d.toast){toast(t(d.toast));return}
- switch(d.act){
-  case 'step1':S.step=1;if(!S.lang){S.lang=LANGS[LI()][0];save('lang')}render();break;
-  case 'step0':S.step=0;render();break;
-  case 'start':S.onboarded=true;save('onboarded');location.hash='feed';break;
-  case 'student':S.student=!S.student;save('student');render();break;
-  case 'nearby':S.nearby=!S.nearby;save('nearby');if(S.nearby){pingShown=false}render();break;
-  case 'verify':toast(t('verify_soon'));break;
-  case 'editStudy':S.step=1;location.hash='setup';S.onboarded=false;break;
-  case 'swapLoc':S.loc=S.loc==='tr'?'sy':'tr';S.uni=0;save('loc');save('uni');toast(t('moved_to',{x:place()}));render();break;
-  case 'share':try{navigator.clipboard.writeText(location.href).catch(()=>{})}catch(x){}toast(t('copied'));break;
-  case 'nextQ':G.score[G.pick]+=20;G.pick=null;if(G.q<4){G.q++;render()}else{G.q=0;location.hash='games';addPoints(50)}break;
-  case 'newRoom':toast(t('room_opened')+' · '+t('rooms_open_note'));setTimeout(()=>location.hash='room',700);break;
-  case 'mic':micOn=!micOn;render();break;
-  case 'hand':toast(t('hand'));break;
-  case 'ghost':S.ghost=!S.ghost;render();break;
-  case 'spin':{wAng+=1080+Math.floor(Math.random()*360);const w=$('#wheel');if(w)w.style.transform=`rotate(${wAng}deg)`;const idx=Math.floor((((360-(wAng%360))%360))/60);const r=$('#wres');if(r)r.textContent='…';setTimeout(()=>{wRes=t('result',{x:t(WK[idx])});const q=$('#wres');if(q)q.textContent=wRes},2400);break}
-  case 'sendOffer':toast(t('sent_n',{n:num(offerN)}));break;
-  case 'confirmScan':scanned=false;toast(t('redeemed_ok'));location.hash='venue';break;
- }
+// language picker under the sign-in form
+const langSelect=()=>`<select class="sel" data-langsel aria-label="${t('language')}" style="width:auto;min-height:36px;border:0;background:none;color:var(--mu);font-size:13px">${LANGS.map(l=>`<option value="${l[0]}" ${l[0]===LANGS[LI()][0]?'selected':''}>${l[1]}</option>`).join('')}</select>`;
+document.addEventListener('change',e=>{if(e.target.dataset.langsel!=null){S.lang=e.target.value;save('lang');render()}});
+document.addEventListener('click',e=>{
+ const x=e.target.closest('[data-lang],[data-theme]');if(!x)return;
+ if(x.dataset.lang){S.lang=x.dataset.lang;save('lang');render();return}
+ if(x.dataset.theme){S.theme=x.dataset.theme;save('theme');render();return}
 });
-view.addEventListener('change',e=>{if(e.target.dataset.file!=null){const file=e.target.files&&e.target.files[0];if(!file)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const W=900,sc=Math.min(1,W/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);draft.img=c.toDataURL('image/jpeg',.82);render()};im.src=rd.result};rd.readAsDataURL(file);return}
- const f=e.target.dataset.f;if(!f)return;S[f]=f==='major'?e.target.value:+e.target.value;save(f)});
-view.addEventListener('dblclick',e=>{const x=e.target.closest('[data-dbl]');if(x&&!S.liked[x.dataset.dbl]){S.liked[x.dataset.dbl]=true;save('liked');render()}});
-view.addEventListener('submit',e=>{e.preventDefault();if(e.target.dataset.rform)return;const f=e.target,inp=f.querySelector('input'),v=(inp.value||'').trim();if(!v){if(f.dataset.form==='pw')toast(t('pw_cur'));return}
- if(f.dataset.form==='pw'){const nv=f.querySelector('[data-pw]').value;if(nv.length<12||!/\d/.test(nv)||!/[^A-Za-z0-9]/.test(nv)){toast(t('pw_rule'));return}f.reset();S.devices=S.devices.filter(x=>x[2]);save('devices');toast(t('pw_saved'));render();return}
- if(f.dataset.form==='chat'){msgs().push(['s',v]);save('msgs');render();const k=['m','a','r'][Math.floor(Math.random()*3)],rk=['r1','r2','r3'][Math.floor(Math.random()*3)];setTimeout(()=>{if(location.hash==='#chat'){S.msgs.push([k,'@'+rk]);save('msgs');render();const m=$('#msgs');if(m)m.lastElementChild.scrollIntoView({block:'end',behavior:'smooth'})}},1300);const m=$('#msgs');if(m)m.lastElementChild.scrollIntoView({block:'end'});const c=$('#chatIn');if(c)c.focus()}
- else{toast(t('sent'));inp.value=''}});
-view.addEventListener('input',e=>{if(e.target.id==='q'){renderSearch(e.target.value);return}if(e.target.dataset.cap!=null){draft.cap=e.target.value;return}if(e.target.dataset.pw!=null){const v=e.target.value;let sc=0;if(v.length>=8)sc++;if(v.length>=12)sc++;if(/\d/.test(v))sc++;if(/[^A-Za-z0-9]/.test(v))sc++;const lv=sc<=1?['pw_weak','#E5484D',25]:sc<=3?['pw_ok','var(--y)',60]:['pw_strong','#16A34A',100];const b=$('#pwbar'),l=$('#pwlab');if(b){b.style.width=(v?lv[2]:0)+'%';b.style.background=lv[1]}if(l)l.textContent=v?t(lv[0])+' · '+t('pw_rule'):t('pw_rule');return}
- const d=e.target.dataset;if(d.split){split[d.split]=Math.max(d.split==='n'?2:0,Math.min(d.split==='n'?6:1e9,+e.target.value||0));if(d.split==='total')split.paid.m=Math.max(0,split.total-(split.paid.s||0))}else if(d.paid){split.paid[d.paid]=+e.target.value||0;split.total=(split.paid.m||0)+(split.paid.s||0)}else return;
- clearTimeout(view._st);view._st=setTimeout(()=>{const id=d.split||d.paid;render();const el=view.querySelector(`[data-split="${id}"],[data-paid="${id}"]`);if(el)el.focus()},600)});
 
-// real.js (Supabase) extends the app through this handle; without a config the demo renders as before
-window.Tayfa={langGrid,LANGS,save,T,S,R,NOTABS,t,esc,num,I,head,toast,openSheet,closeSheet,render,store,appIcon,uniName,view,sheetIn};
+window.Tayfa={langSelect,langGrid,LANGS,save,T,S,R,NOTABS,t,esc,num,I,head,toast,openSheet,closeSheet,render,store,appIcon,uniName,view,sheetIn};
 // test/fake-supabase.js stands in for a real project when localStorage.tayfa_fake is set
 if(localStorage.getItem('tayfa_fake'))window.TAYFA_CONFIG={url:'fake',anonKey:'fake',client:'./test/fake-supabase.js'};
-if(window.TAYFA_CONFIG&&TAYFA_CONFIG.url&&TAYFA_CONFIG.anonKey){view.innerHTML='<div class="pad" style="padding-top:80px;align-items:center">'+appIcon(72)+'</div>';import('./real.js')}else render();
-
-}
+applyLang();applyTheme();
+if(window.TAYFA_CONFIG&&TAYFA_CONFIG.url&&TAYFA_CONFIG.anonKey){view.innerHTML='<div class="auth">'+appIcon(64)+'</div>';import('./real.js')}
+else view.innerHTML='<div class="auth"><p class="mu">Tayfa needs a Supabase project: copy config.example.js to config.js.</p></div>';
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))</script>
 </body>
 </html>

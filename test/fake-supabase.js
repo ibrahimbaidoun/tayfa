@@ -3,6 +3,7 @@
 // It answers only the queries real.js makes; it does not enforce security rules (supabase/rls-test.cjs covers those).
 const me = { id: 'u-me', name: 'Ibrahim', username: 'ibrahim', uni: 'Istanbul University', is_admin: localStorage.tayfa_fake === 'admin', banned: localStorage.tayfa_fake === 'banned' };
 const db = {
+  notifications: [],
   profiles: [me, { id: 'u-majd', name: 'Majd', username: 'majd', uni: 'Damascus University', is_admin: false, banned: false }, { id: 'u-lin', name: 'Lin', uni: '', is_admin: false, banned: false }],
   crews: [{ id: 'c-1', name: 'Karaköy crew', invite_code: 'abc123', created_by: 'u-me' }],
   members: [{ crew_id: 'c-1', user_id: 'u-me' }, { crew_id: 'c-1', user_id: 'u-majd' }],
@@ -79,6 +80,7 @@ function run(table, f) {
 }
 
 const rpc = {
+  app_status: () => ({ maintenance: false, signups_open: true, announcement: 'v1.1 is here', updated_at: '2026-12-14' }),
   username_available: ({ u }) => !db.profiles.some(p => p.username === u.toLowerCase()),
   login_email: ({ u, p }) => (u.toLowerCase() === me.username && p === 'secret1' ? 'me@example.com' : null),
   join_crew: ({ code }) => { const c = db.crews.find(x => x.invite_code === code); if (!c) throw 0; db.members.push({ crew_id: c.id, user_id: me.id }); return c.id; },

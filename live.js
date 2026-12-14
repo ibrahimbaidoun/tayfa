@@ -32,6 +32,8 @@ Object.assign(A.T, {
   live_now: ["{n} أونلاين هلق", "{n} online now", "Şu an {n} çevrimiçi", "Niha {n} serhêl", "{n} نفر آنلاین", "Сейчас онлайн: {n}", "{n} en ligne", "{n} अभी ऑनलाइन"],
   in_lobby: ["بالغرفة", "In the lobby", "Lobide", "Di lobiyê de", "در لابی", "В лобби", "Dans le salon", "लॉबी में"],
   start: ["ابدأ اللعبة", "Start the game", "Oyunu başlat", "Lîstikê dest pê bike", "شروع بازی", "Начать игру", "Lancer la partie", "गेम शुरू करें"],
+  bots_fill: ["إذا ما في حدا كفاية، بيكمّلوا معك بوتات", "If not enough people join, bots fill in", "Yeterli kişi yoksa botlar tamamlar", "Ger têra mirovan tune bin, bot tevlî dibin", "اگر نفر کافی نباشد، ربات‌ها اضافه می‌شوند", "Если людей мало, добавятся боты", "S'il manque du monde, des bots complètent", "लोग कम हों तो बॉट जुड़ जाएंगे"],
+  bot: ["بوت", "Bot", "Bot", "Bot", "ربات", "Бот", "Bot", "बॉट"],
   need_two: ["لازم تكونوا 2 على الأقل. ابعت للطايفة لتفوت", "You need at least 2 players. Call the crew in", "En az 2 oyuncu gerekli. Ekibi çağır", "Herî kêm 2 lîstikvan lazim e. Komê gazî bike", "حداقل ۲ نفر لازم است. گروه را صدا کن", "Нужно минимум 2 игрока. Позови компанию", "Il faut au moins 2 joueurs. Appelle la bande", "कम से कम 2 खिलाड़ी चाहिए। ग्रुप को बुलाएं"],
   call_crew: ["ابعت دعوة بشات الطايفة", "Invite the crew in chat", "Ekip sohbetinde davet et", "Di sohbeta komê de vexwîne", "دعوت در چت گروه", "Позвать в чате компании", "Inviter dans le chat de la bande", "ग्रुप चैट में बुलाएं"],
   game_invite_msg: ["تعالوا نلعب «مين فينا؟» بالألعاب، أنا بالغرفة", "Come play Who among us? in Games, I'm in the lobby", "Oyunlar'da Hangimiz? oynayalım, lobideyim", "Werin em li Lîstikan «Kî ji me?» bilîzin, ez li lobiyê me", "بیایید «کدام‌مان؟» بازی کنیم، من در لابی‌ام", "Го играть в «Кто из нас?» в Играх, я в лобби", "Venez jouer à Qui de nous ? dans Jeux, je suis dans le salon", "गेम्स में 'हममें से कौन?' खेलें, मैं लॉबी में हूँ"],
@@ -68,6 +70,13 @@ Object.assign(A.T, {
   search_people: ["دوّر على اسم أو يوزر", "Search a name or username", "İsim veya kullanıcı adı ara", "Li nav an navê bikarhêner bigere", "جستجوی نام یا نام کاربری", "Имя или ник", "Chercher un nom ou un pseudo", "नाम या यूज़रनेम खोजें"],
   people_crews: ["ناس من طوايفك", "People from your crews", "Ekiplerindeki kişiler", "Mirovên ji komên te", "آدم‌های گروه‌هایت", "Люди из твоих компаний", "Les gens de tes bandes", "आपके ग्रुप्स के लोग"],
   invite_to: ["اعزمه على {c}", "Invite to {c}", "{c} ekibine davet et", "Vexwîne {c}", "دعوت به {c}", "Позвать в {c}", "Inviter dans {c}", "{c} में बुलाएं"],
+  open_dash: ["افتح لوحة التحكم الكاملة", "Open the full dashboard", "Tam paneli aç", "Panela tevahî veke", "باز کردن داشبورد کامل", "Открыть полную панель", "Ouvrir le tableau de bord", "पूरा डैशबोर्ड खोलें"],
+  maint_title: ["عم نصلّح شغلات", "We're doing some maintenance", "Bakım yapıyoruz", "Em li ser lênêrînê ne", "در حال تعمیرات هستیم", "Идут технические работы", "Maintenance en cours", "मेंटेनेंस चल रहा है"],
+  maint_sub: ["طايفة راجعة قريباً. جرّب بعد شوي", "Tayfa will be back soon. Try again in a little while", "Tayfa yakında dönecek. Biraz sonra tekrar dene", "Tayfa zû vedigere. Piştî demekê dîsa biceribîne", "طایفه به‌زودی برمی‌گردد. کمی بعد دوباره امتحان کن", "Tayfa скоро вернётся. Попробуй чуть позже", "Tayfa revient bientôt. Réessaie dans un moment", "Tayfa जल्द लौटेगा। थोड़ी देर बाद कोशिश करें"],
+  try_again: ["جرّب هلق", "Try now", "Şimdi dene", "Niha biceribîne", "الان امتحان کن", "Проверить", "Réessayer", "अभी कोशिश करें"],
+  signups_closed: ["التسجيل مسكّر حالياً. إذا عندك حساب فوت عليه", "Sign-ups are closed right now. If you have an account, log in", "Kayıtlar şu an kapalı. Hesabın varsa giriş yap", "Tomarkirin niha girtî ye. Ger hesabê te hebe, têkeve", "ثبت‌نام فعلاً بسته است. اگر حساب داری وارد شو", "Регистрация сейчас закрыта. Если есть аккаунт, войди", "Les inscriptions sont fermées. Si tu as un compte, connecte-toi", "अभी साइन अप बंद है। अकाउंट हो तो लॉग इन करें"],
+  n_announce: ["إعلان من طايفة: {x}", "From Tayfa: {x}", "Tayfa'dan: {x}", "Ji Tayfa: {x}", "از طایفه: {x}", "От Tayfa: {x}", "De Tayfa : {x}", "Tayfa से: {x}"],
+  dismiss: ["سكّر", "Dismiss", "Kapat", "Bigire", "بستن", "Скрыть", "Fermer", "बंद करें"],
   posts_hidden: ["منشوراته بتبين بس لطوايفكن المشتركة", "Posts show only in crews you share", "Gönderiler yalnızca ortak ekiplerde görünür", "Şandî tenê di komên hevpar de xuya dibin", "پست‌ها فقط در گروه‌های مشترک دیده می‌شوند", "Публикации видны только в общих компаниях", "Les posts ne sont visibles que dans vos bandes communes", "पोस्ट सिर्फ़ साझा ग्रुप्स में दिखती हैं"],
 });
 
@@ -133,6 +142,7 @@ function badge() {
 }
 const nText = (x) => {
   const who = `<b><bdi>${esc(x.who?.name || '?')}</bdi></b>`, c = `<bdi>${esc(x.crews?.name || '')}</bdi>`;
+  if (x.kind === 'announce') return t('n_announce', { x: `<bdi>${esc(x.body || '')}</bdi>` });
   if (x.kind === 'message') return t(x.n > 1 ? 'n_message' : 'n_message1', { x: who, c, n: num(x.n) });
   return t('n_' + x.kind, { x: who, c });
 };
@@ -173,7 +183,7 @@ function readCrew(c) {
   st.sb.from('notifications').update({ read: true }).in('id', hit.map(x => x.id)).then(({ error }) => error && console.error(error));
 }
 A.live = { readCrew };
-const hrefFor = (x) => (x.kind === 'message' || x.kind === 'join' ? 'chat' : 'feed');
+const hrefFor = (x) => (x.kind === 'message' || x.kind === 'join' ? 'chat' : x.kind === 'announce' ? 'notifs' : 'feed');
 
 A.R.notifs = () => {
   if (!nt.list) { once('notifs', loadNotifs); return head(t('notifs')) + loadingView(); }
@@ -195,7 +205,9 @@ A.R.notifs = () => {
 const feed0 = A.R.feed;
 A.R.feed = () => {
   const n = unread();
-  return feed0().replace(`<a class="ib" href="#chat"`, `<a class="ib" href="#notifs" style="position:relative" aria-label="${t('notifs')}">${I('bell')}<span class="nbadge" data-nbadge ${n ? '' : 'hidden'}>${n > 9 ? '9+' : num(n)}</span></a><a class="ib" href="#chat"`);
+  const ban = appStatus?.announcement && A.store.get('banner_seen', '') !== appStatus.updated_at
+    ? `<div class="abanner"><span class="f1"><bdi>${esc(appStatus.announcement)}</bdi></span><button class="ib" style="width:32px;height:32px" data-rl-act="dismissBanner" aria-label="${t('dismiss')}">${I('x', 'currentColor', 16)}</button></div>` : '';
+  return feed0().replace('<div class="pad">', '<div class="pad">' + ban).replace(`<a class="ib" href="#chat"`, `<a class="ib" href="#notifs" style="position:relative" aria-label="${t('notifs')}">${I('bell')}<span class="nbadge" data-nbadge ${n ? '' : 'hidden'}>${n > 9 ? '9+' : num(n)}</span></a><a class="ib" href="#chat"`);
 };
 const chat0 = A.R.chat;
 A.R.chat = (arg) => { const c = crew(); if (c) setTimeout(() => readCrew(c.id)); return chat0(arg); };
@@ -256,15 +268,20 @@ function leaveGame() {
   if (gm.chan) st.sb.removeChannel(gm.chan);
   gm.chan = null; gm.crewId = null; gm.state = null; gm.players = {};
 }
+// bots fill the table up to 4 so one person can play alone; the host casts their votes
+const BOT_NAMES = ['Nemo', 'Zuzu', 'Pixel'];
+const botVotes = (s) => { for (const b of s.players.filter(p => p.bot)) { const others = s.players.filter(p => p.id !== b.id); s.votes[b.id] = others[Math.floor(Math.random() * others.length)].id; } };
 function startGame() {
   const players = Object.entries(gm.players).map(([id, p]) => ({ id, name: p.name }));
-  if (players.length < 2) return toast(t('need_two'));
+  for (let i = 0; players.length < 4; i++) players.push({ id: 'bot' + i, name: BOT_NAMES[i] + ' · ' + t('bot'), bot: true });
   const pool = Array.from({ length: QS }, (_, i) => i + 1).sort(() => Math.random() - .5);
-  sendState({ phase: 'q', round: 0, qs: pool.slice(0, ROUNDS), votes: {}, scores: {}, host: uid(), players });
+  const s = { phase: 'q', round: 0, qs: pool.slice(0, ROUNDS), votes: {}, scores: {}, host: uid(), players };
+  botVotes(s);
+  sendState(s);
 }
 function nextRound() {
   const s = gm.state;
-  if (s.round + 1 >= s.qs.length) s.phase = 'end'; else { s.round++; s.phase = 'q'; s.votes = {}; }
+  if (s.round + 1 >= s.qs.length) s.phase = 'end'; else { s.round++; s.phase = 'q'; s.votes = {}; botVotes(s); }
   sendState(s);
 }
 
@@ -292,8 +309,8 @@ A.R.game = () => {
     return `${top}<div class="pad">
     <div class="card" style="flex-direction:column;align-items:stretch;gap:12px"><div class="mu" style="font-size:13px">${t('in_lobby')} · ${num(online.length)}</div>
     <div class="row" style="flex-wrap:wrap;gap:12px">${online.map(([id, p]) => `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:64px">${rav(id, p.name, 52)}<span style="font-size:12px;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><bdi>${esc(id === me ? t('you') : p.name)}</bdi></span></div>`).join('')}</div></div>
-    ${online.length < 2 ? `<p class="mu" style="margin:0">${t('need_two')}</p>` : ''}
-    <button class="btn pri" data-rl-g="start" ${online.length < 2 ? 'disabled style="opacity:.5"' : ''}>${t('start')}</button>
+    ${online.length < 4 ? `<p class="mu" style="margin:0">${t('bots_fill')}</p>` : ''}
+    <button class="btn pri" data-rl-g="start">${t('start')}</button>
     <button class="btn sec" data-rl-g="invite">${I('chat', 'currentColor', 18)} ${t('call_crew')}</button></div>`;
   }
   if (s.phase === 'end') {
@@ -659,19 +676,46 @@ document.addEventListener('click', async (e) => {
   } catch (err) { fail(err); }
 }, true);
 
-/* ---------- routing: start live features after sign-in, hide demo-only screens ---------- */
-// these screens exist only in the demo; real accounts are sent to the screen that does the job
-const DEMO = { room: 'rooms', story: 'feed', reels: 'explore', uni: 'explore', play: 'game', fun: 'wheel', mood: 'games', food: 'feed', picks: 'feed', events: 'feed', map: 'feed', split: 'feed', streaks: 'games', league: 'games', venue: 'feed', myqr: 'crews', scan: 'crews', titles: 'profile', more: 'settings', security: 'settings' };
-A.NOTABS.push('game', 'wheel', 'voice');
+/* ---------- app status set from the owner dashboard ---------- */
+let appStatus = null, statusAt = 0;
+async function loadStatus() {
+  const { data, error } = await st.sb.rpc('app_status');
+  if (error) throw error;
+  const changed = JSON.stringify(data) !== JSON.stringify(appStatus);
+  appStatus = data; statusAt = Date.now();
+  if (changed) render();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && st.sb && Date.now() - statusAt > 30000) loadStatus().catch(console.error); });
+A.R.maint = () => `<div class="auth fade"><div class="auth-box" style="text-align:center;align-items:center">${A.appIcon(64)}<div class="b" style="font-size:20px">${t('maint_title')}</div><p class="mu" style="margin:0">${t('maint_sub')}</p><button class="btn pri" data-rl-act="retryStatus">${t('try_again')}</button><button class="btn sec" data-rl-act="logout">${t('logout')}</button></div></div>`;
+const login0 = A.R.login;
+A.R.login = () => {
+  const html = login0();
+  if (st.authMode !== 'signup' || appStatus?.signups_open !== false) return html;
+  return html.replace(/<form data-rform="signup"[\s\S]*?<\/form>/, `<p class="auth-err" role="alert" style="margin:0;text-align:center">${t('signups_closed')}</p>`);
+};
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-rl-act="dismissBanner"],[data-rl-act="retryStatus"]');
+  if (!b) return;
+  e.stopImmediatePropagation();
+  if (b.dataset.rlAct === 'dismissBanner') { A.store.set('banner_seen', appStatus.updated_at); render(); }
+  else loadStatus().catch(fail);
+}, true);
+
+/* ---------- routing: start live features after sign-in ---------- */
+const OLD = { room: 'rooms', story: 'feed', reels: 'explore', uni: 'explore', play: 'game', fun: 'wheel', mood: 'games', food: 'feed', picks: 'feed', events: 'feed', map: 'feed', split: 'feed', streaks: 'games', league: 'games', venue: 'feed', myqr: 'crews', scan: 'crews', titles: 'profile', more: 'settings', security: 'settings' };
+A.NOTABS.push('game', 'wheel', 'voice', 'maint');
 const gate0 = A.gate;
 A.gate = (h) => {
   const g = gate0(h);
+  if (st.sb && !statusAt) { statusAt = 1; loadStatus().catch((e) => { statusAt = 0; console.error(e); }); }
   const ready = st.session && st.profile?.username && !st.profile.banned;
   if (ready && nt.uid !== uid()) { if (nt.uid) stopAll(); startNotifs(); }
   if (!st.session && nt.uid) stopAll();
   if (g) return g;
   const name = h.split('-')[0];
-  if (ready && DEMO[name]) return DEMO[name];
+  if (appStatus?.maintenance && st.session && !st.profile?.is_admin) return name === 'maint' ? null : 'maint';
+  if (name === 'maint') return 'feed';
+  if (OLD[name]) return OLD[name]; // links saved from the old demo screens
   if (name !== 'game' && gm.crewId) leaveGame();
   setTimeout(liveBar);
   return null;

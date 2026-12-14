@@ -2,7 +2,7 @@
 
 A social app for friend groups in Damascus and Istanbul: plan outings, chat with your crew, post photos, play and split the bill. Eight languages, right to left aware.
 
-Without a Supabase project the app runs as a demo on sample data. With one, accounts (email or username + password), profiles, crews, crew chat, photo posts, likes, comments, report and block are real. Everything else (rooms, games, map, venues, price comparison) is still sample content.
+Tayfa needs a Supabase project (config.js). Accounts (email or username + password), profiles, crews, crew chat, photo posts, likes, comments, report and block, notifications, the party game (bots fill in when fewer than 4 play), the outing wheel, voice rooms and people search all run on it. There is no demo mode any more.
 
 ## Run locally
 
@@ -35,7 +35,7 @@ Settings then shows **Admin panel**: numbers at a glance, open reports (delete t
 
 ## Tests
 
-- `test/matrix.html` opens every demo screen in every language, country and theme.
+- `test/fake-supabase.js` stands in for a project when `localStorage.tayfa_fake` is set.
 - `supabase/rls-test.cjs` loads the schema into a local Postgres and checks the security rules as different people (members, outsiders, a banned person, the admin).
 - In the browser console, `localStorage.tayfa_fake = 'admin'` (or `'user'`, `'banned'`) and a reload run the real-mode screens on a fake in-memory database. Remove it to go back.
 
@@ -52,3 +52,7 @@ Push to GitHub and turn on Pages for the `main` branch, root folder.
 - **Explore.** Search people by name or username and invite them to your crew.
 
 Games and rooms use private Realtime channels named `crew:<id>:game` and `crew:<id>:room`; the policies at the end of `schema.sql` let only that crew's members join them. `supabase/rls-test.cjs` checks this together with the rest of the access rules (18 checks).
+
+## Owner dashboard
+
+`admin.html` is a separate dashboard for the owner and admins: stats and a 14-day chart, people (ban, make admin), posts, messages, comments, reports, crews, announcements to everyone, app settings (maintenance mode, closed sign-ups, a banner on the feed) and a log of every admin action. Maintenance mode hides the app for non-admins in the interface; it is not enforced on database writes.

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>لوحة تحكم طايفة</title>
+<link rel="icon" href="icons/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#F6F5F1;--panel:#FFFFFF;--gr:#F0EFEA;--ln:#E4E1D9;--ink:#1B1E22;--mu:#67707A;--b:#0F766E;--bt:#E3F1EF;--y:#C98A1E;--yt:#FBEFD9;--red:#C8372D;--redt:#FBE6E3;--r:14px}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0B1110;--panel:#121A19;--gr:#18211F;--ln:#22302E;--ink:#E6EBEA;--mu:#93A09E;--b:#2AA197;--bt:#14302D;--y:#E3A443;--yt:#2D2516;--red:#F0625A;--redt:#341A18}}
+*{box-sizing:border-box;margin:0}
+body{font-family:Rubik,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+a{color:inherit;text-decoration:none}
+bdi{unicode-bidi:isolate}
+.shell{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+nav.side{background:var(--panel);border-inline-end:1px solid var(--ln);padding:20px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 20px;font-weight:600;font-size:16px}
+.brand img{width:34px;height:34px;border-radius:10px}
+.brand small{display:block;color:var(--mu);font-weight:400;font-size:12px}
+.nav{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px;border-radius:10px;color:var(--mu);font-weight:500;transition:background-color .15s,color .15s}
+.nav:hover{background:var(--gr);color:var(--ink)}
+.nav.on{background:var(--bt);color:var(--b)}
+.nav svg{flex:none}
+.nav .cnt{margin-inline-start:auto;background:var(--red);color:#fff;border-radius:9px;font-size:11px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 5px}
+.navsec{color:var(--mu);font-size:12px;padding:16px 10px 4px}
+.me{margin-top:auto;padding:12px 10px 0;border-top:1px solid var(--ln);display:flex;align-items:center;gap:10px}
+main{padding:24px 32px 48px;max-width:1360px;width:100%}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:20px;min-height:40px}
+.top h1{font-size:22px;font-weight:600}
+.top .f1{flex:1}
+.f1{flex:1;min-width:0}
+.row{display:flex;align-items:center;gap:10px}
+.mu{color:var(--mu)}
+.sm{font-size:12px}
+.b{font-weight:600}
+.panel{background:var(--panel);border:1px solid var(--ln);border-radius:var(--r);padding:20px}
+.panel h2{font-size:15px;font-weight:600;margin-bottom:12px}
+.grid{display:grid;gap:16px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat{background:var(--panel);border:1px solid var(--ln);border-radius:var(--r);padding:16px 18px}
+.stat .v{font-size:28px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:4px}
+.stat.warn .v{color:var(--red)}
+.two{grid-template-columns:2fr 1fr}
+.btn{height:36px;padding:0 14px;border-radius:10px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--gr);white-space:nowrap;transition:background-color .15s}
+.btn:hover{filter:brightness(.97)}
+.btn.pri{background:var(--b);color:#fff}
+.btn.red{background:var(--redt);color:var(--red)}
+.btn.sm{height:30px;padding:0 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+.in{height:38px;border:1px solid var(--ln);border-radius:10px;background:var(--panel);padding:0 12px;outline:none;width:100%}
+.in:focus,textarea:focus{border-color:var(--b)}
+textarea{border:1px solid var(--ln);border-radius:10px;background:var(--panel);padding:10px 12px;outline:none;width:100%;resize:vertical}
+table{width:100%;border-collapse:collapse}
+th{text-align:start;font-weight:500;color:var(--mu);font-size:12px;padding:8px 10px;border-bottom:1px solid var(--ln);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--ln);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--gr)}
+.num{font-variant-numeric:tabular-nums}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:600;flex:none;font-size:14px}
+.tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:11px;font-size:12px;font-weight:500;background:var(--gr);color:var(--mu)}
+.tag.own{background:var(--yt);color:var(--y)}
+.tag.adm{background:var(--bt);color:var(--b)}
+.tag.ban{background:var(--redt);color:var(--red)}
+.posts{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.post{background:var(--panel);border:1px solid var(--ln);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.post .img{aspect-ratio:1;background:var(--gr)}
+.post img{width:100%;height:100%;object-fit:cover;display:block}
+.post .meta{padding:10px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.list{display:flex;flex-direction:column}
+.item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--ln);align-items:flex-start}
+.item:last-child{border-bottom:0}
+.chips{display:flex;gap:6px}
+.chip{height:32px;padding:0 12px;border-radius:16px;background:var(--gr);font-weight:500}
+.chip.on{background:var(--ink);color:var(--bg)}
+.switch{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--ln)}
+.tog{width:44px;height:26px;border-radius:13px;background:var(--ln);position:relative;flex:none;transition:background-color .15s}
+.tog i{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:10px;background:#fff;transition:transform .15s}
+.tog.on{background:var(--b)}.tog.on i{transform:translateX(-18px)}
+.empty{text-align:center;color:var(--mu);padding:32px 0}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+#toast.on{opacity:1}
+.login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.login form{width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px}
+.err{color:var(--red);min-height:1.5em;text-align:center}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--mu)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+.scroll{overflow-x:auto}
+.banner{background:var(--yt);color:var(--ink);border-radius:var(--r);padding:12px 16px;margin-bottom:16px}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
+@media(max-width:760px){.shell{grid-template-columns:1fr}nav.side{position:sticky;height:auto;flex-direction:row;overflow-x:auto;padding:8px;gap:4px;z-index:5;border-inline-end:0;border-bottom:1px solid var(--ln)}.brand,.navsec,.me{display:none}.nav{flex:none}main{padding:16px}}
+</style>
+</head>
+<body>
+<div id="root"><div class="login"><p class="mu">عم يحمّل…</p></div></div>
+<div id="toast" role="status"></div>
+<script src="config.js"></script>
+<script type="module">
+// Tayfa owner dashboard: a separate page for the owner and admins.
+// Everything goes through the signed-in admin's own session; the database checks every action.
+const cfg = window.TAYFA_CONFIG || {};
+const root = document.getElementById('root');
+const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
+const sb = createClient(cfg.url, cfg.anonKey);
+
+const S = { session: null, me: null, owner: false, view: 'overview', stats: null, series: null, users: null, uq: '',
+  posts: null, msgs: null, mq: '', cmts: null, reports: null, rfilter: 'open', crews: null, log: null, status: null, urls: {}, busy: false };
+
+/* ---------- helpers ---------- */
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = (n) => Number(n || 0).toLocaleString('en');
+const when = (ts) => ts ? new Date(ts).toLocaleString('ar-SY-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+const day = (ts) => new Date(ts).toLocaleDateString('ar-SY-u-nu-latn', { day: 'numeric', month: 'short' });
+const tones = [['var(--bt)', 'var(--b)'], ['var(--yt)', 'var(--y)'], ['var(--redt)', 'var(--red)']];
+const av = (id, name, size = 34) => { const [bg, fg] = tones[[...(id || '')].reduce((a, c) => a + c.charCodeAt(0), 0) % 3]; return `<span class="av" style="width:${size}px;height:${size}px;background:${bg};color:${fg}">${esc((name || '?').trim()[0] || '?')}</span>`; };
+const who = (p, id) => `<div class="row" style="gap:8px">${av(id, p?.name)}<div class="f1"><div class="b"><bdi>${esc(p?.name || 'محذوف')}</bdi></div>${p?.username ? `<div class="mu sm" dir="ltr" style="text-align:end">@${esc(p.username)}</div>` : ''}</div></div>`;
+let toastT;
+const toast = (m) => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); };
+const fail = (e) => { console.error(e); toast(/owner only/.test(e?.message) ? 'هالشي لصاحب التطبيق بس' : /owner/.test(e?.message) ? 'ما فيك تعمل هيك مع صاحب التطبيق' : 'ما زبط: ' + (e?.message || '')); };
+const ok = (r) => { if (r.error) throw r.error; return r.data; };
+const IC = {
+  overview: '<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',
+  users: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 9M22 21a7 7 0 0 0-4-6.3"/>',
+  posts: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
+  messages: '<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/>',
+  comments: '<path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/>',
+  reports: '<path d="M4 21V4h11l1 2h4v10h-8l-1-2H4"/>',
+  crews: '<circle cx="12" cy="7" r="3"/><circle cx="5" cy="10" r="2.5"/><circle cx="19" cy="10" r="2.5"/><path d="M7 20a5 5 0 0 1 10 0M1.5 18a3.5 3.5 0 0 1 5-3M22.5 18a3.5 3.5 0 0 0-5-3"/>',
+  announce: '<path d="M3 11v2a1 1 0 0 0 1 1h3l7 5V5L7 10H4a1 1 0 0 0-1 1zM18 8a5 5 0 0 1 0 8"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  log: '<path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/>',
+  refresh: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/>',
+  out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+};
+const I = (n, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const VIEWS = [['overview', 'نظرة عامة'], ['users', 'الناس'], ['posts', 'المنشورات'], ['messages', 'الرسائل'], ['comments', 'التعليقات'], ['reports', 'البلاغات'], ['crews', 'الطوايف'], ['announce', 'الإعلانات'], ['settings', 'إعدادات التطبيق'], ['log', 'سجل الإجراءات']];
+
+/* ---------- data ---------- */
+async function signUrls(paths) {
+  const need = paths.filter(p => p && !S.urls[p]);
+  if (!need.length) return;
+  const { data } = await sb.storage.from('photos').createSignedUrls(need, 3600);
+  (data || []).forEach(x => { if (x.signedUrl) S.urls[x.path] = x.signedUrl; });
+}
+async function removePhotos(paths) {
+  for (let i = 0; i < paths.length; i += 100) await sb.storage.from('photos').remove(paths.slice(i, i + 100));
+}
+const LOAD = {
+  overview: async () => {
+    const [st, se, us, lg] = await Promise.all([sb.rpc('admin_stats'), sb.rpc('admin_series', { days: 14 }), sb.rpc('admin_users', { q: '', lim: 6, off: 0 }), LOAD.logRows(6)]);
+    S.stats = ok(st); S.series = ok(se); S.recent = ok(us); S.recentLog = lg; S.owner = !!S.stats.is_owner;
+  },
+  users: async () => { S.users = ok(await sb.rpc('admin_users', { q: S.uq.trim(), lim: 200, off: 0 })); },
+  posts: async () => {
+    S.posts = ok(await sb.from('posts').select('id,caption,image_path,created_at,user_id,profiles(name,username),crews(name),comments(count)').order('created_at', { ascending: false }).limit(60));
+    await signUrls(S.posts.map(p => p.image_path));
+  },
+  messages: async () => {
+    let q = sb.from('messages').select('id,body,created_at,user_id,profiles(name,username),crews(name)').order('created_at', { ascending: false }).limit(150);
+    if (S.mq.trim()) q = q.ilike('body', `%${S.mq.trim().replace(/[%_\\]/g, '')}%`);
+    S.msgs = ok(await q);
+  },
+  comments: async () => { S.cmts = ok(await sb.from('comments').select('id,body,created_at,user_id,post_id,profiles(name,username)').order('created_at', { ascending: false }).limit(150)); },
+  reports: async () => {
+    let q = sb.from('reports').select('id,reason,created_at,resolved,post_id,message_id,reported_user,reporter:profiles!reports_reporter_fkey(name,username),target:profiles!reports_reported_user_fkey(name,username,banned),posts(image_path,caption),messages(body)').order('created_at', { ascending: false }).limit(100);
+    if (S.rfilter === 'open') q = q.eq('resolved', false);
+    S.reports = ok(await q);
+    await signUrls(S.reports.map(r => r.posts?.image_path));
+  },
+  crews: async () => { S.crews = ok(await sb.from('crews').select('id,name,created_at,invite_code,created_by,owner:profiles!crews_created_by_fkey(name,username),crew_members(count),posts(count)').order('created_at', { ascending: false }).limit(200)); },
+  announce: async () => { S.status = ok(await sb.rpc('app_status')); },
+  settings: async () => { S.status = ok(await sb.rpc('app_status')); },
+  log: async () => { S.log = await LOAD.logRows(200); },
+  logRows: async (n) => {
+    const rows = ok(await sb.from('admin_log').select('id,action,target,detail,created_at,profiles(name,username)').order('created_at', { ascending: false }).limit(n));
+    const ids = [...new Set(rows.map(r => r.target).filter(x => /^[0-9a-f-]{36}$/.test(x || '')))];
+    if (ids.length) ok(await sb.from('profiles').select('id,name').in('id', ids)).forEach(p => { S.names[p.id] = p.name; });
+    return rows;
+  },
+};
+S.names = {};
+const loaded = (v) => ({ overview: S.stats, users: S.users, posts: S.posts, messages: S.msgs, comments: S.cmts, reports: S.reports, crews: S.crews, announce: S.status, settings: S.status, log: S.log })[v];
+async function load(v, force) {
+  if (!force && loaded(v)) return;
+  try { await LOAD[v](); } catch (e) { fail(e); }
+  render();
+}
+
+/* ---------- views ---------- */
+const empty = (m) => `<div class="empty">${m}</div>`;
+const ACT = { ban: 'حظر', unban: 'فك حظر', make_admin: 'عيّن مشرف', remove_admin: 'شال مشرف', settings: 'غيّر الإعدادات', announce: 'بعت إعلان', delete_post: 'حذف منشور', delete_message: 'حذف رسالة', delete_comment: 'حذف تعليق', delete_crew: 'حذف طايفة', resolve_report: 'سكّر بلاغ' };
+const logLine = (r) => {
+  const d = r.detail || {};
+  const tgt = S.names[r.target] ? `<b><bdi>${esc(S.names[r.target])}</bdi></b>` : d.name ? `<b><bdi>${esc(d.name)}</bdi></b>` : '';
+  const extra = r.action === 'announce' ? `«<bdi>${esc(d.text)}</bdi>» لـ ${num(d.sent)} شخص` : r.action === 'settings' ? `صيانة ${d.maintenance ? 'شغّالة' : 'مطفية'} · التسجيل ${d.signups_open ? 'مفتوح' : 'مسكّر'}` : d.text ? `«<bdi>${esc(d.text)}</bdi>»` : '';
+  return `<div class="item">${av(r.profiles?.username, r.profiles?.name, 30)}<div class="f1"><div><b><bdi>${esc(r.profiles?.name || '؟')}</bdi></b> ${ACT[r.action] || esc(r.action)} ${tgt} <span class="mu">${extra}</span></div><div class="mu sm">${when(r.created_at)}</div></div></div>`;
+};
+
+function chart(rows) {
+  const W = 720, H = 220, P = 28, keys = [['signups', 'var(--b)', 'تسجيلات'], ['posts', 'var(--y)', 'منشورات'], ['messages', 'var(--mu)', 'رسائل']];
+  const max = Math.max(4, ...rows.flatMap(r => keys.map(([k]) => +r[k])));
+  const x = (i) => P + i * (W - 2 * P) / Math.max(1, rows.length - 1), y = (v) => H - P - (v / max) * (H - 2 * P);
+  const grid = [0, .5, 1].map(f => { const v = Math.round(max * f); return `<line x1="${P}" x2="${W - P}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ln)"/><text x="${P - 6}" y="${y(v) + 4}" font-size="11" fill="var(--mu)" text-anchor="end">${v}</text>`; }).join('');
+  const lines = keys.map(([k, c]) => `<polyline fill="none" stroke="${c}" stroke-width="${k === 'signups' ? 2.5 : 1.75}" stroke-linejoin="round" stroke-linecap="round" points="${rows.map((r, i) => `${x(i)},${y(+r[k])}`).join(' ')}"/>${rows.map((r, i) => `<circle cx="${x(i)}" cy="${y(+r[k])}" r="${k === 'signups' ? 3 : 2}" fill="${c}"><title>${day(r.day)}: ${r[k]}</title></circle>`).join('')}`).join('');
+  const labels = rows.map((r, i) => i % 2 ? '' : `<text x="${x(i)}" y="${H - 6}" font-size="11" fill="var(--mu)" text-anchor="middle">${day(r.day)}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;direction:ltr" role="img" aria-label="نشاط آخر 14 يوم">${grid}${lines}${labels}</svg>
+  <div class="legend">${keys.map(([, c, l]) => `<span><i style="background:${c}"></i>${l}</span>`).join('')}</div>`;
+}
+
+const V = {
+  overview: () => {
+    const s = S.stats;
+    const cards = [['الناس', s.users], ['دخلوا اليوم', s.active_today], ['جداد هالأسبوع', s.new_users], ['طوايف', s.crews], ['منشورات', s.posts], ['رسائل هالأسبوع', s.messages], ['بلاغات مفتوحة', s.reports, s.reports > 0], ['محظورين', s.banned]];
+    return `<div class="grid stats">${cards.map(([l, v, w]) => `<div class="stat ${w ? 'warn' : ''}"><div class="mu">${l}</div><div class="v">${num(v)}</div></div>`).join('')}</div>
+    <div class="grid two" style="margin-top:16px">
+      <div class="panel"><h2>نشاط آخر 14 يوم</h2>${chart(S.series)}</div>
+      <div class="panel"><h2>آخر الناس اللي سجّلوا</h2><div class="list">${S.recent.map(u => `<div class="item">${who(u, u.id)}<span class="mu sm">${day(u.created_at)}</span></div>`).join('') || empty('ما في حدا لسا')}</div></div>
+    </div>
+    <div class="panel" style="margin-top:16px"><div class="row" style="margin-bottom:8px"><h2 class="f1" style="margin:0">آخر الإجراءات</h2><a class="btn sm" href="#log">كل السجل</a></div><div class="list">${S.recentLog.map(logLine).join('') || empty('ما في إجراءات لسا')}</div></div>`;
+  },
+  users: () => `<div class="panel">
+    <form id="uform" class="row" style="margin-bottom:12px"><input class="in" name="q" value="${esc(S.uq)}" placeholder="دوّر بالاسم أو اليوزر أو الإيميل" autocomplete="off"><button class="btn pri">دوّر</button></form>
+    <div class="scroll"><table><thead><tr><th>الشخص</th><th>الإيميل</th><th>انضم</th><th>آخر دخول</th><th class="num">منشورات</th><th class="num">طوايف</th><th class="num">رسائل</th><th>الحالة</th><th></th></tr></thead><tbody>
+    ${S.users.map(u => `<tr><td>${who(u, u.id)}</td><td dir="ltr" style="text-align:end" class="mu">${esc(u.email)}</td><td class="mu">${day(u.created_at)}</td><td class="mu">${when(u.last_sign_in_at)}</td><td class="num">${num(u.posts)}</td><td class="num">${num(u.crews)}</td><td class="num">${num(u.messages)}</td>
+      <td>${u.is_owner ? '<span class="tag own">صاحب التطبيق</span>' : u.is_admin ? '<span class="tag adm">مشرف</span>' : ''} ${u.banned ? '<span class="tag ban">محظور</span>' : ''}</td>
+      <td><div class="row" style="gap:6px;justify-content:flex-end">${u.id === S.me.id || u.is_owner ? '' : `
+        <button class="btn sm ${u.banned ? '' : 'red'}" data-a="${u.banned ? 'unban' : 'ban'}" data-id="${u.id}" data-name="${esc(u.name)}">${u.banned ? 'فك الحظر' : 'احظر'}</button>
+        ${S.owner ? `<button class="btn sm" data-a="${u.is_admin ? 'unadmin' : 'admin'}" data-id="${u.id}" data-name="${esc(u.name)}">${u.is_admin ? 'شيل الإشراف' : 'خلّيه مشرف'}</button>` : ''}`}</div></td></tr>`).join('')}
+    </tbody></table>${S.users.length ? '' : empty('ما لقينا حدا')}</div></div>`,
+  posts: () => S.posts.length ? `<div class="grid posts">${S.posts.map(p => `<div class="post"><div class="img">${S.urls[p.image_path] ? `<img src="${esc(S.urls[p.image_path])}" alt="" loading="lazy">` : ''}</div><div class="meta">${who(p.profiles, p.user_id)}
+      ${p.caption ? `<div><bdi>${esc(p.caption)}</bdi></div>` : ''}<div class="mu sm"><bdi>${esc(p.crews?.name || '')}</bdi> · ${when(p.created_at)} · ${num(p.comments?.[0]?.count)} تعليق</div>
+      <div style="margin-top:auto"><button class="btn sm red" data-a="delpost" data-id="${p.id}">احذف</button></div></div></div>`).join('')}</div>` : `<div class="panel">${empty('ما في منشورات')}</div>`,
+  messages: () => `<div class="panel"><form id="mform" class="row" style="margin-bottom:8px"><input class="in" name="q" value="${esc(S.mq)}" placeholder="دوّر بنص الرسائل" autocomplete="off"><button class="btn pri">دوّر</button></form>
+    <div class="list">${S.msgs.map(m => `<div class="item">${av(m.user_id, m.profiles?.name)}<div class="f1"><div class="row" style="gap:6px"><b><bdi>${esc(m.profiles?.name || '؟')}</bdi></b><span class="mu sm">بـ <bdi>${esc(m.crews?.name || '')}</bdi> · ${when(m.created_at)}</span></div><div style="white-space:pre-wrap;overflow-wrap:anywhere"><bdi>${esc(m.body)}</bdi></div></div><button class="btn sm red" data-a="delmsg" data-id="${m.id}">احذف</button></div>`).join('') || empty('ما في رسائل')}</div></div>`,
+  comments: () => `<div class="panel"><div class="list">${S.cmts.map(c => `<div class="item">${av(c.user_id, c.profiles?.name)}<div class="f1"><div class="row" style="gap:6px"><b><bdi>${esc(c.profiles?.name || '؟')}</bdi></b><span class="mu sm">على منشور ${num(c.post_id)} · ${when(c.created_at)}</span></div><div><bdi>${esc(c.body)}</bdi></div></div><button class="btn sm red" data-a="delcmt" data-id="${c.id}">احذف</button></div>`).join('') || empty('ما في تعليقات')}</div></div>`,
+  reports: () => `<div class="chips" style="margin-bottom:12px">${[['open', 'المفتوحة'], ['all', 'الكل']].map(([k, l]) => `<button class="chip ${S.rfilter === k ? 'on' : ''}" data-rf="${k}">${l}</button>`).join('')}</div>
+    <div class="panel"><div class="list">${S.reports.map(r => `<div class="item">${r.posts?.image_path && S.urls[r.posts.image_path] ? `<img src="${esc(S.urls[r.posts.image_path])}" alt="" style="width:72px;height:72px;border-radius:10px;object-fit:cover;flex:none">` : ''}
+      <div class="f1"><div><b><bdi>${esc(r.reporter?.name || '؟')}</bdi></b> بلّغ عن ${r.post_id ? 'منشور' : r.message_id ? 'رسالة' : 'شخص'}${r.target ? ` لـ <b><bdi>${esc(r.target.name)}</bdi></b>` : ''} ${r.resolved ? '<span class="tag">مسكّر</span>' : ''}</div>
+      ${r.reason ? `<div class="mu">السبب: <bdi>${esc(r.reason)}</bdi></div>` : ''}${r.messages?.body ? `<div>«<bdi>${esc(r.messages.body)}</bdi>»</div>` : ''}${r.posts?.caption ? `<div class="mu">«<bdi>${esc(r.posts.caption)}</bdi>»</div>` : ''}
+      <div class="mu sm">${when(r.created_at)}</div>
+      ${r.resolved ? '' : `<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${r.post_id ? `<button class="btn sm red" data-a="rdelpost" data-id="${r.id}">احذف المنشور</button>` : ''}${r.message_id ? `<button class="btn sm red" data-a="rdelmsg" data-id="${r.id}">احذف الرسالة</button>` : ''}${r.reported_user && !r.target?.banned ? `<button class="btn sm red" data-a="ban" data-id="${r.reported_user}" data-name="${esc(r.target?.name)}">احظر الشخص</button>` : ''}<button class="btn sm pri" data-a="resolve" data-id="${r.id}">سكّر البلاغ</button></div>`}</div></div>`).join('') || empty(S.rfilter === 'open' ? 'ما في بلاغات مفتوحة' : 'ما في بلاغات')}</div></div>`,
+  crews: () => `<div class="panel scroll"><table><thead><tr><th>الطايفة</th><th>أنشأها</th><th class="num">أعضاء</th><th class="num">منشورات</th><th>تاريخ</th><th></th></tr></thead><tbody>
+    ${S.crews.map(c => `<tr><td class="b"><bdi>${esc(c.name)}</bdi></td><td>${who(c.owner, c.created_by)}</td><td class="num">${num(c.crew_members?.[0]?.count)}</td><td class="num">${num(c.posts?.[0]?.count)}</td><td class="mu">${day(c.created_at)}</td><td style="text-align:end"><button class="btn sm red" data-a="delcrew" data-id="${c.id}" data-name="${esc(c.name)}">احذف الطايفة</button></td></tr>`).join('')}
+    </tbody></table>${S.crews.length ? '' : empty('ما في طوايف')}</div>`,
+  announce: () => `<div class="grid two"><div class="panel"><h2>ابعت إشعار لكل الناس</h2><p class="mu" style="margin-bottom:12px">بيوصل كإشعار لكل حساب مش محظور، وبيرن عند اللي فاتح التطبيق.</p>
+    <form id="aform" style="display:flex;flex-direction:column;gap:10px"><textarea name="msg" rows="4" maxlength="300" required placeholder="مثلاً: نزل تحديث جديد فيه ألعاب جديدة"></textarea><div class="row"><span class="mu sm f1">لحد 300 حرف</span><button class="btn pri">ابعت للكل</button></div></form></div>
+    <div class="panel"><h2>الشريط اللي فوق بالتطبيق</h2><p class="mu" style="margin-bottom:12px">جملة بتضل ظاهرة فوق الصفحة الرئيسية لحد ما تشيلها.</p>${S.status.announcement ? `<div class="banner"><bdi>${esc(S.status.announcement)}</bdi></div>` : '<p class="mu">ما في شريط هلق.</p>'}<a class="btn" href="#settings">عدّلها من الإعدادات</a></div></div>`,
+  settings: () => {
+    const s = S.status;
+    if (!S.owner) return `<div class="panel"><p class="mu">الإعدادات بيغيّرها صاحب التطبيق بس.</p><p style="margin-top:8px">الصيانة: ${s.maintenance ? 'شغّالة' : 'مطفية'} · التسجيل: ${s.signups_open ? 'مفتوح' : 'مسكّر'}</p></div>`;
+    return `<form id="sform" class="panel" style="max-width:720px">
+    <button type="button" class="switch" data-sw="maintenance" style="width:100%;text-align:start"><div class="f1"><div class="b">وضع الصيانة</div><div class="mu">التطبيق بيتسكّر للناس وبتطلعلهن رسالة إنو في صيانة. المشرفين بيضلّوا يفوتوا.</div></div><span class="tog ${s.maintenance ? 'on' : ''}"><i></i></span></button>
+    <button type="button" class="switch" data-sw="signups_open" style="width:100%;text-align:start"><div class="f1"><div class="b">التسجيل مفتوح</div><div class="mu">إذا سكّرتو، ما حدا جديد بيقدر يعمل حساب. اللي عندهن حسابات بيضلّوا يفوتوا.</div></div><span class="tog ${s.signups_open ? 'on' : ''}"><i></i></span></button>
+    <label style="display:flex;flex-direction:column;gap:6px;padding:14px 0"><span class="b">الشريط اللي فوق بالتطبيق</span><textarea name="announcement" rows="2" maxlength="300" placeholder="فاضي = ما في شريط">${esc(s.announcement || '')}</textarea></label>
+    <div class="row"><span class="f1 mu sm">آخر تعديل: ${when(s.updated_at)}</span><button class="btn pri">احفظ</button></div></form>`;
+  },
+  log: () => `<div class="panel"><div class="list">${S.log.map(logLine).join('') || empty('ما في إجراءات لسا')}</div></div>`,
+};
+
+function render() {
+  if (!S.session) return renderLogin();
+  if (!S.me?.is_admin) {
+    root.innerHTML = `<div class="login"><div class="panel" style="max-width:380px;text-align:center"><h2 style="margin-bottom:8px">هالصفحة للمشرفين بس</h2><p class="mu" style="margin-bottom:16px">حسابك <bdi>${esc(S.me?.username || '')}</bdi> مش مشرف.</p><div class="row" style="justify-content:center"><a class="btn" href="./">رجوع للتطبيق</a><button class="btn" data-a="logout">تسجيل خروج</button></div></div></div>`;
+    return;
+  }
+  const v = S.view, title = VIEWS.find(x => x[0] === v)?.[1];
+  const body = loaded(v) ? V[v]() : `<div class="empty">عم يحمّل…</div>`;
+  if (!loaded(v)) load(v);
+  const openReports = S.stats?.reports;
+  root.innerHTML = `<div class="shell">
+  <nav class="side" aria-label="أقسام اللوحة"><div class="brand"><img src="icons/icon.svg" alt=""><div>طايفة<small>لوحة التحكم</small></div></div>
+    ${VIEWS.map(([k, l], i) => `${i === 1 ? '<div class="navsec">المحتوى والناس</div>' : i === 7 ? '<div class="navsec">التطبيق</div>' : ''}<a class="nav ${v === k ? 'on' : ''}" href="#${k}">${I(k)}<span>${l}</span>${k === 'reports' && openReports ? `<span class="cnt">${num(openReports)}</span>` : ''}</a>`).join('')}
+    <div class="me">${av(S.me.id, S.me.name, 30)}<div class="f1"><div class="b"><bdi>${esc(S.me.name)}</bdi></div><div class="mu sm">${S.owner ? 'صاحب التطبيق' : 'مشرف'}</div></div><button class="btn sm" data-a="logout" title="تسجيل خروج" aria-label="تسجيل خروج">${I('out', 16)}</button></div>
+  </nav>
+  <main><div class="top"><h1 class="f1">${title}</h1><a class="btn" href="./">افتح التطبيق</a><button class="btn" data-a="refresh">${I('refresh', 16)} حدّث</button></div>${body}</main></div>`;
+}
+function renderLogin() {
+  root.innerHTML = `<div class="login"><form id="lform" class="panel"><div class="row" style="justify-content:center;margin-bottom:8px"><img src="icons/icon.svg" alt="" style="width:48px;height:48px;border-radius:14px"></div>
+  <h1 style="font-size:20px;text-align:center;margin-bottom:8px">لوحة تحكم طايفة</h1>
+  <input class="in" name="id" placeholder="الإيميل أو اسم المستخدم" dir="ltr" autocomplete="username" autocapitalize="none" required>
+  <input class="in" name="pw" type="password" placeholder="كلمة السر" dir="ltr" autocomplete="current-password" required>
+  <button class="btn pri" style="height:42px">فوت</button><p class="err" role="alert"></p></form></div>`;
+}
+
+/* ---------- actions ---------- */
+const find = (list, id) => list?.find(x => String(x.id) === String(id));
+async function act(a, id, name) {
+  if (a === 'refresh') { if (S.view === 'overview') S.stats = null; return load(S.view, true); }
+  if (a === 'logout') { await sb.auth.signOut(); location.reload(); return; }
+  const confirmText = { ban: `تحظر ${name}؟ ما رح يقدر ينشر أو يحكي.`, admin: `تخلّي ${name} مشرف؟ رح يشوف كل شي ويقدر يحذف ويحظر.`, unadmin: `تشيل الإشراف عن ${name}؟`, delpost: 'تحذف هالمنشور؟ ما فيه رجعة.', delmsg: 'تحذف هالرسالة؟', delcmt: 'تحذف هالتعليق؟', delcrew: `تحذف طايفة «${name}» مع كل رسائلها ومنشوراتها وصورها؟ ما فيه رجعة.`, rdelpost: 'تحذف المنشور المبلّغ عنه وتسكّر البلاغ؟', rdelmsg: 'تحذف الرسالة المبلّغ عنها وتسكّر البلاغ؟' }[a];
+  if (confirmText && !confirm(confirmText)) return;
+  try {
+    if (a === 'ban' || a === 'unban') { ok(await sb.rpc('admin_set_banned', { u: id, b: a === 'ban' })); toast(a === 'ban' ? 'انحظر' : 'انفك الحظر'); S.users = null; S.reports = null; }
+    else if (a === 'admin' || a === 'unadmin') { ok(await sb.rpc('admin_set_admin', { u: id, v: a === 'admin' })); toast('تم'); S.users = null; }
+    else if (a === 'delpost') { const path = ok(await sb.rpc('admin_delete_post', { p: +id })); if (path) await removePhotos([path]); toast('انحذف'); S.posts = null; }
+    else if (a === 'delmsg') { ok(await sb.rpc('admin_delete_message', { m: +id })); toast('انحذفت'); S.msgs = null; }
+    else if (a === 'delcmt') { ok(await sb.rpc('admin_delete_comment', { c: +id })); toast('انحذف'); S.cmts = null; }
+    else if (a === 'delcrew') { const paths = ok(await sb.rpc('admin_delete_crew', { c: id })); await removePhotos(paths || []); toast('انحذفت الطايفة'); S.crews = null; }
+    else if (a === 'resolve') { ok(await sb.rpc('admin_resolve_report', { r: +id })); toast('تسكّر'); S.reports = null; }
+    else if (a === 'rdelpost' || a === 'rdelmsg') {
+      const r = find(S.reports, id);
+      if (a === 'rdelpost') { const path = ok(await sb.rpc('admin_delete_post', { p: r.post_id })); if (path) await removePhotos([path]); }
+      else ok(await sb.rpc('admin_delete_message', { m: r.message_id }));
+      ok(await sb.rpc('admin_resolve_report', { r: r.id }));
+      toast('انحذف وتسكّر البلاغ'); S.reports = null;
+    }
+    S.stats = null; S.recentLog = null; S.log = null;
+    render();
+  } catch (e) { fail(e); }
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-a],[data-rf],[data-sw]');
+  if (!b) return;
+  if (b.dataset.rf) { S.rfilter = b.dataset.rf; S.reports = null; return render(); }
+  if (b.dataset.sw) { S.status = { ...S.status, [b.dataset.sw]: !S.status[b.dataset.sw] }; b.querySelector('.tog').classList.toggle('on'); return; }
+  act(b.dataset.a, b.dataset.id, b.dataset.name);
+});
+document.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  try {
+    if (f.id === 'lform') return login(f);
+    if (f.id === 'uform') { S.uq = f.elements.q.value; S.users = null; return render(); }
+    if (f.id === 'mform') { S.mq = f.elements.q.value; S.msgs = null; return render(); }
+    if (f.id === 'aform') {
+      const msg = f.elements.msg.value.trim();
+      if (!msg || !confirm('تبعت هالإشعار لكل الناس؟')) return;
+      const n = ok(await sb.rpc('admin_announce', { msg }));
+      f.reset(); toast(`انبعت لـ ${num(n)} شخص`); S.recentLog = null; S.log = null; S.stats = null;
+    }
+    if (f.id === 'sform') {
+      ok(await sb.rpc('admin_update_settings', { m: S.status.maintenance, s: S.status.signups_open, a: f.elements.announcement.value }));
+      toast('انحفظت الإعدادات'); S.status = null; S.log = null; S.stats = null; render();
+    }
+  } catch (err) { fail(err); }
+});
+async function login(f) {
+  const err = f.querySelector('.err'), btn = f.querySelector('button');
+  btn.disabled = true; err.textContent = '';
+  let email = f.elements.id.value.trim();
+  const pw = f.elements.pw.value;
+  if (!email.includes('@')) {
+    const r = await sb.rpc('login_email', { u: email, p: pw });
+    if (r.error) { btn.disabled = false; err.textContent = r.error.code === 'P0429' ? 'محاولات كتير، جرّب بعد ربع ساعة' : 'ما زبط'; return; }
+    email = r.data;
+  }
+  const r = email ? await sb.auth.signInWithPassword({ email, password: pw }) : { error: {} };
+  if (r.error) { btn.disabled = false; err.textContent = 'الإيميل أو اسم المستخدم أو كلمة السر غلط'; return; }
+  await start();
+}
+
+async function start() {
+  const { data } = await sb.auth.getSession();
+  S.session = data.session;
+  if (S.session) {
+    S.me = ok(await sb.from('profiles').select('id,name,username,is_admin').eq('id', S.session.user.id).maybeSingle());
+    if (S.me?.is_admin) S.owner = !!ok(await sb.rpc('is_owner'));
+  }
+  S.view = VIEWS.some(x => x[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'overview';
+  render();
+}
+window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (VIEWS.some(x => x[0] === v)) { S.view = v; render(); window.scrollTo(0, 0); } });
+start().catch((e) => { console.error(e); root.innerHTML = `<div class="login"><p>ما زبط التحميل. <button class="btn" onclick="location.reload()">جرّب كمان مرة</button></p></div>`; });
+</script>
+</body>
+</html>

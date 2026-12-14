@@ -1,6 +1,6 @@
 // Real backend for Tayfa: email sign-in, crews with invite links, live crew chat,
 // photo posts with likes and comments, report and block.
-// index.html loads it only when config.js has a Supabase URL and anon key; without them Tayfa stays the demo.
+// index.html loads it when config.js has a Supabase URL and anon key.
 const cfg = window.TAYFA_CONFIG || {};
 const A = window.Tayfa;
 
@@ -125,7 +125,7 @@ async function loadPosts() {
 const USER_RE = /^[a-z0-9._]{3,30}$/;
 const authShell = (inner, foot) => `<div class="auth fade"><div class="auth-box">
   <div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:8px">${A.appIcon(64)}<div class="logo" style="font-size:28px;font-weight:600">${t('brand')}</div></div>
-  ${inner}</div>${foot ? `<div class="auth-box" style="text-align:center;font-size:14px;flex-direction:row;justify-content:center;gap:6px">${foot}</div>` : ''}</div>`;
+  ${inner}</div>${foot ? `<div class="auth-box" style="text-align:center;font-size:14px;flex-direction:row;justify-content:center;gap:6px">${foot}</div>` : ''}${A.langSelect()}</div>`;
 const field = (name, label, attrs = '') => {
   const input = `<input class="sel" name="${name}" placeholder="${label}" aria-label="${label}" ${attrs}>`;
   if (!attrs.includes('type="password"')) return input;
@@ -176,7 +176,6 @@ A.R.welcome = () => authShell(`<p class="b" style="margin:0;text-align:center;fo
   ${field('name', t('full_name'), `maxlength="40" required autocomplete="name" value="${esc(st.profile?.name || '')}"`)}
   ${unameField(st.profile?.username || '')}
   <p class="mu" style="margin:0;font-size:12px">${t('user_rules')}</p>
-  ${A.S.student ? `<p class="mu" style="margin:0">${esc(A.uniName())} · ${t('mj_' + A.S.major)} · ${t('year_n', { n: num(A.S.year) })}</p>` : ''}
   <button class="btn pri">${t('start')}</button>${errLine}</form>`);
 
 A.R.crews = () => {
@@ -249,8 +248,6 @@ A.R.post = () => {
   <button class="btn pri" data-rl-act="publish" ${d.blob && !st.busy ? '' : 'disabled style="opacity:.5"'}>${t('publish')}</button></div>`;
 };
 
-const origSettings = A.R.settings;
-A.R.settings = () => origSettings().replace(/<\/div>\s*$/, `${st.profile?.is_admin ? `<a class="btn pri" href="#admin">${t('admin')}</a>` : ''}<button class="btn sec" data-rl-act="logout">${t('logout')}</button></div>`);
 
 /* ---------- profile ---------- */
 async function loadMine() {
@@ -334,8 +331,6 @@ A.view.addEventListener('input', (e) => {
   }, 400);
 });
 
-const settingsWithAdmin = A.R.settings;
-A.R.settings = () => settingsWithAdmin().replace(`<button class="btn sec" data-rl-act="logout">`, `<button class="btn sec" data-rl-act="changePw">${t('change_pw')}</button><button class="btn sec" data-rl-act="logout">`);
 
 Object.assign(A.T, {
   show_pw: ["إظهار", "Show", "Göster", "Nîşan bide", "نمایش", "Показать", "Afficher", "दिखाएँ"],
@@ -652,7 +647,7 @@ async function admLoad() {
 
 A.R.admin = () => {
   const tabs = ['overview', 'reports', 'users'].map(k => `<button class="chip ${adm.tab === k ? 'on' : ''}" data-adm-tab="${k}">${t('ad_' + k)}</button>`).join('');
-  const top = `${head(t('admin'), 'settings')}<div class="pad"><div class="row" style="gap:8px;flex-wrap:wrap">${tabs}</div>`;
+  const top = `${head(t('admin'), 'settings')}<div class="pad"><a class="btn pri" href="admin.html">${t('open_dash')}</a><div class="row" style="gap:8px;flex-wrap:wrap">${tabs}</div>`;
   const data = adm.tab === 'overview' ? adm.stats : adm.tab === 'reports' ? adm.reports : adm.users;
   if (!data) { once('adm-' + adm.tab, admLoad); return top + `<p class="mu">${t('loading')}</p></div>`; }
 
@@ -703,7 +698,7 @@ A.view.addEventListener('click', async (e) => {
     } else if (act === 'delpost') {
       const r = adm.reports.find(x => x.id === +id);
       if (r.posts?.image_path) await st.sb.storage.from('photos').remove([r.posts.image_path]);
-      const { error } = await st.sb.from('posts').delete().eq('id', r.post_id);
+      const { error } = await st.sb.rpc('admin_delete_post', { p: r.post_id }); // logged in the owner's action log
       if (error) throw error;
       await st.sb.rpc('admin_resolve_report', { r: r.id });
       st.posts = null;
@@ -749,6 +744,3 @@ init().catch((e) => {
   A.view.innerHTML = `<div class="pad" style="padding-top:60px;text-align:center"><p>${t('failed')}</p><button class="btn pri" onclick="location.reload()">${t('back')}</button></div>`;
 });
 
-// the demo security page has a pretend password form; in real mode it opens the real one
-const demoSecurity = A.R.security;
-A.R.security = () => demoSecurity().replace(/<form data-form="pw"[\s\S]*?<\/form>/, `<button class="btn pri" data-rl-act="changePw">${t('change_pw')}</button>`);
