@@ -125,7 +125,22 @@ const USER_RE = /^[a-z0-9._]{3,30}$/;
 const authShell = (inner, foot) => `<div class="auth fade"><div class="auth-box">
   <div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:8px">${A.appIcon(64)}<div class="logo" style="font-size:28px;font-weight:600">${t('brand')}</div></div>
   ${inner}</div>${foot ? `<div class="auth-box" style="text-align:center;font-size:14px;flex-direction:row;justify-content:center;gap:6px">${foot}</div>` : ''}</div>`;
-const field = (name, label, attrs = '') => `<input class="sel" name="${name}" placeholder="${label}" aria-label="${label}" ${attrs}>`;
+const field = (name, label, attrs = '') => {
+  const input = `<input class="sel" name="${name}" placeholder="${label}" aria-label="${label}" ${attrs}>`;
+  if (!attrs.includes('type="password"')) return input;
+  // Show / Hide toggle, like Instagram
+  return `<div dir="ltr" style="position:relative">${input.replace('class="sel"', 'class="sel" style="padding-inline-end:72px"')}<button type="button" class="pw-eye" data-pw-eye aria-pressed="false">${t('show_pw')}</button></div>`;
+};
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-pw-eye]');
+  if (!b) return;
+  const inp = b.parentElement.querySelector('input');
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  b.textContent = t(show ? 'hide_pw' : 'show_pw');
+  b.setAttribute('aria-pressed', String(show));
+  inp.focus();
+});
 const errLine = `<p class="auth-err" role="alert" style="margin:0;color:#E5484D;font-size:13px;text-align:center;min-height:1em"></p>`;
 const unameField = (value = '') => `<div style="position:relative">${field('username', t('username'), `dir="ltr" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false" required data-rl-uname value="${esc(value)}"`)}<span class="uname-ok" aria-live="polite" style="position:absolute;inset-inline-end:14px;top:12px;font-size:14px"></span></div>`;
 
@@ -322,6 +337,8 @@ const settingsWithAdmin = A.R.settings;
 A.R.settings = () => settingsWithAdmin().replace(`<button class="btn sec" data-rl-act="logout">`, `<button class="btn sec" data-rl-act="changePw">${t('change_pw')}</button><button class="btn sec" data-rl-act="logout">`);
 
 Object.assign(A.T, {
+  show_pw: ["إظهار", "Show", "Göster", "Nîşan bide", "نمایش", "Показать", "Afficher", "दिखाएँ"],
+  hide_pw: ["إخفاء", "Hide", "Gizle", "Veşêre", "پنهان", "Скрыть", "Masquer", "छिपाएँ"],
   id_field: ["الإيميل أو اسم المستخدم", "Email or username", "E-posta veya kullanıcı adı", "E-peyam an navê bikarhêner", "ایمیل یا نام کاربری", "Почта или имя пользователя", "E-mail ou nom d'utilisateur", "ईमेल या यूज़रनेम"],
   password: ["كلمة السر", "Password", "Şifre", "Şîfre", "رمز عبور", "Пароль", "Mot de passe", "पासवर्ड"],
   login_btn: ["فوت", "Log in", "Giriş yap", "Têkeve", "ورود", "Войти", "Se connecter", "लॉग इन"],
