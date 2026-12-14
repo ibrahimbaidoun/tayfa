@@ -1,9 +1,9 @@
 // In-memory stand-in for supabase-js, for testing the real-mode screens without a project.
 // Turn it on in the browser console with localStorage.tayfa_fake = 'admin' (or 'user'), then reload.
 // It answers only the queries real.js makes; it does not enforce security rules (supabase/rls-test.cjs covers those).
-const me = { id: 'u-me', name: 'Ibrahim', uni: 'Istanbul University', is_admin: localStorage.tayfa_fake === 'admin', banned: localStorage.tayfa_fake === 'banned' };
+const me = { id: 'u-me', name: 'Ibrahim', username: 'ibrahim', uni: 'Istanbul University', is_admin: localStorage.tayfa_fake === 'admin', banned: localStorage.tayfa_fake === 'banned' };
 const db = {
-  profiles: [me, { id: 'u-majd', name: 'Majd', uni: 'Damascus University', is_admin: false, banned: false }, { id: 'u-lin', name: 'Lin', uni: '', is_admin: false, banned: false }],
+  profiles: [me, { id: 'u-majd', name: 'Majd', username: 'majd', uni: 'Damascus University', is_admin: false, banned: false }, { id: 'u-lin', name: 'Lin', uni: '', is_admin: false, banned: false }],
   crews: [{ id: 'c-1', name: 'Karaköy crew', invite_code: 'abc123', created_by: 'u-me' }],
   members: [{ crew_id: 'c-1', user_id: 'u-me' }, { crew_id: 'c-1', user_id: 'u-majd' }],
   messages: [{ id: 1, crew_id: 'c-1', user_id: 'u-majd', body: 'Tonight at 8?', created_at: new Date().toISOString() }],
@@ -79,6 +79,8 @@ function run(table, f) {
 }
 
 const rpc = {
+  username_available: ({ u }) => !db.profiles.some(p => p.username === u.toLowerCase()),
+  login_email: ({ u, p }) => (u.toLowerCase() === me.username && p === 'secret1' ? 'me@example.com' : null),
   join_crew: ({ code }) => { const c = db.crews.find(x => x.invite_code === code); if (!c) throw 0; db.members.push({ crew_id: c.id, user_id: me.id }); return c.id; },
   admin_stats: () => ({ users: db.profiles.length, new_users: 2, crews: db.crews.length, posts: db.posts.length, messages: db.messages.length, reports: db.reports.filter(r => !r.resolved).length, banned: db.profiles.filter(p => p.banned).length }),
   admin_set_banned: ({ u, b }) => { db.profiles.find(p => p.id === u).banned = b; return null; },
@@ -91,6 +93,10 @@ export function createClient() {
     auth: {
       getSession: async () => ({ data: { session: sessionStorage.tayfa_fake_out ? null : session } }),
       onAuthStateChange: () => {}, signInWithOtp: async () => ({ error: null }),
+      // password for the fake account is secret1
+      signInWithPassword: async ({ email, password }) => email === 'me@example.com' && password === 'secret1' ? (delete sessionStorage.tayfa_fake_out, { data: { session }, error: null }) : { data: {}, error: { message: 'Invalid login credentials' } },
+      signUp: async ({ email, options }) => { if (email === 'me@example.com') return { data: {}, error: { message: 'User already registered' } }; Object.assign(me, { name: options.data.name, username: options.data.username }); delete sessionStorage.tayfa_fake_out; return { data: { session }, error: null }; },
+      resetPasswordForEmail: async () => ({ error: null }), updateUser: async () => ({ error: null }),
       verifyOtp: async ({ token }) => token === '123456' ? (delete sessionStorage.tayfa_fake_out, { data: { session }, error: null }) : { data: {}, error: { message: 'bad' } },
       signOut: async () => { sessionStorage.tayfa_fake_out = '1'; },
     },

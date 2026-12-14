@@ -32,11 +32,11 @@ Object.assign(A.T, {
   bad_invite: ["كود الدعوة مو صحيح", "That invite code isn't valid", "Davet kodu geçersiz", "Koda vexwendinê ne derbasdar e", "کد دعوت معتبر نیست", "Неверный код приглашения", "Code d'invitation invalide", "इनवाइट कोड सही नहीं है"],
   loading: ["عم يحمّل…", "Loading…", "Yükleniyor…", "Tê barkirin…", "در حال بارگذاری…", "Загрузка…", "Chargement…", "लोड हो रहा है…"],
 });
-A.NOTABS.push('login', 'welcome');
+A.NOTABS.push('login', 'welcome', 'newpass');
 
 const st = { sb: null, session: null, profile: null, crews: null, crewId: A.store.get('crew', null),
   msgs: {}, names: {}, chan: null, chanCrew: null, posts: null, liked: new Set(), urls: {},
-  loginEmail: '', busy: false, draft: { blob: null, url: null, cap: '' }, loading: new Set() };
+  authMode: 'login', recovery: false, mine: null, busy: false, draft: { blob: null, url: null, cap: '' }, loading: new Set() };
 
 const { t, esc, num, I, head, toast, openSheet, closeSheet, render } = A;
 const on = (name) => (location.hash.slice(1) || 'feed').split('-')[0] === name;
@@ -120,23 +120,48 @@ async function loadPosts() {
 }
 
 /* ---------- screens ---------- */
+// Instagram-style accounts: email + password, log in with email or username
+const USER_RE = /^[a-z0-9._]{3,30}$/;
+const authShell = (inner, foot) => `<div class="auth fade"><div class="auth-box">
+  <div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:8px">${A.appIcon(64)}<div class="logo" style="font-size:28px;font-weight:600">${t('brand')}</div></div>
+  ${inner}</div>${foot ? `<div class="auth-box" style="text-align:center;font-size:14px;flex-direction:row;justify-content:center;gap:6px">${foot}</div>` : ''}</div>`;
+const field = (name, label, attrs = '') => `<input class="sel" name="${name}" placeholder="${label}" aria-label="${label}" ${attrs}>`;
+const errLine = `<p class="auth-err" role="alert" style="margin:0;color:#E5484D;font-size:13px;text-align:center;min-height:1em"></p>`;
+const unameField = (value = '') => `<div style="position:relative">${field('username', t('username'), `dir="ltr" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false" required data-rl-uname value="${esc(value)}"`)}<span class="uname-ok" aria-live="polite" style="position:absolute;inset-inline-end:14px;top:12px;font-size:14px"></span></div>`;
+
 A.R.login = () => {
-  const codeStep = !!st.loginEmail;
-  return `<div class="pad fade" style="padding-top:48px;min-height:100%">
-  <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px">${A.appIcon(72)}
-  <h1 style="margin:0;font-size:24px;font-weight:600">${t('login_title')}</h1>
-  ${codeStep ? `<p class="mu" style="margin:0">${t('code_sent', { x: `<bdi dir="ltr">${esc(st.loginEmail)}</bdi>` })}</p>` : ''}</div>
-  ${codeStep
-    ? `<form data-rform="code" style="display:flex;flex-direction:column;gap:12px"><label class="lbl">${t('enter_code')}<input class="sel" name="code" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="10" required style="text-align:center;font-size:22px;letter-spacing:4px"></label><button class="btn pri" ${st.busy ? 'disabled' : ''}>${t('verify')}</button><button type="button" class="btn sec" data-rl-act="otherEmail">${t('other_email')}</button></form>`
-    : `<form data-rform="email" style="display:flex;flex-direction:column;gap:12px"><label class="lbl">${t('email')}<input class="sel" name="email" type="email" autocomplete="email" dir="ltr" required style="text-align:end"></label><button class="btn pri" ${st.busy ? 'disabled' : ''}>${t('send_code')}</button></form>`}
-  </div>`;
+  const m = st.authMode;
+  if (m === 'signup') return authShell(`<p class="mu" style="margin:0 0 4px;text-align:center;font-size:15px">${t('signup_sub')}</p>
+    <form data-rform="signup" class="auth-form">
+      ${field('email', t('email'), 'type="email" autocomplete="email" dir="ltr" required')}
+      ${field('name', t('full_name'), 'maxlength="40" autocomplete="name" required')}
+      ${unameField()}
+      ${field('password', t('password'), 'type="password" autocomplete="new-password" minlength="6" required dir="ltr"')}
+      <p class="mu" style="margin:0;font-size:12px">${t('user_rules')}</p>
+      <button class="btn pri">${t('signup_btn')}</button>${errLine}</form>`,
+    `<span>${t('have_account')}</span><button class="b logo" data-rl-act="mode-login">${t('login_link')}</button>`);
+  if (m === 'forgot') return authShell(`<p class="mu" style="margin:0 0 4px;text-align:center;font-size:15px">${t('forgot_sub')}</p>
+    <form data-rform="forgot" class="auth-form">${field('email', t('email'), 'type="email" autocomplete="email" dir="ltr" required')}<button class="btn pri">${t('send_link')}</button>${errLine}</form>`,
+    `<button class="b logo" data-rl-act="mode-login">${t('back_login')}</button>`);
+  return authShell(`<form data-rform="login" class="auth-form">
+      ${field('id', t('id_field'), 'autocomplete="username" dir="ltr" autocapitalize="none" spellcheck="false" required')}
+      ${field('password', t('password'), 'type="password" autocomplete="current-password" required dir="ltr"')}
+      <button class="btn pri">${t('login_btn')}</button>${errLine}</form>
+      <button class="mu" style="align-self:center;font-size:13px" data-rl-act="mode-forgot">${t('forgot')}</button>`,
+    `<span>${t('no_account')}</span><button class="b logo" data-rl-act="mode-signup">${t('signup_link')}</button>`);
 };
 
-A.R.welcome = () => `<div class="pad fade" style="padding-top:48px;min-height:100%">
-  <h1 style="margin:0;font-size:24px;font-weight:600">${t('profile_title')}</h1>
-  <form data-rform="profile" style="display:flex;flex-direction:column;gap:12px"><label class="lbl">${t('your_name')}<input class="sel" name="name" maxlength="40" required autocomplete="given-name"></label>
+A.R.newpass = () => authShell(`<p class="b" style="margin:0;text-align:center;font-size:17px">${t('new_pw')}</p>
+  <form data-rform="newpass" class="auth-form">${field('password', t('new_pw'), 'type="password" autocomplete="new-password" minlength="6" required dir="ltr"')}<button class="btn pri">${t('save_pw')}</button>${errLine}</form>`);
+
+// also asks people who signed up before usernames existed to pick one
+A.R.welcome = () => authShell(`<p class="b" style="margin:0;text-align:center;font-size:17px">${t('profile_title')}</p>
+  <form data-rform="profile" class="auth-form">
+  ${field('name', t('full_name'), `maxlength="40" required autocomplete="name" value="${esc(st.profile?.name || '')}"`)}
+  ${unameField(st.profile?.username || '')}
+  <p class="mu" style="margin:0;font-size:12px">${t('user_rules')}</p>
   ${A.S.student ? `<p class="mu" style="margin:0">${esc(A.uniName())} · ${t('mj_' + A.S.major)} · ${t('year_n', { n: num(A.S.year) })}</p>` : ''}
-  <button class="btn pri">${t('start')}</button></form></div>`;
+  <button class="btn pri">${t('start')}</button>${errLine}</form>`);
 
 A.R.crews = () => {
   if (!st.crews) { once('crews', loadCrews); return head(t('my_crews')) + loadingView(); }
@@ -211,6 +236,126 @@ A.R.post = () => {
 const origSettings = A.R.settings;
 A.R.settings = () => origSettings().replace(/<\/div>\s*$/, `${st.profile?.is_admin ? `<a class="btn pri" href="#admin">${t('admin')}</a>` : ''}<button class="btn sec" data-rl-act="logout">${t('logout')}</button></div>`);
 
+/* ---------- profile ---------- */
+async function loadMine() {
+  const { data, error } = await st.sb.from('posts').select('id,image_path,caption,created_at').eq('user_id', uid()).order('created_at', { ascending: false }).limit(60);
+  if (error) throw error;
+  st.mine = data;
+  if (data.length) {
+    const { data: s } = await st.sb.storage.from('photos').createSignedUrls(data.map(p => p.image_path), 3600);
+    (s || []).forEach(x => { if (x.signedUrl) st.urls[x.path] = x.signedUrl; });
+  }
+}
+
+A.R.profile = () => {
+  const p = st.profile;
+  if (!st.mine) once('mine', loadMine);
+  if (!st.crews) once('crews', loadCrews);
+  const stat = (n, k) => `<div style="text-align:center"><div class="b" style="font-size:18px;font-variant-numeric:tabular-nums">${n == null ? '–' : num(n)}</div><div class="mu">${t(k)}</div></div>`;
+  return `<div class="hd"><h1><bdi dir="ltr">${esc(p.username)}</bdi></h1>${p.is_admin ? `<a class="chip" href="#admin">${t('admin')}</a>` : ''}<a class="ib" href="#settings" aria-label="${t('settings')}">${I('gear')}</a></div>
+  <div class="pad">
+    <div class="row" style="gap:24px">${rav(p.id, p.name, 84)}<div class="f1" style="display:flex;justify-content:space-around">${stat(st.mine?.length, 'posts_n')}${stat(st.crews?.length, 'crews_n')}</div></div>
+    <div><div class="b"><bdi>${esc(p.name)}</bdi></div>${p.uni ? `<div class="mu"><bdi>${esc(p.uni)}</bdi></div>` : ''}</div>
+    <div class="g2"><button class="btn sec" data-rl-act="editProfile">${t('edit_profile')}</button><a class="btn sec" href="#crews">${t('my_crews')}</a></div>
+    ${!st.mine ? `<p class="mu">${t('loading')}</p>` : !st.mine.length
+      ? `<div class="card" style="flex-direction:column;align-items:stretch;text-align:center"><p class="mu" style="margin:0">${t('no_my_posts')}</p><a class="btn pri" href="#post">${t('new_post')}</a></div>`
+      : `<div class="pgrid">${st.mine.map(x => `<div>${st.urls[x.image_path] ? `<img src="${esc(st.urls[x.image_path])}" alt="${esc(x.caption || '')}" loading="lazy">` : ''}</div>`).join('')}</div>`}
+  </div>`;
+};
+
+function openProfileEdit() {
+  const p = st.profile;
+  openSheet(`<div class="b" style="font-size:18px">${t('edit_profile')}</div>
+    <form data-rl-pform class="auth-form">
+      <label class="lbl">${t('full_name')}<input class="sel" name="name" maxlength="40" required value="${esc(p.name)}"></label>
+      <label class="lbl">${t('username')}<input class="sel" name="username" dir="ltr" maxlength="30" required autocapitalize="none" spellcheck="false" value="${esc(p.username)}"></label>
+      <p class="mu" style="margin:0;font-size:12px">${t('user_rules')}</p>
+      <button class="btn pri">${t('save')}</button>${errLine}</form>`);
+}
+
+function openPwChange() {
+  openSheet(`<div class="b" style="font-size:18px">${t('change_pw')}</div>
+    <form data-rl-pwform class="auth-form">${field('password', t('new_pw'), 'type="password" autocomplete="new-password" minlength="6" required dir="ltr"')}<button class="btn pri">${t('save_pw')}</button>${errLine}</form>`);
+}
+
+A.sheetIn.addEventListener('submit', async (e) => {
+  const f = e.target;
+  if (f.dataset.rlPform == null && f.dataset.rlPwform == null) return;
+  e.preventDefault();
+  const btn = f.querySelector('button.pri'), err = f.querySelector('.auth-err');
+  const say = (k) => { btn.disabled = false; err.textContent = t(k); };
+  btn.disabled = true;
+  if (f.dataset.rlPwform != null) {
+    const pw = f.elements.password.value;
+    if (pw.length < 6) return say('pw_short');
+    const { error } = await st.sb.auth.updateUser({ password: pw });
+    if (error) return say(/different|same/i.test(error.message) ? 'pw_same' : 'failed');
+    closeSheet(); toast(t('pw_ok')); return;
+  }
+  const name = f.elements.name.value.trim(), username = f.elements.username.value.trim().toLowerCase();
+  if (!name) return say('failed');
+  if (!USER_RE.test(username)) return say('user_rules');
+  const { error } = await st.sb.from('profiles').update({ name, username }).eq('id', uid());
+  if (error) return say(error.code === '23505' ? 'user_taken' : 'failed');
+  Object.assign(st.profile, { name, username }); st.names[uid()] = name;
+  closeSheet(); toast(t('saved')); render();
+});
+
+// username field: lowercase as you type, then show whether it is free
+let unameTimer;
+A.view.addEventListener('input', (e) => {
+  const el = e.target;
+  if (el.dataset.rlUname == null) return;
+  const v = el.value.toLowerCase().replace(/\s/g, '');
+  if (v !== el.value) el.value = v;
+  const mark = el.parentElement.querySelector('.uname-ok');
+  mark.textContent = '';
+  clearTimeout(unameTimer);
+  if (!USER_RE.test(v) || v === st.profile?.username) return;
+  unameTimer = setTimeout(async () => {
+    const { data } = await st.sb.rpc('username_available', { u: v });
+    if (el.value === v) { mark.textContent = data ? '✓' : '✗'; mark.style.color = data ? 'var(--q3)' : '#E5484D'; mark.title = t(data ? 'user_free' : 'user_taken'); }
+  }, 400);
+});
+
+const settingsWithAdmin = A.R.settings;
+A.R.settings = () => settingsWithAdmin().replace(`<button class="btn sec" data-rl-act="logout">`, `<button class="btn sec" data-rl-act="changePw">${t('change_pw')}</button><button class="btn sec" data-rl-act="logout">`);
+
+Object.assign(A.T, {
+  id_field: ["الإيميل أو اسم المستخدم", "Email or username", "E-posta veya kullanıcı adı", "E-peyam an navê bikarhêner", "ایمیل یا نام کاربری", "Почта или имя пользователя", "E-mail ou nom d'utilisateur", "ईमेल या यूज़रनेम"],
+  password: ["كلمة السر", "Password", "Şifre", "Şîfre", "رمز عبور", "Пароль", "Mot de passe", "पासवर्ड"],
+  login_btn: ["فوت", "Log in", "Giriş yap", "Têkeve", "ورود", "Войти", "Se connecter", "लॉग इन"],
+  forgot: ["نسيت كلمة السر؟", "Forgot password?", "Şifreni mi unuttun?", "Şîfre ji bîr kir?", "رمز را فراموش کردی؟", "Забыли пароль?", "Mot de passe oublié ?", "पासवर्ड भूल गए?"],
+  no_account: ["ما عندك حساب؟", "Don't have an account?", "Hesabın yok mu?", "Hesabê te tune?", "حساب نداری؟", "Нет аккаунта?", "Pas de compte ?", "अकाउंट नहीं है?"],
+  signup_link: ["سجّل", "Sign up", "Kaydol", "Tomar bibe", "ثبت‌نام", "Регистрация", "S'inscrire", "साइन अप"],
+  have_account: ["عندك حساب؟", "Have an account?", "Hesabın var mı?", "Hesabê te heye?", "حساب داری؟", "Уже есть аккаунт?", "Déjà un compte ?", "अकाउंट है?"],
+  login_link: ["فوت", "Log in", "Giriş yap", "Têkeve", "ورود", "Войти", "Se connecter", "लॉग इन"],
+  signup_sub: ["سجّل لتشوف شو عم تعمل طايفتك", "Sign up to see what your crew is up to", "Ekibinin neler yaptığını görmek için kaydol", "Tomar bibe da bibînî koma te çi dike", "ثبت‌نام کن تا ببینی گروهت چه می‌کند", "Зарегистрируйся и смотри, чем занята твоя компания", "Inscris-toi pour voir ce que fait ta bande", "देखने के लिए साइन अप करें कि आपका ग्रुप क्या कर रहा है"],
+  full_name: ["الاسم الكامل", "Full name", "Ad soyad", "Navê temam", "نام کامل", "Полное имя", "Nom complet", "पूरा नाम"],
+  username: ["اسم المستخدم", "Username", "Kullanıcı adı", "Navê bikarhêner", "نام کاربری", "Имя пользователя", "Nom d'utilisateur", "यूज़रनेम"],
+  signup_btn: ["أنشئ حساب", "Sign up", "Kaydol", "Hesab çêke", "ثبت‌نام", "Зарегистрироваться", "S'inscrire", "साइन अप करें"],
+  user_rules: ["اسم المستخدم: حروف إنجليزية صغيرة وأرقام و . و _ ، من 3 لـ 30", "Username: lowercase letters, numbers, . and _, 3 to 30 long", "Kullanıcı adı: küçük harf, rakam, . ve _, 3–30 karakter", "Navê bikarhêner: tîpên biçûk, hejmar, . û _, 3 heta 30", "نام کاربری: حروف کوچک انگلیسی، عدد، . و _، ۳ تا ۳۰", "Имя: строчные латинские буквы, цифры, . и _, от 3 до 30", "Nom d'utilisateur : minuscules, chiffres, . et _, 3 à 30", "यूज़रनेम: छोटे अक्षर, अंक, . और _, 3 से 30"],
+  user_taken: ["اسم المستخدم مأخوذ، جرّب غيره", "That username is taken", "Bu kullanıcı adı alınmış", "Ev nav hatiye girtin", "این نام کاربری گرفته شده", "Это имя уже занято", "Ce nom est déjà pris", "यह यूज़रनेम ले लिया गया है"],
+  user_free: ["متاح", "Available", "Uygun", "Vala ye", "آزاد است", "Свободно", "Disponible", "उपलब्ध"],
+  email_taken: ["في حساب بهالإيميل، فوت بدل ما تسجّل", "There's already an account with this email, log in instead", "Bu e-postayla bir hesap var, giriş yap", "Bi vê e-peyamê hesab heye, têkeve", "با این ایمیل حساب هست، وارد شو", "С этой почтой уже есть аккаунт, войди", "Un compte existe déjà avec cet e-mail, connecte-toi", "इस ईमेल से अकाउंट है, लॉग इन करें"],
+  pw_short: ["كلمة السر لازم تكون 6 أحرف أو أكتر", "Password needs at least 6 characters", "Şifre en az 6 karakter olmalı", "Şîfre herî kêm 6 tîp", "رمز حداقل ۶ کاراکتر", "Пароль от 6 символов", "6 caractères minimum", "पासवर्ड कम से कम 6 अक्षर"],
+  pw_same: ["هي نفس كلمة السر القديمة", "That's your current password", "Bu zaten mevcut şifren", "Ev şîfreya te ya niha ye", "این همان رمز فعلی است", "Это текущий пароль", "C'est ton mot de passe actuel", "यह मौजूदा पासवर्ड है"],
+  bad_login: ["الإيميل أو اسم المستخدم أو كلمة السر غلط", "Wrong email, username or password", "E-posta, kullanıcı adı veya şifre yanlış", "E-peyam, nav an şîfre şaş e", "ایمیل، نام کاربری یا رمز اشتباه است", "Неверная почта, имя или пароль", "E-mail, nom ou mot de passe incorrect", "ईमेल, यूज़रनेम या पासवर्ड गलत"],
+  too_many: ["محاولات كتير، جرّب بعد ربع ساعة", "Too many tries, wait 15 minutes", "Çok fazla deneme, 15 dakika bekle", "Pir ceribandin, 15 deqîqe bisekine", "تلاش زیاد، ۱۵ دقیقه صبر کن", "Слишком много попыток, подожди 15 минут", "Trop d'essais, attends 15 minutes", "बहुत कोशिशें, 15 मिनट रुकें"],
+  check_email: ["بعتنالك إيميل تأكيد، افتحه وبعدين فوت", "We sent a confirmation email, open it and then log in", "Onay e-postası gönderdik, açıp giriş yap", "Me e-peyama pejirandinê şand, veke û têkeve", "ایمیل تأیید فرستادیم، بازش کن و وارد شو", "Мы отправили письмо, подтверди и войди", "E-mail de confirmation envoyé, ouvre-le puis connecte-toi", "पुष्टि ईमेल भेजा, खोलें फिर लॉग इन करें"],
+  forgot_sub: ["اكتب إيميلك ومنبعتلك رابط لتغيير كلمة السر", "Enter your email and we'll send you a link to reset your password", "E-postanı yaz, şifre sıfırlama bağlantısı gönderelim", "E-peyama xwe binivîse, em girêdanekê bişînin", "ایمیلت را بنویس تا لینک تغییر رمز بفرستیم", "Введи почту, пришлём ссылку для сброса", "Saisis ton e-mail pour recevoir un lien", "ईमेल डालें, रीसेट लिंक भेजेंगे"],
+  send_link: ["ابعت الرابط", "Send link", "Bağlantı gönder", "Girêdanê bişîne", "ارسال لینک", "Отправить ссылку", "Envoyer le lien", "लिंक भेजें"],
+  back_login: ["رجوع لتسجيل الدخول", "Back to log in", "Girişe dön", "Vegere têketinê", "بازگشت به ورود", "Назад ко входу", "Retour à la connexion", "लॉग इन पर वापस"],
+  reset_sent: ["إذا في حساب بهالإيميل، بعتنالو رابط", "If an account uses this email, we sent it a link", "Bu e-postayla hesap varsa bağlantı gönderdik", "Ger hesab hebe, me girêdan şand", "اگر حسابی باشد، لینک فرستادیم", "Если аккаунт есть, ссылка отправлена", "Si un compte existe, un lien a été envoyé", "अगर अकाउंट है, तो लिंक भेजा गया"],
+  new_pw: ["كلمة سر جديدة", "New password", "Yeni şifre", "Şîfreya nû", "رمز جدید", "Новый пароль", "Nouveau mot de passe", "नया पासवर्ड"],
+  save_pw: ["احفظ كلمة السر", "Save password", "Şifreyi kaydet", "Şîfreyê tomar bike", "ذخیره رمز", "Сохранить пароль", "Enregistrer", "पासवर्ड सेव करें"],
+  pw_ok: ["انحفظت كلمة السر", "Password saved", "Şifre kaydedildi", "Şîfre hate tomarkirin", "رمز ذخیره شد", "Пароль сохранён", "Mot de passe enregistré", "पासवर्ड सेव हुआ"],
+  posts_n: ["منشورات", "Posts", "Gönderi", "Şandî", "پست", "Публикации", "Posts", "पोस्ट"],
+  crews_n: ["طوايف", "Crews", "Ekip", "Kom", "گروه", "Компании", "Bandes", "ग्रुप"],
+  edit_profile: ["تعديل الملف", "Edit profile", "Profili düzenle", "Profîlê biguherîne", "ویرایش پروفایل", "Редактировать", "Modifier le profil", "प्रोफ़ाइल बदलें"],
+  no_my_posts: ["لسا ما نشرت شي", "You haven't posted yet", "Henüz paylaşım yapmadın", "Te hîn tiştek neweşandiye", "هنوز پستی نگذاشتی", "Ты ещё ничего не публиковал", "Tu n'as encore rien publié", "अभी कोई पोस्ट नहीं"],
+});
+
 /* ---------- gate ---------- */
 A.gate = (h) => {
   const [name, arg] = h.split('-');
@@ -219,11 +364,12 @@ A.gate = (h) => {
     if (name === 'join' && arg) sessionStorage.setItem('tayfa_join', arg);
     return name === 'login' ? null : 'login';
   }
-  if (!st.profile) return name === 'welcome' ? null : 'welcome';
+  if (st.recovery) return name === 'newpass' ? null : 'newpass';
+  if (!st.profile?.username) return name === 'welcome' ? null : 'welcome';
   if (st.profile.banned) return name === 'banned' ? null : 'banned';
   if (name === 'admin' && !st.profile.is_admin) return 'feed';
   if (name === 'banned') return 'feed';
-  if (name === 'login' || name === 'welcome') return 'feed';
+  if (name === 'login' || name === 'welcome' || name === 'newpass') return 'feed';
   return null;
 };
 
@@ -232,7 +378,7 @@ async function afterSignIn() {
   await loadProfile();
   const pending = sessionStorage.getItem('tayfa_join');
   if (st.profile && pending) { sessionStorage.removeItem('tayfa_join'); location.hash = 'join-' + pending; return; }
-  location.hash = st.profile ? 'feed' : 'welcome';
+  location.hash = st.profile?.username ? 'feed' : 'welcome';
   render();
 }
 
@@ -241,25 +387,52 @@ A.view.addEventListener('submit', async (e) => {
   if (!kind) return;
   e.preventDefault();
   const val = (n) => (f.elements[n]?.value || '').trim();
+  // auth forms keep what was typed: show progress and errors in place instead of re-rendering
+  const btn = f.querySelector('button.pri');
+  const say = (key, ok) => { if (btn) btn.disabled = false; const p = f.querySelector('.auth-err'); if (p) { p.textContent = t(key); p.style.color = ok ? 'var(--mu)' : '#E5484D'; } };
+  const pw = f.elements.password?.value || '';
+  if (btn && ['login', 'signup', 'forgot', 'newpass', 'profile'].includes(kind)) { say(''); btn.disabled = true; }
   try {
-    if (kind === 'email') {
-      st.busy = true; render();
-      const { error } = await st.sb.auth.signInWithOtp({ email: val('email'), options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
-      st.busy = false;
-      if (error) throw error;
-      st.loginEmail = val('email') || st.loginEmail; render();
-    } else if (kind === 'code') {
-      const { data, error } = await st.sb.auth.verifyOtp({ email: st.loginEmail, token: val('code'), type: 'email' });
-      if (error) { toast(t('wrong_code')); return; }
-      st.session = data.session; st.loginEmail = '';
-      await afterSignIn();
+    if (kind === 'login') {
+      let email = val('id');
+      if (!email.includes('@')) {
+        const { data, error } = await st.sb.rpc('login_email', { u: email, p: pw });
+        if (error) return say(error.code === 'P0429' ? 'too_many' : 'failed');
+        email = data;
+      }
+      const { data, error } = email ? await st.sb.auth.signInWithPassword({ email, password: pw }) : { error: {} };
+      if (error) return say(/rate|too many/i.test(error.message || '') ? 'too_many' : 'bad_login');
+      st.session = data.session; await afterSignIn();
+    } else if (kind === 'signup') {
+      const username = val('username').toLowerCase();
+      if (!USER_RE.test(username)) return say('user_rules');
+      if (pw.length < 6) return say('pw_short');
+      const { data: free } = await st.sb.rpc('username_available', { u: username });
+      if (free === false) return say('user_taken');
+      const S = A.S;
+      const meta = { name: val('name'), username, uni: S.student ? A.uniName() : '', major: S.student ? S.major : '', year: S.student ? String(S.year) : '' };
+      const { data, error } = await st.sb.auth.signUp({ email: val('email'), password: pw, options: { data: meta, emailRedirectTo: location.origin + location.pathname } });
+      if (error) return say(/registered|exists/i.test(error.message) ? 'email_taken' : /password/i.test(error.message) ? 'pw_short' : /database error/i.test(error.message) ? 'user_taken' : 'failed');
+      if (!data.session) return say('check_email', true);
+      st.session = data.session; await afterSignIn();
+    } else if (kind === 'forgot') {
+      const { error } = await st.sb.auth.resetPasswordForEmail(val('email'), { redirectTo: location.origin + location.pathname });
+      if (error) return say(/rate/i.test(error.message) ? 'too_many' : 'failed');
+      say('reset_sent', true);
+    } else if (kind === 'newpass') {
+      if (pw.length < 6) return say('pw_short');
+      const { error } = await st.sb.auth.updateUser({ password: pw });
+      if (error) return say(/different|same/i.test(error.message) ? 'pw_same' : 'failed');
+      st.recovery = false; toast(t('pw_ok')); location.hash = 'feed'; render();
     } else if (kind === 'profile') {
-      const S = A.S, row = { id: uid(), name: val('name'), uni: S.student ? A.uniName() : null, major: S.student ? S.major : null, year: S.student ? +S.year : null };
+      const username = val('username').toLowerCase();
+      if (!USER_RE.test(username)) return say('user_rules');
+      const S = A.S, row = { id: uid(), name: val('name'), username, uni: S.student ? A.uniName() : null, major: S.student ? S.major : null, year: S.student ? +S.year : null };
       // insert, not upsert: people may not write the id column on update (schema.sql column grants)
       let { error } = await st.sb.from('profiles').insert(row);
-      if (error?.code === '23505') ({ error } = await st.sb.from('profiles').update({ name: row.name, uni: row.uni, major: row.major, year: row.year }).eq('id', row.id));
-      if (error) throw error;
-      st.profile = row; await afterSignIn();
+      if (error?.code === '23505' && !/username/.test(`${error.message} ${error.details}`)) ({ error } = await st.sb.from('profiles').update({ name: row.name, username }).eq('id', row.id));
+      if (error) return say(error.code === '23505' ? 'user_taken' : 'failed');
+      await afterSignIn();
     } else if (kind === 'crew') {
       const { data, error } = await st.sb.from('crews').insert({ name: val('name') }).select('id').single();
       if (error) throw error;
@@ -311,10 +484,12 @@ A.view.addEventListener('click', async (e) => {
         <button class="btn sec" data-close>${t('back')}</button>`);
       return;
     }
-    if (d.rlAct === 'otherEmail') { st.loginEmail = ''; render(); return; }
+    if (d.rlAct?.startsWith('mode-')) { st.authMode = d.rlAct.slice(5); render(); return; }
+    if (d.rlAct === 'editProfile') return openProfileEdit();
+    if (d.rlAct === 'changePw') return openPwChange();
     if (d.rlAct === 'logout') {
       await st.sb.auth.signOut();
-      Object.assign(st, { session: null, profile: null, crews: null, posts: null, msgs: {}, crewId: null });
+      Object.assign(st, { session: null, profile: null, crews: null, posts: null, mine: null, msgs: {}, crewId: null, authMode: 'login' });
       A.store.set('crew', null); location.hash = 'login'; render(); return;
     }
     if (d.rlAct === 'publish') return publish();
@@ -353,7 +528,7 @@ async function publish() {
     const { error } = await st.sb.from('posts').insert({ crew_id: c.id, caption: d.cap.trim() || null, image_path: path });
     if (error) { await st.sb.storage.from('photos').remove([path]); throw error; }
     if (d.url) URL.revokeObjectURL(d.url);
-    st.draft = { blob: null, url: null, cap: '' }; st.posts = null;
+    st.draft = { blob: null, url: null, cap: '' }; st.posts = null; st.mine = null;
     toast(t('posted')); location.hash = 'feed';
   } catch (err) { fail(err); }
   finally { st.busy = false; render(); }
@@ -533,13 +708,17 @@ async function init() {
   st.sb = createClient(cfg.url, cfg.anonKey);
   // getSession also finishes a sign-in from the email link (#access_token=... in the address)
   const { data } = await st.sb.auth.getSession();
+  if (/type=recovery/.test(location.hash)) st.recovery = true;
   if (/(access_token|error_description)=/.test(location.hash)) {
     if (location.hash.includes('error')) setTimeout(() => toast(t('wrong_code')), 300);
     history.replaceState(null, '', location.pathname);
   }
   st.session = data.session;
   if (st.session) await loadProfile();
-  st.sb.auth.onAuthStateChange((_ev, session) => { st.session = session; });
+  st.sb.auth.onAuthStateChange((ev, session) => {
+    st.session = session;
+    if (ev === 'PASSWORD_RECOVERY') { st.recovery = true; setTimeout(render); }
+  });
   render();
 }
 

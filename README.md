@@ -2,7 +2,7 @@
 
 A social app for friend groups in Damascus and Istanbul: plan outings, chat with your crew, post photos, play and split the bill. Eight languages, right to left aware.
 
-Without a Supabase project the app runs as a demo on sample data. With one, sign-in, crews, crew chat, photo posts, likes, comments, report and block are real. Everything else (rooms, games, map, venues, price comparison) is still sample content.
+Without a Supabase project the app runs as a demo on sample data. With one, accounts (email or username + password), profiles, crews, crew chat, photo posts, likes, comments, report and block are real. Everything else (rooms, games, map, venues, price comparison) is still sample content.
 
 ## Run locally
 
@@ -16,9 +16,11 @@ Open http://localhost:5233. `test/matrix.html` opens every screen in every langu
 
 1. Create a project at supabase.com.
 2. SQL Editor → New query → paste `supabase/schema.sql` → Run.
-3. Authentication → Emails → Templates → **Magic Link**: put the code in the email body, for example `<p>Your Tayfa code: {{ .Token }}</p>`.
+3. Authentication → Sign In / Providers: turn off **Confirm email**, so new accounts can sign in straight away. People sign up with email, full name, username and password, and log in with their email or username.
 4. Authentication → URL Configuration → Site URL: the address where Tayfa is published.
 5. Project Settings → API: copy the Project URL and the `anon` public key into `config.js`. Never use the `service_role` key in the browser.
+
+Password reset emails need a mail provider: Supabase's built-in mailer only reaches the project's team members. Set one up under Authentication → Emails → SMTP Settings before inviting people.
 
 ## Admin panel
 
