@@ -20,6 +20,15 @@ create table storage.objects (id uuid primary key default gen_random_uuid(), buc
 alter table storage.objects enable row level security;
 create function storage.foldername(name text) returns text[] language sql immutable as $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
 create publication supabase_realtime;
+create schema realtime;
+create table realtime.messages (id serial primary key, topic text, payload jsonb);
+alter table realtime.messages enable row level security;
+create table realtime.cur (topic text);
+insert into realtime.cur values ('');
+create function realtime.topic() returns text language sql stable security definer as $$ select topic from realtime.cur $$;
+grant usage on schema realtime to anon, authenticated;
+grant select, insert on realtime.messages to authenticated;
+grant usage on sequence realtime.messages_id_seq to authenticated;
 grant usage on schema public, auth, storage to anon, authenticated;
 grant select, insert, delete on storage.objects to authenticated;
 alter default privileges in schema public grant all on tables to anon, authenticated;
@@ -158,6 +167,52 @@ const ids = { admin: 'a0000000-0000-4000-8000-000000000001', bob: 'b0000000-0000
   await denied('bob', `update profiles set username = 'eve.k' where id = auth.uid()`);
   await denied('bob', `update profiles set username = 'Bad Name' where id = auth.uid()`);
   ok('people change only their own username, to a free one in the allowed format');
+
+  // notifications
+  await db.query('delete from notifications');
+  const [dp] = await as('dan', 'insert into posts (crew_id, image_path) values ($1, $2) returning id', [crew.id, crew.id + '/n.jpg']);
+  await as('bob', 'insert into likes (post_id) values ($1)', [dp.id]);
+  await as('bob', `insert into comments (post_id, body) values ($1, 'wow')`, [dp.id]);
+  await as('dan', 'insert into likes (post_id) values ($1)', [dp.id]);
+  const dn = await as('dan', 'select kind, actor from notifications order by id');
+  assert.deepEqual(dn.map(x => x.kind), ['like', 'comment']);
+  assert.equal(dn[0].actor, ids.bob);
+  ok('liking or commenting on a post notifies its owner, but not for your own likes');
+
+  await as('carol', `insert into messages (crew_id, body) values ($1, 'one')`, [crew.id]);
+  await as('carol', `insert into messages (crew_id, body) values ($1, 'two')`, [crew.id]);
+  assert.equal((await as('bob', `select * from notifications where kind = 'message'`)).length, 0);
+  const [dm] = await as('dan', `select n from notifications where kind = 'message'`);
+  assert.equal(dm.n, 2);
+  ok('chat messages collapse into one notification per crew with a count; someone you blocked cannot notify you');
+
+  await as('dan', `update notifications set read = true where kind = 'message'`);
+  await denied('dan', `update notifications set kind = 'join'`);
+  await denied('bob', `insert into notifications (user_id, actor, kind) values ($1, $1, 'like')`, [ids.dan]);
+  await denied('bob', 'select notify($1, $2, null, null)', [ids.dan, 'like']);
+  await as('bob', 'delete from notifications');
+  assert.equal((await as('dan', 'select * from notifications')).length, 3);
+  await as('carol', `insert into messages (crew_id, body) values ($1, 'three')`, [crew.id]);
+  assert.equal((await as('dan', `select * from notifications where kind = 'message' and not read`)).length, 1);
+  ok('people see, mark read and delete only their own notifications and cannot fake one');
+
+  const [crow] = await db.query('select invite_code from crews where id = $1', [crew.id]).then(r => r.rows);
+  await as('eve', 'select join_crew($1)', [crow.invite_code]);
+  assert.equal((await as('dan', `select * from notifications where kind = 'join'`)).length, 1);
+  assert.equal((await as('eve', 'select * from notifications')).length, 0);
+  ok('joining a crew notifies the people already in it');
+
+  const topic = async (tp) => db.query('update realtime.cur set topic = $1', [tp]);
+  await topic('crew:' + crew.id + ':game');
+  await as('dan', `insert into realtime.messages (topic, payload) values ('x', '{}')`);
+  assert.equal((await as('dan', 'select * from realtime.messages')).length, 1);
+  const [other] = await as('admin', `insert into crews (name) values ('Other') returning id`);
+  await topic('crew:' + other.id + ':room');
+  await denied('dan', `insert into realtime.messages (topic, payload) values ('x', '{}')`);
+  assert.equal((await as('dan', 'select * from realtime.messages')).length, 0);
+  await topic('anything-else');
+  await denied('dan', `insert into realtime.messages (topic, payload) values ('x', '{}')`);
+  ok('live game and voice channels are open only to members of that crew');
 
   console.log(`\nall ${n} checks passed`);
   await db.end();

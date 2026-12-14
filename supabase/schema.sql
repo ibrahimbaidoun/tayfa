@@ -316,3 +316,78 @@ begin
   end if;
   return e;
 end $$;
+
+-- Notifications (v1)
+-- The database writes them when someone likes or comments on your post,
+-- joins your crew or messages it. Unread chat messages collapse into one
+-- notification per crew, with a count.
+create table public.notifications (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references public.profiles on delete cascade,
+  actor uuid not null references public.profiles on delete cascade,
+  kind text not null check (kind in ('like', 'comment', 'join', 'message')),
+  crew_id uuid references public.crews on delete cascade,
+  post_id bigint references public.posts on delete cascade,
+  n int not null default 1,
+  read boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index on public.notifications (user_id, created_at desc);
+alter table public.notifications enable row level security;
+create policy "notifications read own" on public.notifications for select to authenticated using (user_id = auth.uid());
+create policy "notifications mark read" on public.notifications for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "notifications delete own" on public.notifications for delete to authenticated using (user_id = auth.uid());
+revoke insert, update on public.notifications from authenticated, anon;
+grant select, delete on public.notifications to authenticated;
+grant update (read) on public.notifications to authenticated;
+alter publication supabase_realtime add table public.notifications;
+
+create function public.notify(to_user uuid, k text, c uuid, p bigint) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if to_user is null or to_user = auth.uid() then return; end if;
+  -- someone you blocked cannot reach you
+  if exists (select 1 from blocks where blocker = to_user and blocked = auth.uid()) then return; end if;
+  if k = 'message' then
+    update notifications set n = n + 1, actor = auth.uid(), created_at = now()
+      where user_id = to_user and kind = 'message' and crew_id = c and not read;
+    if found then return; end if;
+  end if;
+  insert into notifications (user_id, actor, kind, crew_id, post_id) values (to_user, auth.uid(), k, c, p);
+end $$;
+revoke execute on function public.notify(uuid, text, uuid, bigint) from public, anon, authenticated;
+
+create function public.on_like() returns trigger language plpgsql security definer set search_path = public as $$
+begin perform notify((select user_id from posts where id = new.post_id), 'like', (select crew_id from posts where id = new.post_id), new.post_id); return new; end $$;
+create trigger notify_like after insert on public.likes for each row execute function public.on_like();
+
+create function public.on_comment() returns trigger language plpgsql security definer set search_path = public as $$
+begin perform notify((select user_id from posts where id = new.post_id), 'comment', (select crew_id from posts where id = new.post_id), new.post_id); return new; end $$;
+create trigger notify_comment after insert on public.comments for each row execute function public.on_comment();
+
+create function public.on_join() returns trigger language plpgsql security definer set search_path = public as $$
+declare m uuid;
+begin
+  for m in select user_id from crew_members where crew_id = new.crew_id and user_id <> new.user_id loop
+    perform notify(m, 'join', new.crew_id, null);
+  end loop;
+  return new;
+end $$;
+create trigger notify_join after insert on public.crew_members for each row execute function public.on_join();
+
+create function public.on_message() returns trigger language plpgsql security definer set search_path = public as $$
+declare m uuid;
+begin
+  for m in select user_id from crew_members where crew_id = new.crew_id and user_id <> new.user_id loop
+    perform notify(m, 'message', new.crew_id, null);
+  end loop;
+  return new;
+end $$;
+create trigger notify_message after insert on public.messages for each row execute function public.on_message();
+
+-- Live games and voice rooms run on private Realtime channels named
+-- crew:<crew id>:<game|room>. Only members of that crew can join or send.
+create policy "crew channels read" on realtime.messages for select to authenticated
+  using (realtime.topic() ~ '^crew:[0-9a-f-]{36}:' and public.is_member(split_part(realtime.topic(), ':', 2)::uuid));
+create policy "crew channels send" on realtime.messages for insert to authenticated
+  with check (realtime.topic() ~ '^crew:[0-9a-f-]{36}:' and public.is_member(split_part(realtime.topic(), ':', 2)::uuid) and not public.is_banned());
