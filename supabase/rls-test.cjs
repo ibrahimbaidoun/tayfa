@@ -10,7 +10,9 @@ const assert = require('assert');
 const STUB = `
 do $$ begin create role anon nologin; create role authenticated nologin; exception when duplicate_object then null; end $$;
 create schema auth;
-create table auth.users (id uuid primary key, email text);
+create table auth.users (id uuid primary key, email text, encrypted_password text, raw_user_meta_data jsonb not null default '{}');
+create schema if not exists extensions;
+create extension if not exists pgcrypto schema extensions;
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 create schema storage;
 create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
@@ -122,6 +124,40 @@ const ids = { admin: 'a0000000-0000-4000-8000-000000000001', bob: 'b0000000-0000
   await as('bob', 'delete from messages');
   assert.equal((await as('carol', 'select * from messages')).length, 2);
   ok('the admin removes a reported post and resolves the report; others cannot delete what is not theirs');
+
+  // usernames and password login
+  const eve = 'e0000000-0000-4000-8000-000000000005';
+  await db.query(`insert into auth.users values ($1, 'eve@example.com', extensions.crypt('secret123', extensions.gen_salt('bf')), $2)`,
+    [eve, { name: 'Eve', username: 'Eve.K', uni: 'Damascus University', major: 'cs', year: '2' }]);
+  ids.eve = eve;
+  const [p] = await as('eve', 'select name, username, uni, year from profiles where id = auth.uid()');
+  assert.deepEqual(p, { name: 'Eve', username: 'eve.k', uni: 'Damascus University', year: 2 });
+  let dup = null;
+  try { await db.query(`insert into auth.users (id, email, raw_user_meta_data) values (gen_random_uuid(), 'x@example.com', '{"name":"X","username":"eve.k"}')`); } catch (e) { dup = e; }
+  assert(dup, 'a taken username must refuse the sign-up');
+  ok('signing up creates the profile from name and username; a taken username is refused');
+
+  const anon = async (sql, params) => { await db.query('begin'); try { await db.query('set local role anon'); const r = await db.query(sql, params); await db.query('commit'); return r.rows; } catch (e) { await db.query('rollback'); throw e; } };
+  assert.equal((await anon('select username_available($1) v', ['EVE.K']))[0].v, false);
+  assert.equal((await anon('select username_available($1) v', ['new.name']))[0].v, true);
+  assert.equal((await anon('select login_email($1, $2) e', ['Eve.K', 'secret123']))[0].e, 'eve@example.com');
+  assert.equal((await anon('select login_email($1, $2) e', ['eve.k', 'wrong']))[0].e, null);
+  assert.equal((await anon('select login_email($1, $2) e', ['nobody', 'secret123']))[0].e, null);
+  ok('username login returns the email only with the right password');
+
+  for (let i = 0; i < 4; i++) await anon('select login_email($1, $2) e', ['eve.k', 'guess' + i]); // plus the wrong one above = 5
+  let locked = null;
+  try { await anon('select login_email($1, $2) e', ['eve.k', 'secret123']); } catch (e) { locked = e; }
+  assert(locked && /too many/.test(locked.message), 'five wrong passwords lock the username');
+  assert.equal((await as('bob', 'select * from login_attempts')).length, 0);
+  ok('five wrong passwords lock that username; nobody can read the attempt log');
+
+  await as('bob', `update profiles set username = 'bob.b' where id = auth.uid()`);
+  await as('bob', `update profiles set username = 'hacked' where id = $1`, [eve]);
+  assert.equal((await as('eve', 'select username from profiles where id = auth.uid()'))[0].username, 'eve.k');
+  await denied('bob', `update profiles set username = 'eve.k' where id = auth.uid()`);
+  await denied('bob', `update profiles set username = 'Bad Name' where id = auth.uid()`);
+  ok('people change only their own username, to a free one in the allowed format');
 
   console.log(`\nall ${n} checks passed`);
   await db.end();

@@ -259,3 +259,60 @@ alter publication supabase_realtime add table public.messages;
 
 -- Make yourself admin: sign in to Tayfa once, then run this with your email.
 -- update public.profiles set is_admin = true where id = (select id from auth.users where email = 'you@example.com');
+
+-- Usernames and password login -------------------------------------------
+-- Accounts are email + password (Instagram style). A profile is created from the sign-up form's
+-- name and username, and people can log in with either their email or their username.
+alter table public.profiles add column username text unique check (username ~ '^[a-z0-9._]{3,30}$');
+grant insert (username), update (username) on public.profiles to authenticated;
+
+create function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.raw_user_meta_data ? 'username' then
+    insert into profiles (id, name, username, uni, major, year) values (
+      new.id,
+      left(trim(new.raw_user_meta_data->>'name'), 40),
+      lower(trim(new.raw_user_meta_data->>'username')),
+      nullif(new.raw_user_meta_data->>'uni', ''),
+      nullif(new.raw_user_meta_data->>'major', ''),
+      nullif(new.raw_user_meta_data->>'year', '')::int);
+  end if;
+  return new;
+end $$;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+create function public.username_available(u text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select not exists (select 1 from profiles where username = lower(trim(u)))
+$$;
+
+-- Username login: returns the account's email only when the password is right,
+-- so usernames never reveal emails. Five wrong passwords lock that username for 15 minutes.
+create table public.login_attempts (
+  username text primary key,
+  fails int not null default 0,
+  last_at timestamptz not null default now()
+);
+alter table public.login_attempts enable row level security;
+
+create function public.login_email(u text, p text) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare e text; a login_attempts;
+begin
+  select * into a from login_attempts where username = lower(trim(u));
+  if a.fails >= 5 and a.last_at > now() - interval '15 minutes' then
+    raise exception 'too many attempts' using errcode = 'P0429';
+  end if;
+  select au.email into e from profiles pr join auth.users au on au.id = pr.id
+    where pr.username = lower(trim(u)) and au.encrypted_password = crypt(p, au.encrypted_password);
+  if e is null then
+    insert into login_attempts values (lower(trim(u)), 1, now()) on conflict (username) do update
+      set fails = case when login_attempts.last_at < now() - interval '15 minutes' then 1 else login_attempts.fails + 1 end,
+          last_at = now();
+  else
+    delete from login_attempts where username = lower(trim(u));
+  end if;
+  return e;
+end $$;
