@@ -95,7 +95,8 @@ function subscribe(c) {
         st.names[m.user_id] = data?.name;
       }
       list.push(m);
-      if (on('chat')) { render(); scrollChat(); }
+      if (m.user_id !== uid()) A.sfx?.('msg');
+      if (on('chat')) { render(); scrollChat(); A.live?.readCrew(c); }
     })
     .subscribe();
 }
@@ -232,7 +233,7 @@ A.R.feed = () => {
       const liked = st.liked.has(p.id), likes = p.likes?.[0]?.count || 0, cmts = p.comments?.[0]?.count || 0, name = p.profiles?.name || '?';
       return `<article style="display:flex;flex-direction:column;gap:8px;margin-top:4px"><div class="row">${rav(p.user_id, name, 38)}<div class="f1"><div class="b" style="font-size:15px"><bdi>${esc(name)}</bdi></div><div class="mu" style="font-size:12px"><bdi>${esc(p.crews?.name || '')}</bdi></div></div>${p.user_id === me ? '' : `<button class="ib" style="width:36px" data-rl-opts="${p.id}" aria-label="${t('options')}">${I('gear', 'var(--mu)', 18)}</button>`}</div>
       ${st.urls[p.image_path] ? `<img src="${esc(st.urls[p.image_path])}" alt="" loading="lazy" style="width:100%;border-radius:16px;display:block;max-height:440px;object-fit:cover;background:var(--gr)">` : ''}
-      <div class="row" style="gap:16px"><button class="row tap" data-rl-like="${p.id}" aria-pressed="${liked}" aria-label="like" style="gap:6px;font-weight:600;font-size:14px">${I('heart', liked ? 'var(--y)' : 'var(--ink)', 26, liked ? 'var(--y)' : 'none')}${num(likes)}</button><button class="row tap" data-rl-cmt="${p.id}" style="gap:6px;font-size:14px;font-weight:600">${I('chat')}${num(cmts)}</button></div>
+      <div class="row" style="gap:16px"><button class="row tap" data-rl-like="${p.id}" aria-pressed="${liked}" aria-label="like" style="gap:6px;font-weight:600;font-size:14px">${I('heart', liked ? 'var(--like)' : 'var(--ink)', 26, liked ? 'var(--like)' : 'none')}${num(likes)}</button><button class="row tap" data-rl-cmt="${p.id}" style="gap:6px;font-size:14px;font-weight:600">${I('chat')}${num(cmts)}</button></div>
       ${p.caption ? `<div style="font-size:15px"><span class="b"><bdi>${esc(name)}</bdi></span> <bdi>${esc(p.caption)}</bdi></div>` : ''}</article>`;
     }).join('')}</div>`;
 };
@@ -394,7 +395,7 @@ A.gate = (h) => {
 async function afterSignIn() {
   await loadProfile();
   const pending = sessionStorage.getItem('tayfa_join');
-  if (st.profile && pending) { sessionStorage.removeItem('tayfa_join'); location.hash = 'join-' + pending; return; }
+  if (st.profile && pending) { sessionStorage.removeItem('tayfa_join'); location.hash = 'join-' + pending; render(); return; } // the hash may already be this link, so no hashchange fires
   location.hash = st.profile?.username ? 'feed' : 'welcome';
   render();
 }
@@ -465,6 +466,7 @@ A.view.addEventListener('submit', async (e) => {
       const list = st.msgs[c.id] || (st.msgs[c.id] = []);
       if (!list.some(x => x.id === data.id)) list.push(data);
       st.names[data.user_id] = st.profile.name;
+      A.sfx?.('send');
       render(); scrollChat(); document.querySelector('[data-rform=msg] input')?.focus();
     }
   } catch (err) { st.busy = false; fail(err); render(); }
@@ -485,7 +487,7 @@ A.view.addEventListener('click', async (e) => {
     }
     if (d.rlLike) {
       const id = +d.rlLike, p = st.posts.find(x => x.id === id), had = st.liked.has(id);
-      had ? st.liked.delete(id) : st.liked.add(id);
+      had ? st.liked.delete(id) : (st.liked.add(id), A.sfx?.('like'));
       p.likes = [{ count: (p.likes?.[0]?.count || 0) + (had ? -1 : 1) }];
       render();
       const { error } = had ? await st.sb.from('likes').delete().eq('post_id', id).eq('user_id', uid()) : await st.sb.from('likes').insert({ post_id: id });
@@ -738,6 +740,9 @@ async function init() {
   });
   render();
 }
+
+A.rl = { st, rav, once, uid, crew, loadCrews, fail, loadingView, on, scrollChat, field, USER_RE };
+import('./live.js').catch(fail);
 
 init().catch((e) => {
   console.error(e);

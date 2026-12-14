@@ -1,8 +1,8 @@
 // Offline support. Tayfa's own files load from the network first, so updates arrive,
 // and fall back to the cache when there is no connection. Fonts and the Supabase
 // library are cached after first use. Supabase API calls are never cached.
-const CACHE = 'tayfa-v7';
-const SHELL = ['./', 'index.html', 'config.js', 'real.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon.svg'];
+const CACHE = 'tayfa-v8';
+const SHELL = ['./', 'index.html', 'config.js', 'real.js', 'live.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon.svg'];
 const RUNTIME = ['fonts.googleapis.com', 'fonts.gstatic.com', 'esm.sh'];
 
 self.addEventListener('install', (e) => {
@@ -34,4 +34,15 @@ self.addEventListener('fetch', (e) => {
       return res;
     })));
   }
+});
+
+// Tapping a notification opens Tayfa on the screen it is about.
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const hash = '#' + (e.notification.data?.hash || 'notifs');
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    const open = list.find((c) => c.url.startsWith(self.registration.scope));
+    if (open) { open.navigate(self.registration.scope + hash).catch(() => {}); return open.focus(); }
+    return self.clients.openWindow(self.registration.scope + hash);
+  }));
 });

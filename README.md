@@ -42,3 +42,13 @@ Settings then shows **Admin panel**: numbers at a glance, open reports (delete t
 ## Publish
 
 Push to GitHub and turn on Pages for the `main` branch, root folder.
+
+## v1 live features
+
+- **Notifications.** The database writes one when someone likes or comments on your post, joins your crew or messages it. Unread chat messages collapse into one per crew. The bell in the feed shows the count. With permission, the browser shows them while the app runs in the background. Push to a closed app would need a Web Push server, which v1 does not have.
+- **Sounds.** Short tones made in the browser (no sound files), with a switch in Settings.
+- **Games.** "Who among us?" is played live by the crew: whoever is in the lobby plays, the starter hosts, and everyone votes each round. The outing wheel picks someone from the crew.
+- **Voice rooms.** Each crew has a room. Audio goes directly between devices (WebRTC); nothing passes through or is stored on the server. Only STUN is configured, so some people on strict mobile networks may not connect until a TURN server is added in `live.js` (`ICE`).
+- **Explore.** Search people by name or username and invite them to your crew.
+
+Games and rooms use private Realtime channels named `crew:<id>:game` and `crew:<id>:room`; the policies at the end of `schema.sql` let only that crew's members join them. `supabase/rls-test.cjs` checks this together with the rest of the access rules (18 checks).
