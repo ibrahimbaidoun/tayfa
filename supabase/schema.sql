@@ -391,3 +391,219 @@ create policy "crew channels read" on realtime.messages for select to authentica
   using (realtime.topic() ~ '^crew:[0-9a-f-]{36}:' and public.is_member(split_part(realtime.topic(), ':', 2)::uuid));
 create policy "crew channels send" on realtime.messages for insert to authenticated
   with check (realtime.topic() ~ '^crew:[0-9a-f-]{36}:' and public.is_member(split_part(realtime.topic(), ':', 2)::uuid) and not public.is_banned());
+
+-- Owner dashboard (v1.1) -------------------------------------------------
+-- One owner runs the app from admin.html. Admins moderate; only the owner
+-- names admins and changes app-wide settings. Every admin action is logged.
+create table public.app_settings (
+  id int primary key default 1 check (id = 1),
+  owner uuid references public.profiles on delete set null,
+  maintenance boolean not null default false,
+  signups_open boolean not null default true,
+  announcement text check (char_length(announcement) <= 300),
+  updated_at timestamptz not null default now()
+);
+insert into public.app_settings (id) values (1);
+alter table public.app_settings enable row level security; -- read through app_status(), write through admin_update_settings()
+
+create table public.admin_log (
+  id bigint generated always as identity primary key,
+  admin uuid references public.profiles on delete set null,
+  action text not null,
+  target text,
+  detail jsonb,
+  created_at timestamptz not null default now()
+);
+create index on public.admin_log (created_at desc);
+alter table public.admin_log enable row level security;
+create policy "admin log read" on public.admin_log for select to authenticated using (is_admin());
+revoke insert, update, delete on public.admin_log from authenticated, anon;
+
+alter table public.notifications add column body text check (char_length(body) <= 300);
+alter table public.notifications drop constraint notifications_kind_check;
+alter table public.notifications add constraint notifications_kind_check check (kind in ('like', 'comment', 'join', 'message', 'announce'));
+
+create function public.is_owner() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from app_settings where owner = auth.uid())
+$$;
+
+create function public.log_admin(a text, t text, d jsonb default null) returns void
+language sql security definer set search_path = public as $$
+  insert into admin_log (admin, action, target, detail) values (auth.uid(), a, t, d)
+$$;
+revoke execute on function public.log_admin(text, text, jsonb) from public, anon, authenticated;
+
+-- what every visitor needs to know, signed in or not
+create function public.app_status() returns json
+language sql stable security definer set search_path = public as $$
+  select json_build_object('maintenance', maintenance, 'signups_open', signups_open, 'announcement', announcement, 'updated_at', updated_at)
+  from app_settings where id = 1
+$$;
+grant execute on function public.app_status() to anon, authenticated;
+
+-- closed sign-ups refuse new accounts at the source
+create function public.check_signups_open() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if not coalesce((select signups_open from app_settings where id = 1), true) then
+    raise exception 'signups closed';
+  end if;
+  return new;
+end $$;
+create trigger signups_gate before insert on auth.users for each row execute function public.check_signups_open();
+
+create or replace function public.admin_set_banned(u uuid, b boolean) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not is_admin() then raise exception 'admins only'; end if;
+  if u = auth.uid() then raise exception 'cannot ban yourself'; end if;
+  if exists (select 1 from app_settings where owner = u) then raise exception 'cannot ban the owner'; end if;
+  update profiles set banned = b where id = u;
+  perform log_admin(case when b then 'ban' else 'unban' end, u::text);
+end $$;
+
+create or replace function public.admin_resolve_report(r bigint) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not is_admin() then raise exception 'admins only'; end if;
+  update reports set resolved = true where id = r;
+  perform log_admin('resolve_report', r::text);
+end $$;
+
+create function public.admin_set_admin(u uuid, v boolean) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not is_owner() then raise exception 'owner only'; end if;
+  if u = auth.uid() then raise exception 'cannot change your own role'; end if;
+  update profiles set is_admin = v where id = u;
+  perform log_admin(case when v then 'make_admin' else 'remove_admin' end, u::text);
+end $$;
+
+create function public.admin_update_settings(m boolean, s boolean, a text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not is_owner() then raise exception 'owner only'; end if;
+  update app_settings set maintenance = m, signups_open = s, announcement = nullif(trim(a), ''), updated_at = now() where id = 1;
+  perform log_admin('settings', null, json_build_object('maintenance', m, 'signups_open', s, 'announcement', nullif(trim(a), ''))::jsonb);
+end $$;
+
+-- sends a notification to everyone who is not banned
+create function public.admin_announce(msg text) returns int
+language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  if not is_admin() then raise exception 'admins only'; end if;
+  if char_length(trim(msg)) not between 1 and 300 then raise exception 'message must be 1 to 300 characters'; end if;
+  insert into notifications (user_id, actor, kind, body)
+    select id, auth.uid(), 'announce', trim(msg) from profiles where not banned and id <> auth.uid();
+  get diagnostics n = row_count;
+  perform log_admin('announce', null, json_build_object('text', trim(msg), 'sent', n)::jsonb);
+  return n;
+end $$;
+
+-- deletes return the photo paths, so the dashboard removes those files from storage too
+create function public.admin_delete_crew(c uuid) returns text[]
+language plpgsql security definer set search_path = public as $$
+declare paths text[]; nm text;
+begin
+  if not is_admin() then raise exception 'admins only'; end if;
+  select name into nm from crews where id = c;
+  select coalesce(array_agg(image_path), '{}') into paths from posts where crew_id = c;
+  delete from crews where id = c;
+  perform log_admin('delete_crew', c::text, json_build_object('name', nm, 'photos', cardinality(paths))::jsonb);
+  return paths;
+end $$;
+
+create function public.admin_delete_post(p bigint) returns text
+language plpgsql security definer set search_path = public as $$
+declare path text; who uuid;
+begin
+  if not is_admin() then raise exception 'admins only'; end if;
+  delete from posts where id = p returning image_path, user_id into path, who;
+  perform log_admin('delete_post', p::text, json_build_object('author', who)::jsonb);
+  return path;
+end $$;
+
+create function public.admin_delete_message(m bigint) returns void
+language plpgsql security definer set search_path = public as $$
+declare body text; who uuid;
+begin
+  if not is_admin() then raise exception 'admins only'; end if;
+  delete from messages where id = m returning messages.body, user_id into body, who;
+  perform log_admin('delete_message', m::text, json_build_object('author', who, 'text', left(body, 120))::jsonb);
+end $$;
+
+create function public.admin_delete_comment(c bigint) returns void
+language plpgsql security definer set search_path = public as $$
+declare body text; who uuid;
+begin
+  if not is_admin() then raise exception 'admins only'; end if;
+  delete from comments where id = c returning comments.body, user_id into body, who;
+  perform log_admin('delete_comment', c::text, json_build_object('author', who, 'text', left(body, 120))::jsonb);
+end $$;
+
+-- people with their email and activity, for admins only
+create function public.admin_users(q text default '', lim int default 50, off int default 0)
+returns table (id uuid, name text, username text, email text, uni text, created_at timestamptz, last_sign_in_at timestamptz,
+  is_admin boolean, is_owner boolean, banned boolean, posts bigint, crews bigint, messages bigint)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not is_admin() then raise exception 'admins only'; end if;
+  return query
+    select p.id, p.name, p.username, u.email::text, p.uni, p.created_at, u.last_sign_in_at, p.is_admin,
+      exists (select 1 from app_settings s where s.owner = p.id), p.banned,
+      (select count(*) from posts x where x.user_id = p.id),
+      (select count(*) from crew_members x where x.user_id = p.id),
+      (select count(*) from messages x where x.user_id = p.id)
+    from profiles p join auth.users u on u.id = p.id
+    where q = '' or p.name ilike '%' || q || '%' or p.username ilike '%' || q || '%' or u.email ilike '%' || q || '%'
+    order by p.created_at desc
+    limit least(lim, 200) offset off;
+end $$;
+
+create function public.admin_series(days int default 14)
+returns table (day date, signups bigint, posts bigint, messages bigint)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not is_admin() then raise exception 'admins only'; end if;
+  return query
+    select d::date,
+      (select count(*) from profiles x where x.created_at::date = d::date),
+      (select count(*) from posts x where x.created_at::date = d::date),
+      (select count(*) from messages x where x.created_at::date = d::date)
+    from generate_series(current_date - (least(days, 90) - 1), current_date, interval '1 day') d
+    order by 1;
+end $$;
+
+create or replace function public.admin_stats() returns json
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not is_admin() then raise exception 'admins only'; end if;
+  return json_build_object(
+    'users', (select count(*) from profiles),
+    'new_users', (select count(*) from profiles where created_at > now() - interval '7 days'),
+    'active_today', (select count(*) from auth.users where last_sign_in_at > now() - interval '1 day'),
+    'crews', (select count(*) from crews),
+    'posts', (select count(*) from posts),
+    'comments', (select count(*) from comments),
+    'likes', (select count(*) from likes),
+    'messages', (select count(*) from messages where created_at > now() - interval '7 days'),
+    'messages_total', (select count(*) from messages),
+    'reports', (select count(*) from reports where not resolved),
+    'banned', (select count(*) from profiles where banned),
+    'admins', (select count(*) from profiles where is_admin),
+    'is_owner', is_owner()
+  );
+end $$;
+
+revoke execute on function public.admin_set_admin(uuid, boolean), public.admin_update_settings(boolean, boolean, text),
+  public.admin_announce(text), public.admin_delete_crew(uuid), public.admin_delete_post(bigint), public.admin_delete_message(bigint),
+  public.admin_delete_comment(bigint), public.admin_users(text, int, int), public.admin_series(int) from public, anon;
+grant execute on function public.admin_set_admin(uuid, boolean), public.admin_update_settings(boolean, boolean, text),
+  public.admin_announce(text), public.admin_delete_crew(uuid), public.admin_delete_post(bigint), public.admin_delete_message(bigint),
+  public.admin_delete_comment(bigint), public.admin_users(text, int, int), public.admin_series(int), public.is_owner() to authenticated;
+
+-- Make yourself the owner (run once in the SQL Editor, with your username):
+--   update public.app_settings set owner = (select id from public.profiles where username = 'your.username');
+--   update public.profiles set is_admin = true where username = 'your.username';

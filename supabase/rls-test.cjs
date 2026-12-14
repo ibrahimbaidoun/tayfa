@@ -10,7 +10,7 @@ const assert = require('assert');
 const STUB = `
 do $$ begin create role anon nologin; create role authenticated nologin; exception when duplicate_object then null; end $$;
 create schema auth;
-create table auth.users (id uuid primary key, email text, encrypted_password text, raw_user_meta_data jsonb not null default '{}');
+create table auth.users (id uuid primary key, email text, encrypted_password text, raw_user_meta_data jsonb not null default '{}', last_sign_in_at timestamptz);
 create schema if not exists extensions;
 create extension if not exists pgcrypto schema extensions;
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
@@ -213,6 +213,56 @@ const ids = { admin: 'a0000000-0000-4000-8000-000000000001', bob: 'b0000000-0000
   await topic('anything-else');
   await denied('dan', `insert into realtime.messages (topic, payload) values ('x', '{}')`);
   ok('live game and voice channels are open only to members of that crew');
+
+  // owner dashboard
+  const anonQ = async (sql, params) => { await db.query('begin'); try { await db.query('set local role anon'); const r = await db.query(sql, params); await db.query('commit'); return r.rows; } catch (e) { await db.query('rollback'); throw e; } };
+  const [{ app_status: st0 }] = await anonQ('select app_status()');
+  assert.deepEqual([st0.maintenance, st0.signups_open], [false, true]);
+  await db.query('update app_settings set owner = $1', [ids.admin]);
+  for (const q of ['select admin_users()', 'select admin_series(7)', "select admin_announce('hi')", 'select admin_update_settings(true, true, null)', 'select admin_delete_post(1)', 'select admin_set_admin($1, true)'.replace('$1', "'" + ids.carol + "'")]) await denied('carol', q);
+  assert.equal((await as('carol', 'select * from app_settings')).length, 0);
+  ok('everyone can read the app status; only admins reach the dashboard functions');
+
+  await as('admin', 'select admin_set_admin($1, true)', [ids.bob]);
+  assert.equal((await as('bob', 'select * from admin_users()')).find(u => u.id === ids.carol).email, 'carol@example.com');
+  await denied('bob', 'select admin_set_admin($1, true)', [ids.carol]);
+  await denied('bob', 'select admin_update_settings(true, true, null)');
+  await denied('bob', 'select admin_set_banned($1, true)', [ids.admin]);
+  await denied('admin', 'select admin_set_admin($1, false)', [ids.admin]);
+  ok('the owner names admins; admins see emails but cannot change roles, settings or ban the owner');
+
+  await as('admin', `select admin_update_settings(true, false, ' Big news ')`);
+  const [{ app_status: st1 }] = await anonQ('select app_status()');
+  assert.deepEqual([st1.maintenance, st1.signups_open, st1.announcement], [true, false, 'Big news']);
+  let closed = null;
+  try { await db.query(`insert into auth.users (id, email) values (gen_random_uuid(), 'late@example.com')`); } catch (e) { closed = e; }
+  assert(closed && /signups closed/.test(closed.message));
+  await as('admin', 'select admin_update_settings(false, true, null)');
+  ok('the owner can switch maintenance, close sign-ups (new accounts are refused) and set an announcement');
+
+  const [{ admin_announce: sent }] = await as('bob', `select admin_announce('Welcome to v1')`);
+  const total = (await db.query('select count(*)::int c from profiles where not banned')).rows[0].c;
+  assert.equal(sent, total - 1);
+  assert.equal((await as('carol', `select body from notifications where kind = 'announce'`))[0].body, 'Welcome to v1');
+  ok('an announcement reaches every person who is not banned');
+
+  const [cp] = await as('carol', 'insert into posts (crew_id, image_path) values ($1, $2) returning id', [crew.id, crew.id + '/z.jpg']);
+  const [{ admin_delete_post: gone }] = await as('bob', 'select admin_delete_post($1)', [cp.id]);
+  assert.equal(gone, crew.id + '/z.jpg');
+  const [{ admin_delete_crew: paths }] = await as('admin', 'select admin_delete_crew($1)', [crew.id]);
+  assert(Array.isArray(paths));
+  assert.equal((await db.query('select count(*)::int c from crews where id = $1', [crew.id])).rows[0].c, 0);
+  const log = (await as('bob', 'select action from admin_log order by id')).map(x => x.action);
+  for (const a of ['make_admin', 'settings', 'announce', 'delete_post', 'delete_crew']) assert(log.includes(a), 'missing log ' + a);
+  await denied('bob', `insert into admin_log (action) values ('fake')`);
+  await denied('bob', 'delete from admin_log');
+  assert.equal((await as('admin', 'select * from admin_log')).length, log.length);
+  assert.equal((await as('carol', 'select * from admin_log')).length, 0);
+  ok('deleting posts and crews returns their photos to clean up; every action lands in a log nobody can edit');
+
+  const series = await as('admin', 'select * from admin_series(7)');
+  assert.equal(series.length, 7);
+  ok('the dashboard gets a day-by-day series for its charts');
 
   console.log(`\nall ${n} checks passed`);
   await db.end();
