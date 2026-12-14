@@ -2,7 +2,6 @@
 -- Every table has row level security: people only see crews they belong to,
 -- and only the chat, posts, likes and comments inside those crews.
 
-create extension if not exists pgcrypto;
 
 -- People ---------------------------------------------------------------
 create table public.profiles (
@@ -11,6 +10,8 @@ create table public.profiles (
   uni text check (char_length(uni) <= 80),
   major text check (char_length(major) <= 20),
   year int check (year between 1 and 8),
+  is_admin boolean not null default false,
+  banned boolean not null default false,
   created_at timestamptz not null default now()
 );
 
@@ -18,7 +19,7 @@ create table public.profiles (
 create table public.crews (
   id uuid primary key default gen_random_uuid(),
   name text not null check (char_length(name) between 1 and 40),
-  invite_code text not null unique default encode(gen_random_bytes(5), 'hex'),
+  invite_code text not null unique default substr(md5(gen_random_uuid()::text), 1, 10),
   created_by uuid not null default auth.uid() references public.profiles on delete cascade,
   created_at timestamptz not null default now()
 );
@@ -83,6 +84,7 @@ create table public.reports (
   message_id bigint references public.messages on delete set null,
   reported_user uuid references public.profiles on delete set null,
   reason text check (char_length(reason) <= 500),
+  resolved boolean not null default false,
   created_at timestamptz not null default now()
 );
 
@@ -121,6 +123,49 @@ begin
 end $$;
 revoke execute on function public.join_crew(text) from anon;
 
+-- Admins and bans ---------------------------------------------------------
+create function public.is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((select is_admin from profiles where id = auth.uid()), false)
+$$;
+
+create function public.is_banned() returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((select banned from profiles where id = auth.uid()), false)
+$$;
+
+-- Admin actions go through these functions, because people cannot write is_admin or banned themselves.
+create function public.admin_set_banned(u uuid, b boolean) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not is_admin() then raise exception 'admins only'; end if;
+  if u = auth.uid() then raise exception 'cannot ban yourself'; end if;
+  update profiles set banned = b where id = u;
+end $$;
+
+create function public.admin_resolve_report(r bigint) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not is_admin() then raise exception 'admins only'; end if;
+  update reports set resolved = true where id = r;
+end $$;
+
+create function public.admin_stats() returns json
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not is_admin() then raise exception 'admins only'; end if;
+  return json_build_object(
+    'users', (select count(*) from profiles),
+    'new_users', (select count(*) from profiles where created_at > now() - interval '7 days'),
+    'crews', (select count(*) from crews),
+    'posts', (select count(*) from posts),
+    'messages', (select count(*) from messages where created_at > now() - interval '7 days'),
+    'reports', (select count(*) from reports where not resolved),
+    'banned', (select count(*) from profiles where banned)
+  );
+end $$;
+revoke execute on function public.admin_set_banned(uuid, boolean), public.admin_resolve_report(bigint), public.admin_stats() from anon;
+
 -- Row level security ---------------------------------------------------
 alter table public.profiles enable row level security;
 alter table public.crews enable row level security;
@@ -136,10 +181,13 @@ alter table public.reports enable row level security;
 create policy "profiles read" on public.profiles for select to authenticated using (true);
 create policy "profiles insert own" on public.profiles for insert to authenticated with check (id = auth.uid());
 create policy "profiles update own" on public.profiles for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
+-- people write only these columns of their own profile; is_admin and banned stay out of reach
+revoke insert, update on public.profiles from authenticated, anon;
+grant insert (id, name, uni, major, year), update (name, uni, major, year) on public.profiles to authenticated;
 
 -- crews: members see them; anyone signed in can create one
-create policy "crews read" on public.crews for select to authenticated using (is_member(id));
-create policy "crews create" on public.crews for insert to authenticated with check (created_by = auth.uid());
+create policy "crews read" on public.crews for select to authenticated using (is_member(id) or created_by = auth.uid());
+create policy "crews create" on public.crews for insert to authenticated with check (created_by = auth.uid() and not is_banned());
 create policy "crews rename by owner" on public.crews for update to authenticated using (created_by = auth.uid());
 
 -- crew_members: members see each other; you can leave
@@ -150,27 +198,27 @@ create policy "members leave" on public.crew_members for delete to authenticated
 create policy "messages read" on public.messages for select to authenticated
   using (is_member(crew_id) and not is_blocked(user_id));
 create policy "messages send" on public.messages for insert to authenticated
-  with check (user_id = auth.uid() and is_member(crew_id));
+  with check (user_id = auth.uid() and is_member(crew_id) and not is_banned());
 create policy "messages delete own" on public.messages for delete to authenticated using (user_id = auth.uid());
 
 -- posts
 create policy "posts read" on public.posts for select to authenticated
   using (is_member(crew_id) and not is_blocked(user_id));
 create policy "posts create" on public.posts for insert to authenticated
-  with check (user_id = auth.uid() and is_member(crew_id));
+  with check (user_id = auth.uid() and is_member(crew_id) and not is_banned());
 create policy "posts delete own" on public.posts for delete to authenticated using (user_id = auth.uid());
 
 -- likes and comments follow the post's crew
 create policy "likes read" on public.likes for select to authenticated
   using (exists (select 1 from posts p where p.id = post_id and is_member(p.crew_id)));
 create policy "likes add" on public.likes for insert to authenticated
-  with check (user_id = auth.uid() and exists (select 1 from posts p where p.id = post_id and is_member(p.crew_id)));
+  with check (user_id = auth.uid() and exists (select 1 from posts p where p.id = post_id and is_member(p.crew_id)) and not is_banned());
 create policy "likes remove" on public.likes for delete to authenticated using (user_id = auth.uid());
 
 create policy "comments read" on public.comments for select to authenticated
   using (exists (select 1 from posts p where p.id = post_id and is_member(p.crew_id)) and not is_blocked(user_id));
 create policy "comments add" on public.comments for insert to authenticated
-  with check (user_id = auth.uid() and exists (select 1 from posts p where p.id = post_id and is_member(p.crew_id)));
+  with check (user_id = auth.uid() and exists (select 1 from posts p where p.id = post_id and is_member(p.crew_id)) and not is_banned());
 create policy "comments delete own" on public.comments for delete to authenticated using (user_id = auth.uid());
 
 -- blocks: yours only
@@ -193,5 +241,21 @@ create policy "photos upload" on storage.objects for insert to authenticated
 create policy "photos delete own" on storage.objects for delete to authenticated
   using (bucket_id = 'photos' and owner_id = auth.uid()::text);
 
+-- Admin access ---------------------------------------------------------
+create policy "admin read crews" on public.crews for select to authenticated using (is_admin());
+create policy "admin read members" on public.crew_members for select to authenticated using (is_admin());
+create policy "admin read messages" on public.messages for select to authenticated using (is_admin());
+create policy "admin delete messages" on public.messages for delete to authenticated using (is_admin());
+create policy "admin read posts" on public.posts for select to authenticated using (is_admin());
+create policy "admin delete posts" on public.posts for delete to authenticated using (is_admin());
+create policy "admin read comments" on public.comments for select to authenticated using (is_admin());
+create policy "admin delete comments" on public.comments for delete to authenticated using (is_admin());
+create policy "admin read reports" on public.reports for select to authenticated using (is_admin());
+create policy "admin read photos" on storage.objects for select to authenticated using (bucket_id = 'photos' and is_admin());
+create policy "admin delete photos" on storage.objects for delete to authenticated using (bucket_id = 'photos' and is_admin());
+
 -- Live chat ------------------------------------------------------------
 alter publication supabase_realtime add table public.messages;
+
+-- Make yourself admin: sign in to Tayfa once, then run this with your email.
+-- update public.profiles set is_admin = true where id = (select id from auth.users where email = 'you@example.com');

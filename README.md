@@ -20,7 +20,22 @@ Open http://localhost:5233. `test/matrix.html` opens every screen in every langu
 4. Authentication → URL Configuration → Site URL: the address where Tayfa is published.
 5. Project Settings → API: copy the Project URL and the `anon` public key into `config.js`. Never use the `service_role` key in the browser.
 
-Reports land in the `reports` table; read them in the Supabase dashboard.
+## Admin panel
+
+Sign in to Tayfa once, then make yourself admin in SQL Editor:
+
+```sql
+update public.profiles set is_admin = true
+where id = (select id from auth.users where email = 'you@example.com');
+```
+
+Settings then shows **Admin panel**: numbers at a glance, open reports (delete the post, ban the person, close the report) and the user list (search, ban, unban). A banned person can still sign in but cannot post, chat, like, comment or create crews; the database enforces this, not only the screen.
+
+## Tests
+
+- `test/matrix.html` opens every demo screen in every language, country and theme.
+- `supabase/rls-test.cjs` loads the schema into a local Postgres and checks the security rules as different people (members, outsiders, a banned person, the admin).
+- In the browser console, `localStorage.tayfa_fake = 'admin'` (or `'user'`, `'banned'`) and a reload run the real-mode screens on a fake in-memory database. Remove it to go back.
 
 ## Publish
 

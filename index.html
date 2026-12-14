@@ -998,6 +998,8 @@ view.addEventListener('input',e=>{if(e.target.id==='q'){renderSearch(e.target.va
 
 // real.js (Supabase) extends the app through this handle; without a config the demo renders as before
 window.Tayfa={T,S,R,NOTABS,t,esc,num,I,head,toast,openSheet,closeSheet,render,store,appIcon,uniName,view,sheetIn};
+// test/fake-supabase.js stands in for a real project when localStorage.tayfa_fake is set
+if(localStorage.getItem('tayfa_fake'))window.TAYFA_CONFIG={url:'fake',anonKey:'fake',client:'./test/fake-supabase.js'};
 if(window.TAYFA_CONFIG&&TAYFA_CONFIG.url&&TAYFA_CONFIG.anonKey){view.innerHTML='<div class="pad" style="padding-top:80px;align-items:center">'+appIcon(72)+'</div>';import('./real.js')}else render();
 
 }

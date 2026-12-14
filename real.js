@@ -65,9 +65,10 @@ async function loadProfile() {
   st.profile = data;
 }
 async function loadCrews() {
-  const { data, error } = await st.sb.from('crews').select('id,name,invite_code,created_by').order('created_at');
+  // only crews you belong to: an admin can read every crew, but their own app lists just theirs
+  const { data, error } = await st.sb.from('crew_members').select('crews(id,name,invite_code,created_by)').eq('user_id', uid()).order('joined_at');
   if (error) throw error;
-  st.crews = data;
+  st.crews = data.map(x => x.crews).filter(Boolean);
   if (!crew()) st.crewId = null; else st.crewId = crew().id;
 }
 async function loadMessages(c) {
@@ -99,9 +100,11 @@ function subscribe(c) {
     .subscribe();
 }
 async function loadPosts() {
+  if (!st.crews) await loadCrews();
+  if (!st.crews.length) { st.posts = []; return; }
   const { data, error } = await st.sb.from('posts')
     .select('id,crew_id,user_id,caption,image_path,created_at,profiles(name),crews(name),likes(count),comments(count)')
-    .order('created_at', { ascending: false }).limit(30);
+    .in('crew_id', st.crews.map(c => c.id)).order('created_at', { ascending: false }).limit(30);
   if (error) throw error;
   st.posts = data;
   const ids = data.map(p => p.id);
@@ -206,7 +209,7 @@ A.R.post = () => {
 };
 
 const origSettings = A.R.settings;
-A.R.settings = () => origSettings().replace(/<\/div>\s*$/, `<button class="btn sec" data-rl-act="logout">${t('logout')}</button></div>`);
+A.R.settings = () => origSettings().replace(/<\/div>\s*$/, `${st.profile?.is_admin ? `<a class="btn pri" href="#admin">${t('admin')}</a>` : ''}<button class="btn sec" data-rl-act="logout">${t('logout')}</button></div>`);
 
 /* ---------- gate ---------- */
 A.gate = (h) => {
@@ -217,6 +220,9 @@ A.gate = (h) => {
     return name === 'login' ? null : 'login';
   }
   if (!st.profile) return name === 'welcome' ? null : 'welcome';
+  if (st.profile.banned) return name === 'banned' ? null : 'banned';
+  if (name === 'admin' && !st.profile.is_admin) return 'feed';
+  if (name === 'banned') return 'feed';
   if (name === 'login' || name === 'welcome') return 'feed';
   return null;
 };
@@ -390,10 +396,138 @@ A.sheetIn.addEventListener('click', async (e) => {
   }
 });
 
+/* ---------- admin ---------- */
+Object.assign(A.T, {
+  admin: ["لوحة المشرف", "Admin panel", "Yönetici paneli", "Panela rêveberê", "پنل مدیر", "Панель админа", "Panneau admin", "एडमिन पैनल"],
+  ad_overview: ["نظرة عامة", "Overview", "Genel bakış", "Nêrîna giştî", "نمای کلی", "Обзор", "Vue d'ensemble", "ओवरव्यू"],
+  ad_reports: ["البلاغات", "Reports", "Şikayetler", "Gilî", "گزارش‌ها", "Жалобы", "Signalements", "रिपोर्ट"],
+  ad_users: ["المستخدمين", "Users", "Kullanıcılar", "Bikarhêner", "کاربران", "Пользователи", "Utilisateurs", "यूज़र्स"],
+  ad_s_users: ["مستخدمين", "Users", "Kullanıcı", "Bikarhêner", "کاربر", "Пользователи", "Utilisateurs", "यूज़र्स"],
+  ad_s_new: ["جداد هالأسبوع", "New this week", "Bu hafta yeni", "Vê hefteyê nû", "جدید این هفته", "Новых за неделю", "Nouveaux cette semaine", "इस हफ्ते नए"],
+  ad_s_crews: ["طوايف", "Crews", "Ekip", "Kom", "گروه", "Компаний", "Bandes", "ग्रुप"],
+  ad_s_posts: ["منشورات", "Posts", "Gönderi", "Şandî", "پست", "Публикаций", "Posts", "पोस्ट"],
+  ad_s_msgs: ["رسائل هالأسبوع", "Messages this week", "Bu hafta mesaj", "Peyamên vê hefteyê", "پیام این هفته", "Сообщений за неделю", "Messages cette semaine", "इस हफ्ते मैसेज"],
+  ad_s_open: ["بلاغات مفتوحة", "Open reports", "Açık şikayet", "Giliyên vekirî", "گزارش باز", "Открытых жалоб", "Signalements ouverts", "खुली रिपोर्ट"],
+  ad_s_banned: ["محظورين", "Banned", "Yasaklı", "Qedexekirî", "مسدود", "Заблокировано", "Bannis", "बैन"],
+  ad_no_reports: ["ما في بلاغات مفتوحة", "No open reports", "Açık şikayet yok", "Gilî tune", "گزارش بازی نیست", "Открытых жалоб нет", "Aucun signalement ouvert", "कोई खुली रिपोर्ट नहीं"],
+  ad_reported: ["{a} بلّغ عن {b}", "{a} reported {b}", "{a}, {b} kişisini şikayet etti", "{a} gilî li {b} kir", "{a} از {b} گزارش داد", "{a} пожаловался на {b}", "{a} a signalé {b}", "{a} ने {b} की रिपोर्ट की"],
+  ad_del_post: ["احذف المنشور", "Delete post", "Gönderiyi sil", "Şandiyê jê bibe", "حذف پست", "Удалить публикацию", "Supprimer le post", "पोस्ट हटाएं"],
+  ad_ban: ["احظر", "Ban", "Yasakla", "Qedexe bike", "مسدود کن", "Заблокировать", "Bannir", "बैन करें"],
+  ad_unban: ["فك الحظر", "Unban", "Yasağı kaldır", "Qedexeyê rake", "رفع مسدودی", "Разблокировать", "Débannir", "बैन हटाएं"],
+  ad_resolve: ["خلص، سكّر البلاغ", "Close report", "Şikayeti kapat", "Giliyê bigire", "بستن گزارش", "Закрыть жалобу", "Clore", "रिपोर्ट बंद करें"],
+  ad_banned_tag: ["محظور", "Banned", "Yasaklı", "Qedexekirî", "مسدود", "Заблокирован", "Banni", "बैन"],
+  ad_admin_tag: ["مشرف", "Admin", "Yönetici", "Rêvebir", "مدیر", "Админ", "Admin", "एडमिन"],
+  ad_search: ["دوّر بالاسم", "Search by name", "İsimle ara", "Bi navê bigere", "جستجوی نام", "Поиск по имени", "Chercher un nom", "नाम से खोजें"],
+  ad_done: ["تم", "Done", "Tamam", "Çêbû", "انجام شد", "Готово", "Fait", "हो गया"],
+  ad_sure_ban: ["أكيد بدك تحظر {x}؟ ما رح يقدر ينشر أو يحكي", "Ban {x}? They won't be able to post or chat", "{x} yasaklansın mı? Paylaşım ve mesaj yapamaz", "{x} qedexe bibe? Nikare biweşîne an biaxive", "{x} مسدود شود؟ دیگر نمی‌تواند پست یا پیام بدهد", "Заблокировать {x}? Не сможет писать и публиковать", "Bannir {x} ? Plus de posts ni de messages", "{x} को बैन करें? पोस्ट या चैट नहीं कर पाएंगे"],
+  ad_sure_del: ["أكيد بدك تحذف المنشور؟ ما فيك ترجّعه", "Delete this post? This can't be undone", "Gönderi silinsin mi? Geri alınamaz", "Şandî jê bibe? Venagere", "پست حذف شود؟ برگشت‌پذیر نیست", "Удалить публикацию? Это нельзя отменить", "Supprimer ce post ? Action définitive", "पोस्ट हटाएं? वापस नहीं होगा"],
+  banned_title: ["حسابك موقوف", "Your account is suspended", "Hesabın askıya alındı", "Hesabê te hate rawestandin", "حساب شما معلق شده", "Аккаунт заблокирован", "Ton compte est suspendu", "आपका अकाउंट सस्पेंड है"],
+  banned_msg: ["ما فيك تنشر أو تحكي هلق. إذا شايف في غلط، احكي مع إدارة طايفة", "You can't post or chat right now. If this is a mistake, contact Tayfa", "Şu an paylaşım ya da mesaj yapamazsın. Hata olduğunu düşünüyorsan Tayfa ile iletişime geç", "Niha nikarî biweşînî an biaxivî. Ger şaşî ye, bi Tayfa re têkilî dayne", "فعلاً نمی‌توانی پست یا پیام بدهی. اگر اشتباه است با طایفه تماس بگیر", "Сейчас нельзя писать и публиковать. Если это ошибка, напиши в Tayfa", "Tu ne peux plus publier ni discuter. Si c'est une erreur, contacte Tayfa", "अभी आप पोस्ट या चैट नहीं कर सकते। गलती लगे तो Tayfa से संपर्क करें"],
+});
+A.NOTABS.push('admin', 'banned');
+
+const adm = { tab: 'overview', stats: null, reports: null, users: null, q: '' };
+const admReset = () => Object.assign(adm, { stats: null, reports: null, users: null });
+
+async function admLoad() {
+  if (adm.tab === 'overview') {
+    const { data, error } = await st.sb.rpc('admin_stats');
+    if (error) throw error;
+    adm.stats = data;
+  } else if (adm.tab === 'reports') {
+    const { data, error } = await st.sb.from('reports')
+      .select('id,reason,created_at,post_id,reported_user,by:profiles!reports_reporter_fkey(name),who:profiles!reports_reported_user_fkey(name,banned),posts(caption,image_path),messages(body)')
+      .eq('resolved', false).order('created_at', { ascending: false }).limit(50);
+    if (error) throw error;
+    adm.reports = data;
+    const paths = data.map(r => r.posts?.image_path).filter(Boolean);
+    if (paths.length) {
+      const { data: s } = await st.sb.storage.from('photos').createSignedUrls(paths, 3600);
+      (s || []).forEach(x => { if (x.signedUrl) st.urls[x.path] = x.signedUrl; });
+    }
+  } else {
+    let q = st.sb.from('profiles').select('id,name,uni,banned,is_admin,created_at').order('created_at', { ascending: false }).limit(100);
+    if (adm.q) q = q.ilike('name', `%${adm.q.replace(/[%_,()]/g, '')}%`);
+    const { data, error } = await q;
+    if (error) throw error;
+    adm.users = data;
+  }
+}
+
+A.R.admin = () => {
+  const tabs = ['overview', 'reports', 'users'].map(k => `<button class="chip ${adm.tab === k ? 'on' : ''}" data-adm-tab="${k}">${t('ad_' + k)}</button>`).join('');
+  const top = `${head(t('admin'), 'settings')}<div class="pad"><div class="row" style="gap:8px;flex-wrap:wrap">${tabs}</div>`;
+  const data = adm.tab === 'overview' ? adm.stats : adm.tab === 'reports' ? adm.reports : adm.users;
+  if (!data) { once('adm-' + adm.tab, admLoad); return top + `<p class="mu">${t('loading')}</p></div>`; }
+
+  if (adm.tab === 'overview') {
+    const s = adm.stats, cell = (k, v, hot) => `<div class="card" style="flex-direction:column;align-items:flex-start;gap:4px${hot ? ';background:var(--y);color:#1F2328' : ''}"><span style="font-size:28px;font-weight:600;font-variant-numeric:tabular-nums">${num(v)}</span><span style="font-size:13px;${hot ? '' : 'color:var(--mu)'}">${t(k)}</span></div>`;
+    return top + `<div class="g2">${cell('ad_s_users', s.users)}${cell('ad_s_new', s.new_users)}${cell('ad_s_crews', s.crews)}${cell('ad_s_posts', s.posts)}${cell('ad_s_msgs', s.messages)}${cell('ad_s_open', s.reports, s.reports > 0)}${cell('ad_s_banned', s.banned)}</div></div>`;
+  }
+
+  if (adm.tab === 'reports') {
+    if (!adm.reports.length) return top + `<p class="mu" style="text-align:center;margin-top:24px">${t('ad_no_reports')}</p></div>`;
+    return top + adm.reports.map(r => {
+      const img = r.posts?.image_path && st.urls[r.posts.image_path];
+      return `<div class="card" style="flex-direction:column;align-items:stretch;gap:8px">
+        <div class="b" style="font-size:14px">${t('ad_reported', { a: `<bdi>${esc(r.by?.name || '?')}</bdi>`, b: `<bdi>${esc(r.who?.name || '?')}</bdi>` })}${r.who?.banned ? ` <span class="tag">${t('ad_banned_tag')}</span>` : ''}</div>
+        <div class="mu" style="font-size:12px" dir="ltr">${new Date(r.created_at).toLocaleString()}</div>
+        ${r.reason ? `<div style="font-size:14px"><bdi>${esc(r.reason)}</bdi></div>` : ''}
+        ${img ? `<img src="${esc(img)}" alt="" style="width:100%;max-height:240px;object-fit:cover;border-radius:12px">` : ''}
+        ${r.posts?.caption ? `<div class="mu" style="font-size:14px"><bdi>${esc(r.posts.caption)}</bdi></div>` : ''}
+        ${r.messages?.body ? `<div class="mu" style="font-size:14px"><bdi>${esc(r.messages.body)}</bdi></div>` : ''}
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          ${r.post_id ? `<button class="btn sec" style="min-height:40px;font-size:13px;color:#E5484D" data-adm="delpost" data-id="${r.id}">${t('ad_del_post')}</button>` : ''}
+          ${r.reported_user && !r.who?.banned ? `<button class="btn sec" style="min-height:40px;font-size:13px;color:#E5484D" data-adm="ban" data-uid="${r.reported_user}" data-name="${esc(r.who?.name || '')}">${t('ad_ban')}</button>` : ''}
+          <button class="btn pri" style="min-height:40px;font-size:13px" data-adm="resolve" data-id="${r.id}">${t('ad_resolve')}</button>
+        </div></div>`;
+    }).join('') + '</div>';
+  }
+
+  return top + `<form data-adm-search class="row"><input class="in" name="q" value="${esc(adm.q)}" placeholder="${t('ad_search')}" aria-label="${t('ad_search')}" autocomplete="off"></form>` +
+    adm.users.map(u => `<div class="card">${rav(u.id, u.name, 40)}<div class="f1" style="min-width:0"><div class="b"><bdi>${esc(u.name)}</bdi> ${u.is_admin ? `<span class="tag">${t('ad_admin_tag')}</span>` : ''}${u.banned ? `<span class="tag" style="color:#E5484D">${t('ad_banned_tag')}</span>` : ''}</div><div class="mu" style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><bdi>${esc(u.uni || '')}</bdi></div></div>
+      ${u.id === uid() ? '' : `<button class="btn sec" style="min-height:36px;font-size:13px;padding:0 12px;background:var(--bg)${u.banned ? '' : ';color:#E5484D'}" data-adm="${u.banned ? 'unban' : 'ban'}" data-uid="${u.id}" data-name="${esc(u.name)}">${t(u.banned ? 'ad_unban' : 'ad_ban')}</button>`}</div>`).join('') + '</div>';
+};
+
+A.R.banned = () => `<div class="pad fade" style="padding-top:80px;text-align:center;align-items:center">${A.appIcon(72)}<h1 style="margin:0;font-size:22px;font-weight:600">${t('banned_title')}</h1><p class="mu" style="margin:0">${t('banned_msg')}</p><button class="btn sec" data-rl-act="logout">${t('logout')}</button></div>`;
+
+A.view.addEventListener('click', async (e) => {
+  const tab = e.target.closest('[data-adm-tab]');
+  if (tab) { adm.tab = tab.dataset.admTab; admReset(); render(); return; }
+  const b = e.target.closest('[data-adm]');
+  if (!b) return;
+  const { adm: act, id, uid: who, name } = b.dataset;
+  try {
+    if (act === 'ban' && !confirm(t('ad_sure_ban', { x: name || '?' }))) return;
+    if (act === 'delpost' && !confirm(t('ad_sure_del'))) return;
+    b.disabled = true;
+    if (act === 'ban' || act === 'unban') {
+      const { error } = await st.sb.rpc('admin_set_banned', { u: who, b: act === 'ban' });
+      if (error) throw error;
+    } else if (act === 'delpost') {
+      const r = adm.reports.find(x => x.id === +id);
+      if (r.posts?.image_path) await st.sb.storage.from('photos').remove([r.posts.image_path]);
+      const { error } = await st.sb.from('posts').delete().eq('id', r.post_id);
+      if (error) throw error;
+      await st.sb.rpc('admin_resolve_report', { r: r.id });
+      st.posts = null;
+    } else if (act === 'resolve') {
+      const { error } = await st.sb.rpc('admin_resolve_report', { r: +id });
+      if (error) throw error;
+    }
+    toast(t('ad_done')); admReset(); render();
+  } catch (err) { b.disabled = false; fail(err); }
+});
+A.view.addEventListener('submit', (e) => {
+  if (e.target.dataset.admSearch == null) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  adm.q = (e.target.elements.q.value || '').trim(); adm.users = null; render();
+}, true);
+
 /* ---------- start ---------- */
 async function init() {
   // shortcut: supabase-js is loaded from a CDN on the 2.x line; pin an exact version or bundle it before a large launch
-  const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
+  const { createClient } = await import(cfg.client || 'https://esm.sh/@supabase/supabase-js@2');
   st.sb = createClient(cfg.url, cfg.anonKey);
   const { data } = await st.sb.auth.getSession();
   st.session = data.session;
