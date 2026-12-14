@@ -1,7 +1,7 @@
 // Offline support. Tayfa's own files load from the network first, so updates arrive,
 // and fall back to the cache when there is no connection. Fonts and the Supabase
 // library are cached after first use. Supabase API calls are never cached.
-const CACHE = 'tayfa-v5';
+const CACHE = 'tayfa-v6';
 const SHELL = ['./', 'index.html', 'config.js', 'real.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon.svg'];
 const RUNTIME = ['fonts.googleapis.com', 'fonts.gstatic.com', 'esm.sh'];
 

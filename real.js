@@ -726,3 +726,7 @@ init().catch((e) => {
   console.error(e);
   A.view.innerHTML = `<div class="pad" style="padding-top:60px;text-align:center"><p>${t('failed')}</p><button class="btn pri" onclick="location.reload()">${t('back')}</button></div>`;
 });
+
+// the demo security page has a pretend password form; in real mode it opens the real one
+const demoSecurity = A.R.security;
+A.R.security = () => demoSecurity().replace(/<form data-form="pw"[\s\S]*?<\/form>/, `<button class="btn pri" data-rl-act="changePw">${t('change_pw')}</button>`);
