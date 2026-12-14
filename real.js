@@ -8,7 +8,7 @@ Object.assign(A.T, {
   login_title: ["سجّل دخولك", "Sign in", "Giriş yap", "Têkeve", "ورود", "Вход", "Connexion", "साइन इन"],
   email: ["الإيميل", "Email", "E-posta", "E-peyam", "ایمیل", "Эл. почта", "E-mail", "ईमेल"],
   send_code: ["ابعتلي كود", "Send me a code", "Kod gönder", "Kodê bişîne", "کد را بفرست", "Прислать код", "Recevoir un code", "कोड भेजें"],
-  code_sent: ["بعتنالك كود على {x}", "We sent a code to {x}", "{x} adresine kod gönderdik", "Me kod ji {x} re şand", "کد به {x} فرستاده شد", "Код отправлен на {x}", "Code envoyé à {x}", "{x} पर कोड भेजा"],
+  code_sent: ["بعتنالك إيميل على {x}. اكبس الرابط اللي فيه، أو اكتب الكود إذا لقيته", "We emailed {x}. Tap the link in it, or type the code if there is one", "{x} adresine e-posta gönderdik. İçindeki bağlantıya dokun ya da kod varsa yaz", "Me e-peyamek ji {x} re şand. Girêdanê bitikîne, an kodê binivîse ger hebe", "به {x} ایمیل زدیم. روی لینکش بزن یا اگر کد دارد واردش کن", "Мы написали на {x}. Нажми ссылку в письме или введи код, если он есть", "Nous avons écrit à {x}. Touche le lien, ou saisis le code s'il y en a un", "{x} पर ईमेल भेजा। उसमें लिंक दबाएं, या कोड हो तो लिखें"],
   enter_code: ["الكود من الإيميل", "Code from the email", "E-postadaki kod", "Koda ji e-peyamê", "کد ایمیل", "Код из письма", "Code reçu par e-mail", "ईमेल वाला कोड"],
   verify: ["تأكيد", "Confirm", "Onayla", "Piştrast bike", "تأیید", "Подтвердить", "Valider", "पुष्टि करें"],
   wrong_code: ["الكود غلط أو انتهى، جرّب مرة تانية", "Wrong or expired code, try again", "Kod yanlış ya da süresi doldu, tekrar dene", "Kod şaş e an qediya, dîsa biceribîne", "کد اشتباه یا منقضی است، دوباره امتحان کن", "Неверный или просроченный код, попробуй снова", "Code incorrect ou expiré, réessaie", "कोड गलत या एक्सपायर, फिर कोशिश करें"],
@@ -125,7 +125,7 @@ A.R.login = () => {
   return `<div class="pad fade" style="padding-top:48px;min-height:100%">
   <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px">${A.appIcon(72)}
   <h1 style="margin:0;font-size:24px;font-weight:600">${t('login_title')}</h1>
-  ${codeStep ? `<p class="mu" style="margin:0"><bdi dir="ltr">${t('code_sent', { x: esc(st.loginEmail) })}</bdi></p>` : ''}</div>
+  ${codeStep ? `<p class="mu" style="margin:0">${t('code_sent', { x: `<bdi dir="ltr">${esc(st.loginEmail)}</bdi>` })}</p>` : ''}</div>
   ${codeStep
     ? `<form data-rform="code" style="display:flex;flex-direction:column;gap:12px"><label class="lbl">${t('enter_code')}<input class="sel" name="code" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="10" required style="text-align:center;font-size:22px;letter-spacing:4px"></label><button class="btn pri" ${st.busy ? 'disabled' : ''}>${t('verify')}</button><button type="button" class="btn sec" data-rl-act="otherEmail">${t('other_email')}</button></form>`
     : `<form data-rform="email" style="display:flex;flex-direction:column;gap:12px"><label class="lbl">${t('email')}<input class="sel" name="email" type="email" autocomplete="email" dir="ltr" required style="text-align:end"></label><button class="btn pri" ${st.busy ? 'disabled' : ''}>${t('send_code')}</button></form>`}
@@ -244,7 +244,7 @@ A.view.addEventListener('submit', async (e) => {
   try {
     if (kind === 'email') {
       st.busy = true; render();
-      const { error } = await st.sb.auth.signInWithOtp({ email: val('email'), options: { shouldCreateUser: true } });
+      const { error } = await st.sb.auth.signInWithOtp({ email: val('email'), options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
       st.busy = false;
       if (error) throw error;
       st.loginEmail = val('email') || st.loginEmail; render();
@@ -529,7 +529,12 @@ async function init() {
   // shortcut: supabase-js is loaded from a CDN on the 2.x line; pin an exact version or bundle it before a large launch
   const { createClient } = await import(cfg.client || 'https://esm.sh/@supabase/supabase-js@2');
   st.sb = createClient(cfg.url, cfg.anonKey);
+  // getSession also finishes a sign-in from the email link (#access_token=... in the address)
   const { data } = await st.sb.auth.getSession();
+  if (/(access_token|error_description)=/.test(location.hash)) {
+    if (location.hash.includes('error')) setTimeout(() => toast(t('wrong_code')), 300);
+    history.replaceState(null, '', location.pathname);
+  }
   st.session = data.session;
   if (st.session) await loadProfile();
   st.sb.auth.onAuthStateChange((_ev, session) => { st.session = session; });
